@@ -150,6 +150,7 @@ mpv 使用 `hwdec = "auto"`、`vo = "gpu-next"`、`gpu-api = "auto"`，关闭内
 
 | 项目 | 未采用或撤回原因 | 当前选择 |
 | --- | --- | --- |
+| CleanSys | 当前锁定的 nixpkgs 尚未收录 CleanSys，Mole 的 `mole-cleaner` 包仅支持 Darwin | Darwin 暂用 Mole，NixOS 暂不安装 |
 | LEKTRA | nixpkgs 与已知社区 flake 均无可用包 | Papers |
 | OpenGrep | 没有 nixpkgs 包，不自行打包 | ast-grep |
 | OmniDiff | 没有 nixpkgs 包，不自行打包 | Difftastic |

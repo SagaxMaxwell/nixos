@@ -8,6 +8,7 @@
 let
   inherit (pkgs.stdenv.hostPlatform) system;
   justray = inputs.justray.packages.${system}.default;
+  zenFlatpakConfig = "/var/lib/flatpak/extension/app.zen_browser.zen.systemconfig/x86_64/stable";
 
   flatpakBundle =
     {
@@ -97,6 +98,23 @@ in
       enable = true;
       alsa.enable = true;
       pulse.enable = true;
+    };
+  };
+
+  systemd.tmpfiles.settings."10-zen-flatpak"."${zenFlatpakConfig}/policies/policies.json"."f+" = {
+    mode = "0644";
+    user = "root";
+    group = "root";
+    argument = builtins.toJSON {
+      policies = {
+        # Preserve the defaults shipped by the Zen Flatpak.
+        DisableAppUpdate = true;
+        DontCheckDefaultBrowser = true;
+        ExtensionSettings."adguardadblocker@adguard.com" = {
+          installation_mode = "force_installed";
+          install_url = "https://addons.mozilla.org/firefox/downloads/latest/adguard-adblocker/latest.xpi";
+        };
+      };
     };
   };
 
