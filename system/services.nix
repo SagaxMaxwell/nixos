@@ -50,6 +50,7 @@ in
     flatpak = {
       enable = true;
       packages = [
+        "app.zen_browser.zen"
         (flatpakBundle {
           appId = "jp.ne.ibis.ibisOffice";
           url = "https://github.com/ibisjp/ibis-office/releases/download/v0.8.9/ibisOffice-0.8.9-Linux-x86_64.flatpak";

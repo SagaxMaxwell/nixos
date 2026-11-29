@@ -28,7 +28,7 @@
 3. Homebrew 只用于 Darwin 独立配置。
 4. 没有现成包的项目只记录取舍，不自行打包或修改源码。
 
-nix-flatpak 由 Nix 配置安装。当前 Flatpak 应用是 ibisOffice 和 Flectar Mail，运行时来自 Flathub Stable、Beta 或 GNOME Nightly；bundle 版本和 SHA-256 固定，不随 `nix flake update` 自动变化。DOCX、XLSX、PPTX 默认交给 ibisOffice。BetterOffice 目前只有 SDK，没有桌面应用，因此不安装。旧 OnlyOffice 数据不会自动删除，需要时可用 `flatpak uninstall --system org.onlyoffice.desktopeditors` 清理应用，`flatpak uninstall --unused` 清理未使用运行时。
+nix-flatpak 由 Nix 配置安装。Zen 从 Flathub Stable 安装。ibisOffice 和 Flectar Mail 使用固定版本和 SHA-256 的 bundle，运行时来自 Flathub Stable、Beta 或 GNOME Nightly。DOCX、XLSX、PPTX 默认交给 ibisOffice。BetterOffice 目前只有 SDK，没有桌面应用，因此不安装。旧 OnlyOffice 数据不会自动删除，需要时可用 `flatpak uninstall --system org.onlyoffice.desktopeditors` 清理应用，`flatpak uninstall --unused` 清理未使用运行时。
 
 ## 系统与桌面
 
@@ -75,7 +75,7 @@ Umbriel 使用 Wayland 和上游起始配置，只覆盖明确的窗口布局、
 | Anytype | nixpkgs 桌面包；账户和同步在应用内设置 |
 | Loupe | nixpkgs 包；常见图片格式默认由 Loupe 打开 |
 | `mission-center`、Papers、Tabularis | nixpkgs 桌面包；分别用于系统监控、文档查看和表格编辑 |
-| Chrome | 开启实验性硬件编码；GPU 路径需在 `chrome://gpu` 检查 |
+| Zen | 通过 nix-flatpak 从 Flathub 安装。Umbriel 登录时启动，通过 XDG 设为网页链接和 HTML 文件的默认应用 |
 | Blender | `rocmSupport = true`；Cycles 设备在应用内选择 HIP |
 | Steam | GameMode、Gamescope、MangoHud；`faugus-launcher` 管理 Windows 游戏前缀，`protonup-rs` 管理外部 Proton Runner |
 | Epic Games Launcher | 社区 flake 模块；官方 Linux Preview，仅 x86_64-linux |

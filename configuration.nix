@@ -30,6 +30,7 @@ in
       experimental-features = [
         "nix-command"
         "flakes"
+        "pipe-operator"
       ];
       use-xdg-base-directories = true;
       http3 = true;
@@ -76,12 +77,6 @@ in
   };
   users.defaultUserShell = pkgs.nushell;
   environment.shells = [ pkgs.nushell ];
-  environment.etc."opt/chrome/policies/managed/preferences.json".text = builtins.toJSON {
-    RestoreOnStartup = 1;
-    HighEfficiencyModeEnabled = true;
-    MemorySaverModeSavings = 1;
-    HardwareAccelerationModeEnabled = true;
-  };
   programs.nushell.enable = true;
   programs.nix-ld.enable = true;
 

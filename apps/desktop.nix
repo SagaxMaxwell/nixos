@@ -53,11 +53,6 @@
         pkgs.mpvScripts.thumbfast
       ];
     };
-
-    google-chrome = {
-      enable = true;
-      commandLineArgs = [ "--enable-features=AcceleratedVideoEncoder" ];
-    };
   };
 
   xdg = {
@@ -91,6 +86,12 @@
         "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
         "application/vnd.openxmlformats-officedocument.presentationml.presentation"
-      ] (_: [ "jp.ne.ibis.ibisOffice.desktop" ]);
+      ] (_: [ "jp.ne.ibis.ibisOffice.desktop" ])
+      // lib.genAttrs [
+        "text/html"
+        "application/xhtml+xml"
+        "x-scheme-handler/http"
+        "x-scheme-handler/https"
+      ] (_: [ "app.zen_browser.zen.desktop" ]);
   };
 }
