@@ -1,9 +1,4 @@
-{
-  inputs,
-  pkgs,
-  opacity,
-  ...
-}:
+{ inputs, pkgs, ... }:
 
 let
   inherit (pkgs.stdenv.hostPlatform) system;
@@ -79,7 +74,7 @@ in
           "Sarasa Term SC"
         ];
         theme = "light:GitHub Dark Dimmed,dark:IR Black";
-        background-opacity = opacity;
+        background-opacity = 0.8;
         background-opacity-cells = true;
         background-blur = true;
       };

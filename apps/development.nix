@@ -7,7 +7,6 @@
 
 let
   inherit (pkgs.stdenv.hostPlatform) system;
-  chromeDevtoolsMcp = inputs.mcp-servers-nix.packages.${system}.chrome-devtools-mcp;
 in
 {
   imports = [ ./herdr.nix ];
@@ -24,23 +23,17 @@ in
     inputs.delta.packages.${system}.delta
     inputs.llm-agents.packages.${system}.gascity
     inputs.llm-agents.packages.${system}.kitesurf
-    chromeDevtoolsMcp
+    inputs.mcp-servers-nix.packages.${system}.chrome-devtools-mcp
   ];
 
   programs = {
     bun.enable = true;
 
-    claude-code = {
-      enable = true;
-      mutableSettings = true;
-      settings.theme = "auto";
-    };
-
     codex = {
       enable = true;
       mutableSettings = true;
       settings.mcp_servers.kitesurf = {
-        command = lib.getExe chromeDevtoolsMcp;
+        command = lib.getExe inputs.mcp-servers-nix.packages.${system}.chrome-devtools-mcp;
         args = [ "--wsEndpoint=wss://kitesurf.dev/devtools/browser" ];
       };
     };

@@ -17,12 +17,10 @@ let
     "umbriel-companion"
     "lyrics"
   ];
-
 in
 {
   home-manager.users.maxwell = {
     programs.noctalia.settings.plugin_settings."noctalia/screen_recorder".video_encoder = "gpu";
-
     programs.noctalia.settings.plugins = {
       enabled = builtins.map (name: "noctalia/${name}") names;
       auto_update = "official";
@@ -41,7 +39,6 @@ in
         }
       ];
     };
-
     home.packages = [
       pkgs.bitwarden-cli
       pkgs.libinput

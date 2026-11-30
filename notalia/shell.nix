@@ -1,7 +1,6 @@
 {
   config,
   lib,
-  opacity,
   ...
 }:
 
@@ -75,7 +74,7 @@
           smart_auto_hide = true;
           contact_shadow = true;
           reserve_space = false;
-          background_opacity = opacity;
+          background_opacity = 0.8;
           compositor_blur = true;
 
           # Keep the control center at the right end.
@@ -105,11 +104,11 @@
           auto_hide = false;
           smart_auto_hide = true;
           reserve_space = false;
-          background_opacity = opacity;
+          background_opacity = 0.8;
           compositor_blur = true;
         };
-        notification.background_opacity = opacity;
-        osd.background_opacity = opacity;
+        notification.background_opacity = 0.8;
+        osd.background_opacity = 0.8;
 
         shell.panel.transparency_mode = "glass";
 

@@ -45,7 +45,7 @@ in
       automatic = true;
       dates = "weekly";
       options = "--delete-older-than 30d";
-      randomizedDelaySec = "45min";
+      randomizedDelaySec = "1h";
     };
 
     optimise = {
@@ -79,6 +79,5 @@ in
   environment.shells = [ pkgs.nushell ];
   programs.nushell.enable = true;
   programs.nix-ld.enable = true;
-
   system.stateVersion = "26.05";
 }

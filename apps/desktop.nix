@@ -2,10 +2,14 @@
   config,
   lib,
   pkgs,
-  alpha,
   ...
 }:
 
+let
+  opacityToHex =
+    opacity:
+    lib.fixedWidthString 2 "0" (lib.toLower (lib.toHexString (builtins.floor (opacity * 255 + 0.5))));
+in
 {
   home = {
     activation.tabularisAppearance = lib.hm.dag.entryAfter [ "linkGeneration" ] (
@@ -41,7 +45,7 @@
         osc = false;
         vo = "gpu-next";
         gpu-api = "auto";
-        background-color = "#${alpha}000000";
+        background-color = "#${opacityToHex 0.8}000000";
       };
       scripts = [
         pkgs.mpvScripts.autosubsync-mpv
@@ -55,43 +59,45 @@
     };
   };
 
-  xdg = {
-    mimeApps.defaultApplications =
-      lib.genAttrs [
-        "video/mp4"
-        "video/x-matroska"
-        "video/webm"
-        "video/quicktime"
-        "video/x-msvideo"
-        "video/mpeg"
-        "video/ogg"
-        "video/mp2t"
-        "video/x-flv"
-        "video/x-ms-wmv"
-      ] (_: [ "mpv.desktop" ])
-      // lib.genAttrs [
-        "image/avif"
-        "image/bmp"
-        "image/gif"
-        "image/heic"
-        "image/heif"
-        "image/jpeg"
-        "image/jxl"
-        "image/png"
-        "image/svg+xml"
-        "image/tiff"
-        "image/webp"
-      ] (_: [ "org.gnome.Loupe.desktop" ])
-      // lib.genAttrs [
-        "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-        "application/vnd.openxmlformats-officedocument.presentationml.presentation"
-      ] (_: [ "jp.ne.ibis.ibisOffice.desktop" ])
-      // lib.genAttrs [
-        "text/html"
-        "application/xhtml+xml"
-        "x-scheme-handler/http"
-        "x-scheme-handler/https"
-      ] (_: [ "app.zen_browser.zen.desktop" ]);
-  };
+  xdg.mimeApps.defaultApplications = lib.mergeAttrsList [
+    (lib.genAttrs [
+      "video/mp4"
+      "video/x-matroska"
+      "video/webm"
+      "video/quicktime"
+      "video/x-msvideo"
+      "video/mpeg"
+      "video/ogg"
+      "video/mp2t"
+      "video/x-flv"
+      "video/x-ms-wmv"
+    ] (_: [ "mpv.desktop" ]))
+
+    (lib.genAttrs [
+      "image/avif"
+      "image/bmp"
+      "image/gif"
+      "image/heic"
+      "image/heif"
+      "image/jpeg"
+      "image/jxl"
+      "image/png"
+      "image/svg+xml"
+      "image/tiff"
+      "image/webp"
+    ] (_: [ "org.gnome.Loupe.desktop" ]))
+
+    (lib.genAttrs [
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+    ] (_: [ "jp.ne.ibis.ibisOffice.desktop" ]))
+
+    (lib.genAttrs [
+      "text/html"
+      "application/xhtml+xml"
+      "x-scheme-handler/http"
+      "x-scheme-handler/https"
+    ] (_: [ "app.zen_browser.zen.desktop" ]))
+  ];
 }

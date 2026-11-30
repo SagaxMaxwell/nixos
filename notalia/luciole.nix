@@ -1,7 +1,6 @@
 {
   inputs,
   pkgs,
-  opacity,
   ...
 }:
 
@@ -11,22 +10,18 @@ let
 in
 {
   imports = [ inputs.luciole.nixosModules.default ];
-
   programs.luciole = {
     enable = true;
     inherit package;
   };
-
   xdg.portal.config.umbriel."org.freedesktop.impl.portal.FileChooser" = [ "luciole" ];
-
   home-manager.users.maxwell = {
     imports = [ inputs.luciole.homeModules.default ];
-
     programs.luciole = {
       enable = true;
       inherit package;
       settings.browser = {
-        background_opacity = opacity;
+        background_opacity = 0.8;
         show_preview = true;
         chooser_show_preview = true;
         thumbnail_policy = "local";

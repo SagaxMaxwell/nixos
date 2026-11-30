@@ -1,6 +1,5 @@
 {
   lib,
-  opacity,
   inputs,
   pkgs,
   ...
@@ -11,7 +10,6 @@
 
   home-manager.users.maxwell = { config, ... }: {
     imports = [ "${inputs.umbriel}/nix/home-module.nix" ];
-
     programs.umbriel = {
       enable = true;
 
@@ -20,7 +18,6 @@
         lib.recursiveUpdate (builtins.fromTOML (builtins.readFile "${inputs.umbriel}/examples/config.toml"))
           {
             keybinds."Mod+Return".action = "spawn ${lib.getExe config.programs.ghostty.package}";
-
             general = {
               xwayland_native_resolution = true;
               autostart = [
@@ -63,7 +60,7 @@
 
             appearance = {
               border_width = 0;
-              drag_opacity = opacity;
+              drag_opacity = 0.8;
             };
           };
     };

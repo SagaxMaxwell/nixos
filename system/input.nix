@@ -1,7 +1,6 @@
 { pkgs, ... }:
 
 let
-
   # Use the bundled Rime Ice data.
   rimeDataPkgs = [ pkgs.rime-ice ];
 

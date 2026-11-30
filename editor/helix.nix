@@ -1,8 +1,5 @@
 { lib, pkgs, ... }:
 
-let
-  exe = lib.getExe;
-in
 {
   programs.helix = {
     enable = true;
@@ -68,7 +65,7 @@ in
           name = "nix";
           auto-format = true;
           language-servers = [ "tix" ];
-          formatter.command = exe pkgs.nixfmt;
+          formatter.command = lib.getExe pkgs.nixfmt;
         }
         {
           name = "python";
@@ -85,13 +82,13 @@ in
 
       language-server = {
         tix = {
-          command = exe pkgs.tix;
+          command = lib.getExe pkgs.tix;
           args = [ "lsp" ];
         };
-        ty.command = exe pkgs.ty;
-        ruff.command = exe pkgs.ruff;
-        rust-analyzer.command = exe pkgs.rust-analyzer;
-        tombi.command = exe pkgs.tombi;
+        ty.command = lib.getExe pkgs.ty;
+        ruff.command = lib.getExe pkgs.ruff;
+        rust-analyzer.command = lib.getExe pkgs.rust-analyzer;
+        tombi.command = lib.getExe pkgs.tombi;
       };
     };
   };

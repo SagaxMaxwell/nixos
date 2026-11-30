@@ -17,7 +17,7 @@
 | `editor/` | Helix、Zed、格式化器和语言服务 |
 | `notalia/` | Umbriel、Noctalia、Luciole、Greeter 和插件 |
 
-系统服务和硬件放在 NixOS 层，应用配置优先使用 Home Manager 模块，其次使用 `home.packages`。两个 `stateVersion` 只表示数据兼容基线。Home Manager 冲突文件保存为 `*.hm-backup`；应用已有的可变用户配置不会因删除声明字段而自动清理。
+系统服务和硬件放在 NixOS 层，应用配置优先使用 Home Manager 模块，其次使用 `home.packages`。系统和 Home Manager 的 `stateVersion` 都是 `26.05`，表示数据兼容基线。Home Manager 冲突文件保存为 `*.hm-backup`，同名旧备份会被覆盖。可变用户配置中的旧字段需手动清理。
 
 注释使用简短英文，注释上方留空行，不写同行注释。
 
@@ -34,7 +34,7 @@ nix-flatpak 由 Nix 配置安装。Zen 从 Flathub Stable 安装。ibisOffice �
 
 | 范围 | 当前配置 |
 | --- | --- |
-| Nix | Lix、`flakes`、`nix-command`、`nix-ld`、XDG 基础目录、每周 GC（保留 30 天）和 store 优化 |
+| Nix | Lix、`flakes`、`nix-command`、`pipe-operator`、`nix-ld`、XDG 基础目录、HTTP/2 和 HTTP/3。每周 GC 清理 30 天前的旧内容，随机延迟最多 1 小时，每周优化 store |
 | 启动 | `systemd-boot`，最多保留 10 代；CachyOS 最新内核；开机清理临时目录 |
 | 文件系统 | Btrfs `compress=zstd:1`、每周 scrub、仅使用 zram 交换（内存一半，zstd），磁盘 swap 已禁用，启用 `systemd-oomd` |
 | 网络 | NetworkManager + iwd、`systemd-resolved`、BBR/FQ、OpenSSH、chrony、PipeWire、portal 和 `wireguard-tools` |
@@ -53,14 +53,15 @@ Umbriel 使用 Wayland 和上游起始配置，只覆盖明确的窗口布局、
 | 项目 | 设置 |
 | --- | --- |
 | 快捷键 | `Super+Enter` 启动 Ghostty；`Super` 启动器；`Ctrl+Space` 切换 US 与 Rime |
-| 布局 | `scrolling`；默认宽度 `0.7`；预设 `[0.5, 0.7, 0.9]`；窗口间距 `8px`；边框 `0px`；四侧外边距抵消为 `-8` |
+| 布局 | `scrolling`，默认宽度 `0.7`，预设 `[0.5, 0.7, 0.9]`，窗口间距 `8px`，边框 `0px`，四侧外边距以 `-8` 抵消 |
+| 显示输出 | 本机 Philips 32M2N8900X 使用 `3840x2160@240`、全屏 VRR、HDR、EDID 色彩配置和 sRGB SDR |
 | 状态栏 | 顶部、智能隐藏、不占位、接触阴影；控制中心在最右侧 |
 | Dock | 右侧、智能隐藏、不占位 |
 | 主题与透明度 | 壁纸取色；主题模式自动；纯黑暗色；面板玻璃效果；背景透明度 0.8 |
 | 闲置 | 15 分钟锁屏，20 分钟熄屏，25 分钟锁定并挂起 |
 | 壁纸 | 启动过渡动画；图片每 15 分钟随机轮换并递归读取目录 |
 | 小组件 | 桌面天气、时间、系统监控；锁屏中央时钟 |
-| Luciole | 文件/目录选择器；启用图片、视频、文本和 PDF 预览 |
+| Luciole | Umbriel 的文件选择器，也是目录和回收站的默认应用。浏览器和选择器均开启预览，缩略图策略为 `local` |
 
 官方插件从 Noctalia 官方 Git 源导入，自动跟随官方源更新。已启用 example、screen_recorder、bongocat、translator、timer、wallhaven、mpvpaper、kaomoji、notes、bitwarden、world_clock、wallpaper_depth、umbriel-companion 和 lyrics。
 
@@ -74,8 +75,8 @@ Umbriel 使用 Wayland 和上游起始配置，只覆盖明确的窗口布局、
 | Helix | `base16_terminal`，跟随终端调色板；使用 `wl-clipboard-rs` |
 | Anytype | nixpkgs 桌面包；账户和同步在应用内设置 |
 | Loupe | nixpkgs 包；常见图片格式默认由 Loupe 打开 |
-| `mission-center`、Papers、Tabularis | nixpkgs 桌面包；分别用于系统监控、文档查看和表格编辑 |
-| Zen | 通过 nix-flatpak 从 Flathub 安装。Umbriel 登录时启动，通过 XDG 设为网页链接和 HTML 文件的默认应用 |
+| `mission-center`、Papers、Tabularis | nixpkgs 桌面包，分别用于系统监控、文档查看和表格编辑。激活时向 Tabularis 配置合并 `followSystemTheme = true` |
+| Zen | 通过 nix-flatpak 从 Flathub 安装。Umbriel 登录时启动，通过 XDG 设为网页链接和 HTML 文件的默认应用。Flatpak 的 `systemconfig` 策略自动安装 AdGuard AdBlocker |
 | Blender | `rocmSupport = true`；Cycles 设备在应用内选择 HIP |
 | Steam | GameMode、Gamescope、MangoHud；`faugus-launcher` 管理 Windows 游戏前缀，`protonup-rs` 管理外部 Proton Runner |
 | Epic Games Launcher | 社区 flake 模块；官方 Linux Preview，仅 x86_64-linux |
@@ -92,13 +93,13 @@ Umbriel 使用 Wayland 和上游起始配置，只覆盖明确的窗口布局、
 | 文件与文本 | `lsr`、`broot`、`mcat`、`ast-grep`、`fd`、`ripgrep`、Yazi；`fd` 和 `ripgrep` 作为 Yazi 搜索依赖保留 |
 | 网络与 Nix | `resterm`、`sendme`、`zstd`、`wireguard-tools`、`nix-output-monitor`、`nix-tree`、`mvs` |
 | 日常工具 | `tealdeer`、`atuin`、`bottom`、`zoxide`、`ringboard-wayland`、Impression、Ventoy |
-| 开发 | `tix`（Helix）、`nixd`（Zed）、`nixfmt`、`oxfmt`、`oxlint`、`ruff`、`ty`、`rust-analyzer`、`tombi`、`rustup`、Bun、`uv`、`gh`、Difftastic、Delta |
+| 开发 | Helix 和 Zed 都使用 `tix lsp` 和 `nixfmt`，Zed 通过 Nix 扩展的 `nil` 入口启动 Tix。另有 `nixd`、`oxfmt`、`oxlint`、`ruff`、`ty`、`rust-analyzer`、`tombi`、`rustup`、Bun、`uv`、`gh`、Difftastic、Delta |
 
 已移除 `bat`、`eza`、`xh`、`direnv`、`nix-direnv` 和 `comma`。纯文本搜索可使用系统 `grep`；结构化搜索使用 `ast-grep`。Difftastic 作为 Git difftool 保留。`resterm` 是当前使用的终端 REST 客户端，不能与同名的 reMarkable 投屏工具混淆。Yazi 的 `fd`/`ripgrep` 运行依赖仍保留。
 
 ## mpv
 
-mpv 使用 `hwdec = "auto"`、`vo = "gpu-next"`、`gpu-api = "auto"`，关闭内置 OSC，启用 `mpris`、`uosc + thumbfast`。
+mpv 是已声明视频格式的默认应用，使用 `hwdec = "auto"`、`vo = "gpu-next"`、`gpu-api = "auto"`，视频外背景不透明度为 0.8。关闭内置 OSC，启用 `mpris`、`uosc + thumbfast`。
 
 | 类型 | 当前选择 | 状态 |
 | --- | --- | --- |
@@ -136,15 +137,15 @@ mpv 使用 `hwdec = "auto"`、`vo = "gpu-next"`、`gpu-api = "auto"`，关闭内
 
 | 工具 | 配置与使用 |
 | --- | --- |
-| Herdr | `apps/herdr.nix` 接入 Claude Code、Codex、Pi 的 SessionStart 钩子和扩展；在 Herdr 窗格运行 `pi` |
+| Herdr | `apps/herdr.nix` 接入 Codex 的 SessionStart 钩子和 Pi 扩展。默认 shell 是 Nushell，启用 Kitty 图形、窗格历史和 Agent 会话恢复 |
 | Gas City | `apps/development.nix` 通过社区 flake `numtide/llm-agents.nix` 安装 `gascity`，命令为 `gc` |
 | Pi | 使用 Bun 安装声明在 `settings.packages` 中的 npm 插件；默认提供商为 OpenRouter，模型为 `openrouter/free`，凭据保留用户选择 |
-| Claude Code / Codex | 由 Home Manager 启用，主题和凭据保留用户配置；通过 Herdr 钩子同步会话状态 |
+| Codex | 由 Home Manager 启用，使用可变配置，通过 Herdr 钩子同步会话状态 |
 | Kitesurf | 终端客户端通过已有的 [llm-agents.nix](https://github.com/numtide/llm-agents.nix#kitesurf) 输入安装。运行 `kitesurf --playground --mode=ansi https://example.com` 可免登录试用 |
-| Chrome DevTools MCP | 桥接器来自 [mcp-servers-nix](https://github.com/natsukium/mcp-servers-nix/blob/main/pkgs/official/chrome-devtools/default.nix)。Codex 通过 `programs.codex.settings.mcp_servers.kitesurf` 连接 Cloudflare Playground。在 Codex 内用 `/mcp` 查看 |
+| Kitesurf（Codex） | `programs.codex.settings.mcp_servers.kitesurf` 使用 `chrome-devtools-mcp` 接入 Cloudflare 的远程浏览器，无需安装本地 Chrome。可在 Codex 内用 `/mcp` 查看。[桥接器打包配置](https://github.com/natsukium/mcp-servers-nix/blob/main/pkgs/official/chrome-devtools/default.nix) |
 | Delta | 上游 `delta-nix` flake 提供 Delta CLI 和桌面入口；与 Git 的 Difftastic difftool 分开使用 |
 
-当前锁定的 nixpkgs 没有这两个包，Flathub 的 x86_64 应用目录也未收录，故使用上述社区 Nix 包。Pi 内置 MCP 客户端，但当前锁定的 Home Manager 模块没有 MCP 专用字段。若手动接入，可在 `.pi/mcp.json` 或 `~/.pi/agent/mcp.json` 中为 `chrome-devtools-mcp` 传入 `--wsEndpoint=wss://kitesurf.dev/devtools/browser`。
+Pi 的 MCP 可在 `.pi/mcp.json` 或 `~/.pi/agent/mcp.json` 中单独配置。连接 Kitesurf 时，使用同一个桥接器并传入 `--wsEndpoint=wss://kitesurf.dev/devtools/browser`。
 
 ## 软件取舍
 
@@ -190,7 +191,7 @@ nixpkgs 自身可能包含构建适配，例如 Zed 的 GLib 路径、gVisor 的
 - Umbriel Companion 的本机插件源与部分 Shell API 版本可能不一致。
 - Noctalia 旧用户状态可能覆盖声明配置；重建不会清理旧 GUI 值。
 - JustRay 遇到 tcp: unsupported header type: multi 时改用 sing-box JSON/Clash YAML；首次连接需运行 justray，按 a 导入订阅、m 切换 TUN、回车连接。
-- Herdr 的 Kitty 图片协议和 Agent 会话恢复仍需 Linux 实机验证；Pi、Claude Code、Codex 凭据保留用户选择。
+- Herdr 的 Kitty 图片协议和 Agent 会话恢复仍需 Linux 实机验证。Pi 和 Codex 凭据保留用户选择。
 - 远程 Ayuz 的上游提示不影响本仓库求值；Steam《艾尔登法环》的中文候选和大屏姓名框仍待定位。
 - 应用、Flatpak、容器和视频壁纸的硬件设备选择仍需在实际机器上验证。
 - 本机显示器 Philips 32M2N8900X 的 HDR、VRR、EDID 与 3840x2160@240 配置不复制到远程主机。
