@@ -1,7 +1,6 @@
 { lib, pkgs, ... }:
 
 {
-
   # Preserve generated subvolume options.
   fileSystems = lib.genAttrs [ "/" "/home" "/nix" ] (_: {
     options = [ "compress=zstd:1" ];

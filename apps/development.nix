@@ -1,18 +1,13 @@
 {
-  inputs,
   lib,
   pkgs,
   ...
 }:
 
-let
-  inherit (pkgs.stdenv.hostPlatform) system;
-in
 {
   imports = [ ./herdr.nix ];
 
   home.packages = [
-    pkgs.nixd
     pkgs.tix
     pkgs.nixfmt
     pkgs.gh
@@ -20,10 +15,12 @@ in
     pkgs.ruff
     pkgs.ty
     pkgs.rustup
-    inputs.delta.packages.${system}.delta
-    inputs.llm-agents.packages.${system}.gascity
-    inputs.llm-agents.packages.${system}.kitesurf
-    inputs.mcp-servers-nix.packages.${system}.chrome-devtools-mcp
+    pkgs.opengrep
+    pkgs.omnidiff
+    pkgs.zed-delta
+    pkgs.gascity
+    pkgs.kitesurf
+    pkgs.chrome-devtools-mcp
   ];
 
   programs = {
@@ -33,7 +30,7 @@ in
       enable = true;
       mutableSettings = true;
       settings.mcp_servers.kitesurf = {
-        command = lib.getExe inputs.mcp-servers-nix.packages.${system}.chrome-devtools-mcp;
+        command = lib.getExe pkgs.chrome-devtools-mcp;
         args = [ "--wsEndpoint=wss://kitesurf.dev/devtools/browser" ];
       };
     };
@@ -46,7 +43,7 @@ in
         defaultProvider = "openrouter";
         defaultModel = "openrouter/free";
         shellPath = lib.getExe' pkgs.bash "bash";
-        externalEditor = lib.getExe' pkgs.helix "hx";
+        externalEditor = lib.getExe pkgs.fresh-editor;
         defaultTools = [ "+codemode" ];
         npmCommand = [ (lib.getExe' pkgs.bun "bun") ];
         packages = [
@@ -64,17 +61,12 @@ in
       };
     };
 
-    difftastic = {
-      enable = true;
-      git = {
-        enable = true;
-        mode = "difftool";
-      };
-    };
-
     git = {
       enable = true;
       settings = {
+        core.editor = lib.getExe pkgs.fresh-editor;
+        diff.tool = "omnidiff";
+        difftool.omnidiff.cmd = ''${lib.getExe pkgs.omnidiff} "$LOCAL" "$REMOTE"'';
         rerere.enabled = true;
         fetch.prune = true;
         merge.conflictStyle = "zdiff3";

@@ -1,28 +1,24 @@
 { pkgs, ... }:
 
-let
-  names = [
-    "example"
-    "screen_recorder"
-    "bongocat"
-    "translator"
-    "timer"
-    "wallhaven"
-    "mpvpaper"
-    "kaomoji"
-    "notes"
-    "bitwarden"
-    "world_clock"
-    "wallpaper_depth"
-    "umbriel-companion"
-    "lyrics"
-  ];
-in
 {
   home-manager.users.maxwell = {
     programs.noctalia.settings.plugin_settings."noctalia/screen_recorder".video_encoder = "gpu";
     programs.noctalia.settings.plugins = {
-      enabled = builtins.map (name: "noctalia/${name}") names;
+      enabled = [
+        "noctalia/screen_recorder"
+        "noctalia/bongocat"
+        "noctalia/translator"
+        "noctalia/timer"
+        "noctalia/wallhaven"
+        "noctalia/mpvpaper"
+        "noctalia/kaomoji"
+        "noctalia/notes"
+        "noctalia/bitwarden"
+        "noctalia/world_clock"
+        "noctalia/wallpaper_depth"
+        "noctalia/umbriel-companion"
+        "noctalia/lyrics"
+      ];
       auto_update = "official";
       source = [
         {

@@ -1,14 +1,11 @@
 {
-  inputs,
   lib,
   pkgs,
   ...
 }:
 
 let
-  inherit (pkgs.stdenv.hostPlatform) system;
-  justray = inputs.justray.packages.${system}.default;
-  zenFlatpakConfig = "/var/lib/flatpak/extension/app.zen_browser.zen.systemconfig/x86_64/stable";
+  easytierConfig = "/etc/easytier/private.toml";
 
   flatpakBundle =
     {
@@ -22,19 +19,17 @@ let
     };
 in
 {
-  imports = [ inputs.justray.nixosModules.default ];
   programs.justray = {
     enable = true;
-    package = justray;
+    package = pkgs.justray;
   };
 
-  home-manager.users.maxwell = {
-    imports = [ inputs.justray.homeManagerModules.default ];
-    services.justray = {
-      enable = true;
-      package = justray;
-    };
+  home-manager.users.maxwell.services.justray = {
+    enable = true;
+    package = pkgs.justray;
   };
+
+  systemd.services.easytier-private.unitConfig.ConditionFileNotEmpty = easytierConfig;
 
   security = {
     rtkit.enable = true;
@@ -46,12 +41,22 @@ in
   };
 
   services = {
+    easytier = {
+      enable = true;
+      instances.private = {
+        configFile = easytierConfig;
+        extraArgs = [
+          "--rpc-portal"
+          "127.0.0.1:15888"
+        ];
+      };
+    };
+
     ringboard.wayland.enable = true;
 
     flatpak = {
       enable = true;
       packages = [
-        "app.zen_browser.zen"
         (flatpakBundle {
           appId = "jp.ne.ibis.ibisOffice";
           url = "https://github.com/ibisjp/ibis-office/releases/download/v0.8.9/ibisOffice-0.8.9-Linux-x86_64.flatpak";
@@ -98,23 +103,6 @@ in
       enable = true;
       alsa.enable = true;
       pulse.enable = true;
-    };
-  };
-
-  systemd.tmpfiles.settings."10-zen-flatpak"."${zenFlatpakConfig}/policies/policies.json"."f+" = {
-    mode = "0644";
-    user = "root";
-    group = "root";
-    argument = builtins.toJSON {
-      policies = {
-        # Preserve the defaults shipped by the Zen Flatpak.
-        DisableAppUpdate = true;
-        DontCheckDefaultBrowser = true;
-        ExtensionSettings."adguardadblocker@adguard.com" = {
-          installation_mode = "force_installed";
-          install_url = "https://addons.mozilla.org/firefox/downloads/latest/adguard-adblocker/latest.xpi";
-        };
-      };
     };
   };
 

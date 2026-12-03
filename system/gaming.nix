@@ -3,7 +3,10 @@
 {
   programs = {
     gamemode.enable = true;
-    epic-games-launcher.enable = true;
+    epic-games-launcher = {
+      enable = true;
+      package = pkgs.epic-games-launcher;
+    };
 
     gamescope = {
       enableWsi = true;

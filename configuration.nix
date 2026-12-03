@@ -7,7 +7,7 @@ in
   imports = [
     ./hardware-configuration.nix
     ./system/fonts.nix
-    ./notalia
+    ./noctalia
     ./system/input.nix
     ./system/gaming.nix
     ./system/hardware.nix
@@ -79,5 +79,5 @@ in
   environment.shells = [ pkgs.nushell ];
   programs.nushell.enable = true;
   programs.nix-ld.enable = true;
-  system.stateVersion = "26.05";
+  system.stateVersion = "26.11";
 }

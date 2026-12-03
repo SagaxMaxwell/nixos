@@ -1,8 +1,5 @@
-{ inputs, pkgs, ... }:
+{ pkgs, ... }:
 
-let
-  inherit (pkgs.stdenv.hostPlatform) system;
-in
 {
   home.packages = [
     pkgs.nix-output-monitor
@@ -19,12 +16,11 @@ in
     pkgs.impression
     pkgs.ventoy
     pkgs.wireguard-tools
-    inputs.multiverse.packages.${system}.mvs
+    pkgs.mvs
   ];
 
   programs = {
     bash.enable = true;
-
     nushell = {
       enable = true;
       loadSessionVariables = true;
@@ -36,7 +32,6 @@ in
     };
 
     starship.enable = true;
-
     tealdeer.enable = true;
     atuin.enable = true;
 

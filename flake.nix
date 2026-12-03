@@ -20,12 +20,32 @@
     nix-flatpak.url = "github:gmodena/nix-flatpak";
     multiverse.url = "github:fzakaria/nixpkgs-multiverse";
     llm-agents.url = "github:numtide/llm-agents.nix";
+    known-rabbit-packages = {
+      url = "github:ttimasdf/nix-packages";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     home-manager = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     mcp-servers-nix = {
       url = "github:natsukium/mcp-servers-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    zen-browser = {
+      url = "github:0xc000022070/zen-browser-flake";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    lektra = {
+      url = "git+https://github.com/dheerajshenoy/lektra?submodules=1";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    opengrep = {
+      url = "git+https://github.com/opengrep/opengrep?submodules=1";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    omnidiff = {
+      url = "github:ivankovic/omnidiff";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     delta = {
@@ -84,25 +104,47 @@
         };
 
       nixosConfigurations.nixos = lib.nixosSystem {
-        specialArgs = { inherit inputs; };
+        specialArgs.umbrielExampleConfig = builtins.fromTOML (
+          builtins.readFile "${inputs.umbriel}/examples/config.toml"
+        );
         modules = [
           ./configuration.nix
           inputs.epic-games-launcher.nixosModules.default
-          inputs.nix-flatpak.nixosModules.nix-flatpak
           inputs.home-manager.nixosModules.home-manager
+          inputs.justray.nixosModules.default
+          inputs.luciole.nixosModules.default
+          inputs.nix-flatpak.nixosModules.nix-flatpak
           {
             nixpkgs.overlays = [
-              inputs.umbriel.overlays.default
+              inputs.epic-games-launcher.overlays.default
               inputs.nix-cachyos-kernel.overlays.pinned
+              inputs.umbriel.overlays.default
+              (_: _: {
+                inherit (inputs.known-rabbit-packages.packages.${system}) easytier-gui;
+                inherit (inputs.llm-agents.packages.${system}) gascity kitesurf;
+                inherit (inputs.mcp-servers-nix.packages.${system}) chrome-devtools-mcp;
+                inherit (inputs.multiverse.packages.${system}) mvs;
+                inherit (inputs.opengrep.packages.${system}) opengrep;
+
+                justray = inputs.justray.packages.${system}.default;
+                lektra = inputs.lektra.packages.${system}.default;
+                luciole = inputs.luciole.packages.${system}.default;
+                omnidiff = inputs.omnidiff.packages.${system}.default;
+                zed-delta = inputs.delta.packages.${system}.delta;
+                zen-browser-unwrapped = inputs.zen-browser.packages.${system}.beta-unwrapped;
+              })
             ];
             home-manager = {
               useGlobalPkgs = true;
               useUserPackages = true;
               backupFileExtension = "hm-backup";
               overwriteBackup = true;
-              extraSpecialArgs = { inherit inputs; };
               users.maxwell.imports = [
                 ./home.nix
+                inputs.justray.homeManagerModules.default
+                inputs.luciole.homeModules.default
+                "${inputs.umbriel}/nix/home-module.nix"
+                inputs.zen-browser.homeModules.beta
               ];
             };
           }

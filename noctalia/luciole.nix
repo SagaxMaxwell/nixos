@@ -1,25 +1,15 @@
-{
-  inputs,
-  pkgs,
-  ...
-}:
+{ pkgs, ... }:
 
-let
-  inherit (pkgs.stdenv.hostPlatform) system;
-  package = inputs.luciole.packages.${system}.default;
-in
 {
-  imports = [ inputs.luciole.nixosModules.default ];
   programs.luciole = {
     enable = true;
-    inherit package;
+    package = pkgs.luciole;
   };
   xdg.portal.config.umbriel."org.freedesktop.impl.portal.FileChooser" = [ "luciole" ];
   home-manager.users.maxwell = {
-    imports = [ inputs.luciole.homeModules.default ];
     programs.luciole = {
       enable = true;
-      inherit package;
+      package = pkgs.luciole;
       settings.browser = {
         background_opacity = 0.8;
         show_preview = true;

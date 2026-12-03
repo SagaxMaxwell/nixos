@@ -29,15 +29,38 @@ in
       pkgs.anytype
       pkgs.anime4k
       (pkgs.blender.override { rocmSupport = true; })
+      pkgs.easytier-gui
       pkgs.loupe
       pkgs.mission-center
-      pkgs.papers
       pkgs.syncplay
       pkgs.tabularis
+      pkgs.lektra
     ];
   };
 
   programs = {
+    zen-browser = {
+      enable = true;
+      setAsDefaultBrowser = true;
+      unwrappedPackage = pkgs.zen-browser-unwrapped.override {
+        inherit (config.programs.zen-browser) policies enablePrivateDesktopEntry;
+      };
+
+      policies = {
+        DisableAppUpdate = true;
+        DontCheckDefaultBrowser = true;
+
+        ExtensionSettings."adguardadblocker@adguard.com" = {
+          installation_mode = "force_installed";
+          install_url = "https://addons.mozilla.org/firefox/downloads/latest/adguard-adblocker/latest.xpi";
+        };
+      };
+
+      profiles.default.settings = {
+        "zen.theme.content-element-separation" = 0;
+      };
+    };
+
     mpv = {
       enable = true;
       config = {
@@ -88,16 +111,18 @@ in
     ] (_: [ "org.gnome.Loupe.desktop" ]))
 
     (lib.genAttrs [
+      "application/pdf"
+      "application/vnd.djvu"
+      "application/oxps"
+      "application/vnd.ms-xpsdocument"
+      "application/x-cbz"
+      "application/x-cbt"
+    ] (_: [ "lektra.desktop" ]))
+
+    (lib.genAttrs [
       "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
       "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
       "application/vnd.openxmlformats-officedocument.presentationml.presentation"
     ] (_: [ "jp.ne.ibis.ibisOffice.desktop" ]))
-
-    (lib.genAttrs [
-      "text/html"
-      "application/xhtml+xml"
-      "x-scheme-handler/http"
-      "x-scheme-handler/https"
-    ] (_: [ "app.zen_browser.zen.desktop" ]))
   ];
 }

@@ -38,11 +38,11 @@ in
           (
             _: background:
             {
-              "background.appearance" = "blurred";
               inherit background;
               "title_bar.background" = background;
               "title_bar.inactive_background" = background;
               "status_bar.background" = background;
+              "background.appearance" = "blurred";
             }
             // lib.genAttrs [
               "editor.background"
@@ -115,7 +115,10 @@ in
         })
         // {
           Nix = {
-            language_servers = [ "nil" ];
+            language_servers = [
+              "nil"
+              "!nixd"
+            ];
             auto_signature_help = true;
             show_completions_on_input = true;
             formatter.external.command = lib.getExe pkgs.nixfmt;
