@@ -36,9 +36,9 @@
 | `llm-agents`、`mcp-servers-nix`、`multiverse`          | `pkgs.gascity`、`pkgs.kitesurf`、`pkgs.chrome-devtools-mcp`、`pkgs.mvs`                                      |
 | `justray`、`luciole`、`omnidiff`、`opengrep` | 通过对应的同名 `pkgs` 属性使用                                                                               |
 | `delta`、`zen-browser`                                 | `pkgs.zed-delta` 提供 Zed 的 Delta 应用，`pkgs.zen-browser-unwrapped` 由 Zen Home Manager 模块包装并应用策略 |
-| `vibex` | 官方 Flake 提供 `pkgs.vibex`，由 Home Manager 安装 |
+| `vibex` | 上游 Flake 的 `packages.x86_64-linux.vibex` 通过 overlay 暴露为 `pkgs.vibex`，由 Home Manager 安装 |
 
-Kitab Reader、ibisOffice 和 Flectar Mail 通过 nix-flatpak 安装，bundle 固定版本和 SHA-256。已声明 Flathub Stable、Flathub Beta 和 GNOME Nightly，启用每周自动更新和清理闲置运行时。DOCX、XLSX、PPTX 默认交给 ibisOffice。
+Kitab Reader 1.11.0、ibisOffice 0.8.9 和 Flectar Mail 0.1.0-alpha.7 通过 nix-flatpak 安装，bundle 来自各自的发行包并固定 SHA-256。已声明 Flathub Stable、Flathub Beta 和 GNOME Nightly，启用每周自动更新和清理闲置运行时。DOCX、XLSX、PPTX 默认交给 ibisOffice。
 
 JustRay 通过上游包的 `overrideModAttrs` 将 Go 模块下载指向 `goproxy.cn`，并用 `vendorHash` 固定依赖。[JustRay #43](https://github.com/luynrs/justray/issues/43)
 
@@ -89,11 +89,11 @@ Umbriel 使用 Wayland 和上游起始配置，只覆盖明确的窗口布局、
 | Anytype                     | nixpkgs 桌面包；账户和同步在应用内设置                                                                                                    |
 | Loupe                       | nixpkgs 包；常见图片格式默认由 Loupe 打开                                                                                                 |
 | `mission-center` | nixpkgs 桌面包，用于系统监控 |
-| Tabularis | nixpkgs 桌面包，用于数据库浏览和查询，界面跟随系统外观 |
+| Tabularis | nixpkgs 桌面包，用于数据库浏览和查询，激活时将 `followSystemTheme = true` 合并到 `$XDG_CONFIG_HOME/tabularis/config.json` |
 | Kitab Reader | 官方 Flatpak，默认打开 PDF、EPUB、FB2、MOBI、DjVu、XPS/OXPS 和 CBZ/CBR/CB7 漫画 |
 | PdfCraft | nixpkgs 包，用于 PDF 编辑和批注 |
 | 文本文件 | Nix、纯文本和 Markdown 的桌面默认应用为 Zed |
-| Zen Beta                    | 原生包，由 `zen-browser-flake` 的 Home Manager 模块设为默认浏览器。禁用应用内更新，自动安装 AdGuard AdBlocker，默认搜索引擎为 Google，默认配置档的页面间距为 0   |
+| Zen Beta                    | 原生包，由 `zen-browser-flake` 的 Home Manager 模块设为默认浏览器。禁用应用内更新和默认浏览器检查，自动安装 AdGuard AdBlocker，默认搜索引擎为 Google，名为 `default` 的配置档页面间距为 0   |
 | Blender                     | `rocmSupport = true`；Cycles 设备在应用内选择 HIP                                                                                         |
 | Steam                       | GameMode、Gamescope、MangoHud；`faugus-launcher` 管理 Windows 游戏前缀，`protonup-rs` 管理外部 Proton Runner                              |
 | Epic Games Launcher         | 社区 flake 模块；官方 Linux Preview，仅 x86_64-linux                                                                                      |
@@ -117,6 +117,8 @@ Fresh 是默认终端编辑器，用于 `EDITOR`、`VISUAL`、Git 和 Pi。输�
 Git 的 `diff.tool` 设为 OmniDiff，运行 `git difftool` 时使用。`resterm` 用作终端 REST 客户端，`ast-grep` 用于结构化搜索。
 
 ## mpv
+
+Ghostty、Zed、mpv、Noctalia Shell、Umbriel 和 Luciole 的不透明度设置由各自模块管理。
 
 mpv 是已声明视频格式的默认应用，使用 `hwdec = "auto"`、`vo = "gpu-next"`、`gpu-api = "auto"`，视频外背景不透明度为 0.8。关闭内置 OSC，启用 `mpris`、`uosc + thumbfast`。
 
@@ -199,6 +201,7 @@ Pi 的 MCP 可在 `.pi/mcp.json` 或 `~/.pi/agent/mcp.json` 中单独配置。�
 
 | 位置                                            | 用途                               |
 | ----------------------------------------------- | ---------------------------------- |
+| flake.nix JustRay override                    | 通过 `GOPROXY` 下载 Go 模块，并固定 `vendorHash` |
 | flake.nix mkShell.override                      | devShell 使用 mold 链接器          |
 | apps/desktop.nix zen-browser-unwrapped.override | 将浏览器策略传给 Zen Beta 的基础包 |
 | apps/desktop.nix blender.override               | 启用 ROCm                          |
