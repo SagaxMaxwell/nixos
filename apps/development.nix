@@ -20,6 +20,7 @@
     pkgs.zed-delta
     pkgs.gascity
     pkgs.kitesurf
+    pkgs.vibex
     pkgs.chrome-devtools-mcp
   ];
 

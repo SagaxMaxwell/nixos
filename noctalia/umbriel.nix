@@ -49,7 +49,7 @@
             0.9
           ];
           scrolling = {
-            default_extent_fraction = 0.9;
+            default_extent_fraction = 0.7;
             center_underfull_strip = true;
           };
         };

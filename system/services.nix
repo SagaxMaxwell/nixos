@@ -5,8 +5,6 @@
 }:
 
 let
-  easytierConfig = "/etc/easytier/private.toml";
-
   flatpakBundle =
     {
       appId,
@@ -29,8 +27,6 @@ in
     package = pkgs.justray;
   };
 
-  systemd.services.easytier-private.unitConfig.ConditionFileNotEmpty = easytierConfig;
-
   security = {
     rtkit.enable = true;
     sudo.enable = false;
@@ -41,15 +37,14 @@ in
   };
 
   services = {
-    easytier = {
+    tailscale = {
       enable = true;
-      instances.private = {
-        configFile = easytierConfig;
-        extraArgs = [
-          "--rpc-portal"
-          "127.0.0.1:15888"
-        ];
-      };
+      openFirewall = true;
+      extraSetFlags = [
+        "--accept-dns=false"
+        "--accept-routes=true"
+        "--exit-node="
+      ];
     };
 
     ringboard.wayland.enable = true;
@@ -57,6 +52,11 @@ in
     flatpak = {
       enable = true;
       packages = [
+        (flatpakBundle {
+          appId = "dev.t21.kitab";
+          url = "https://github.com/t21dev/kitab/releases/download/v1.11.0/Kitab_1.11.0_x86_64.flatpak";
+          sha256 = "520bbd8d278a36e210c8059c7fb5d503f30057eb7422d67aa465cbf0ae049766";
+        })
         (flatpakBundle {
           appId = "jp.ne.ibis.ibisOffice";
           url = "https://github.com/ibisjp/ibis-office/releases/download/v0.8.9/ibisOffice-0.8.9-Linux-x86_64.flatpak";

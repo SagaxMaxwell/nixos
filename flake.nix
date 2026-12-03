@@ -20,8 +20,8 @@
     nix-flatpak.url = "github:gmodena/nix-flatpak";
     multiverse.url = "github:fzakaria/nixpkgs-multiverse";
     llm-agents.url = "github:numtide/llm-agents.nix";
-    known-rabbit-packages = {
-      url = "github:ttimasdf/nix-packages";
+    vibex = {
+      url = "github:vibex-ai/vibex";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     home-manager = {
@@ -34,10 +34,6 @@
     };
     zen-browser = {
       url = "github:0xc000022070/zen-browser-flake";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    lektra = {
-      url = "git+https://github.com/dheerajshenoy/lektra?submodules=1";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     opengrep = {
@@ -120,14 +116,20 @@
               inputs.nix-cachyos-kernel.overlays.pinned
               inputs.umbriel.overlays.default
               (_: _: {
-                inherit (inputs.known-rabbit-packages.packages.${system}) easytier-gui;
                 inherit (inputs.llm-agents.packages.${system}) gascity kitesurf;
                 inherit (inputs.mcp-servers-nix.packages.${system}) chrome-devtools-mcp;
                 inherit (inputs.multiverse.packages.${system}) mvs;
                 inherit (inputs.opengrep.packages.${system}) opengrep;
+                inherit (inputs.vibex.packages.${system}) vibex;
 
-                justray = inputs.justray.packages.${system}.default;
-                lektra = inputs.lektra.packages.${system}.default;
+                justray = inputs.justray.packages.${system}.default.override {
+                  vendorHash = "sha256-00EFj9dhuwfUgpcIvF2YVsdTAwZA4VTL9lSEew8Q+n0=";
+                  overrideModAttrs = old: {
+                    env = (old.env or { }) // {
+                      GOPROXY = "https://goproxy.cn";
+                    };
+                  };
+                };
                 luciole = inputs.luciole.packages.${system}.default;
                 omnidiff = inputs.omnidiff.packages.${system}.default;
                 zed-delta = inputs.delta.packages.${system}.delta;

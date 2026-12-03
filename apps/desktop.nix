@@ -6,6 +6,12 @@
 }:
 
 let
+  textEditors = lib.genAttrs [
+    "text/x-nix"
+    "text/plain"
+    "text/markdown"
+  ] (_: [ "dev.zed.Zed.desktop" ]);
+
   opacityToHex =
     opacity:
     lib.fixedWidthString 2 "0" (lib.toLower (lib.toHexString (builtins.floor (opacity * 255 + 0.5))));
@@ -29,12 +35,11 @@ in
       pkgs.anytype
       pkgs.anime4k
       (pkgs.blender.override { rocmSupport = true; })
-      pkgs.easytier-gui
       pkgs.loupe
       pkgs.mission-center
       pkgs.syncplay
       pkgs.tabularis
-      pkgs.lektra
+      pkgs.pdfcraft
     ];
   };
 
@@ -48,6 +53,7 @@ in
 
       policies = {
         DisableAppUpdate = true;
+        SearchEngines.Default = "Google";
         DontCheckDefaultBrowser = true;
 
         ExtensionSettings."adguardadblocker@adguard.com" = {
@@ -82,7 +88,10 @@ in
     };
   };
 
+  xdg.mimeApps.associations.added = textEditors;
   xdg.mimeApps.defaultApplications = lib.mergeAttrsList [
+    textEditors
+
     (lib.genAttrs [
       "video/mp4"
       "video/x-matroska"
@@ -112,12 +121,20 @@ in
 
     (lib.genAttrs [
       "application/pdf"
-      "application/vnd.djvu"
+      "application/epub+zip"
+      "application/x-fictionbook+xml"
+      "application/x-mobipocket-ebook"
+      "image/vnd.djvu"
+      "image/vnd.djvu+multipage"
+      "image/x-djvu"
       "application/oxps"
       "application/vnd.ms-xpsdocument"
+      "application/vnd.comicbook+zip"
+      "application/vnd.comicbook-rar"
       "application/x-cbz"
-      "application/x-cbt"
-    ] (_: [ "lektra.desktop" ]))
+      "application/x-cbr"
+      "application/x-cb7"
+    ] (_: [ "dev.t21.kitab.desktop" ]))
 
     (lib.genAttrs [
       "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
