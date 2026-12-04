@@ -14,13 +14,7 @@
       # Extend the upstream starting configuration.
       settings = lib.recursiveUpdate umbrielExampleConfig {
         keybinds."Mod+Return".action = "spawn ${lib.getExe config.programs.ghostty.package}";
-        general = {
-          xwayland_native_resolution = true;
-          autostart = [
-            (lib.getExe config.programs.ghostty.package)
-            (lib.getExe config.programs.zen-browser.package)
-          ];
-        };
+        general.xwayland_native_resolution = true;
 
         output."Philips 32M2N8900X" = {
           mode = "3840x2160@240";

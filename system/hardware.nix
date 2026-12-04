@@ -25,7 +25,7 @@
     pkgs.ddcutil
     pkgs.libva-utils
     pkgs.mesa-demos
-    pkgs.nvtopPackages.amd
+    pkgs.nvtop
     pkgs.openrgb
     pkgs.pciutils
     pkgs.vulkan-tools

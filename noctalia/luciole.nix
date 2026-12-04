@@ -1,11 +1,10 @@
 { pkgs, ... }:
 
 {
-  programs.luciole = {
-    enable = true;
-    package = pkgs.luciole;
+  xdg.portal = {
+    extraPortals = [ pkgs.luciole ];
+    config.umbriel."org.freedesktop.impl.portal.FileChooser" = [ "luciole" ];
   };
-  xdg.portal.config.umbriel."org.freedesktop.impl.portal.FileChooser" = [ "luciole" ];
   home-manager.users.maxwell = {
     programs.luciole = {
       enable = true;
@@ -18,12 +17,9 @@
       };
     };
 
-    xdg.mimeApps = {
-      enable = true;
-      defaultApplications = {
-        "inode/directory" = [ "dev.noctalia.luciole.desktop" ];
-        "x-scheme-handler/trash" = [ "dev.noctalia.luciole.desktop" ];
-      };
+    xdg.mimeApps.defaultApplications = {
+      "inode/directory" = [ "dev.noctalia.luciole.desktop" ];
+      "x-scheme-handler/trash" = [ "dev.noctalia.luciole.desktop" ];
     };
   };
 }

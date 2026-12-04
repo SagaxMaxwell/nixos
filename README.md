@@ -26,19 +26,21 @@
 1. 优先使用 nixpkgs 或上游 flake 的原生包和模块。
 2. nixpkgs 没有包但有官方 Flatpak 时使用 nix-flatpak。
 3. Homebrew 只用于 Darwin 独立配置。
-4. 没有现成包的项目只记录取舍，不自行打包或修改源码。
+4. OpenGrep 使用固定校验值的官方 Linux 二进制。没有可用发行包的项目记录在软件取舍中。
 
 社区 flake 统一在 `flake.nix` 声明并由 `flake.lock` 锁定。`nixpkgs.overlays` 提供社区软件包，NixOS 和 Home Manager 共用这套 `pkgs`。第三方 NixOS 模块和 Home Manager 模块也在 `flake.nix` 导入，具体设置放在对应的 `system/`、`apps/` 和 `noctalia/` 文件中。
 
 | 来源                                                   | 包或 overlay                                                                                                 |
 | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
-| `epic-games-launcher`、`nix-cachyos-kernel`、`umbriel` | 直接使用上游 overlays                                                                                        |
+| `nix-cachyos-kernel`、`umbriel` | 直接使用上游 overlays                                                                                        |
 | `llm-agents`、`mcp-servers-nix`、`multiverse`          | `pkgs.gascity`、`pkgs.kitesurf`、`pkgs.chrome-devtools-mcp`、`pkgs.mvs`                                      |
-| `justray`、`luciole`、`omnidiff`、`opengrep` | 通过对应的同名 `pkgs` 属性使用                                                                               |
-| `delta`、`zen-browser`                                 | `pkgs.zed-delta` 提供 Zed 的 Delta 应用，`pkgs.zen-browser-unwrapped` 由 Zen Home Manager 模块包装并应用策略 |
+| `justray`、`luciole`、`omnidiff` | 通过对应的同名 `pkgs` 属性使用                                                                               |
+| `delta`、`zen-browser`                                 | Delta 通过 `pkgs.zed-delta` 安装，Zen Beta 由上游 Home Manager 模块选包并注入策略 |
 | `vibex` | 上游 Flake 的 `packages.x86_64-linux.vibex` 通过 overlay 暴露为 `pkgs.vibex`，由 Home Manager 安装 |
 
 Kitab Reader 1.11.0、ibisOffice 0.8.9 和 Flectar Mail 0.1.0-alpha.7 通过 nix-flatpak 安装，bundle 来自各自的发行包并固定 SHA-256。已声明 Flathub Stable、Flathub Beta 和 GNOME Nightly，启用每周自动更新和清理闲置运行时。DOCX、XLSX、PPTX 默认交给 ibisOffice。
+
+OpenGrep 通过 overlay 安装上游 [v2.1.0 的 Linux 发行文件](https://github.com/opengrep/opengrep/releases/tag/v2.1.0)，由 SHA-256 固定下载。
 
 JustRay 通过上游包的 `overrideModAttrs` 将 Go 模块下载指向 `goproxy.cn`，并用 `vendorHash` 固定依赖。[JustRay #43](https://github.com/luynrs/justray/issues/43)
 
@@ -46,16 +48,16 @@ JustRay 通过上游包的 `overrideModAttrs` 将 Go 模块下载指向 `goproxy
 
 | 范围     | 当前配置                                                                                                                                                   |
 | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Nix      | Lix、`flakes`、`nix-command`、`pipe-operator`、`nix-ld`、XDG 基础目录、HTTP/2 和 HTTP/3。每周 GC 清理 30 天前的旧内容，随机延迟最多 1 小时，每周优化 store |
+| Nix      | Lix，启用 `nix-command`、`flakes`、`pipe-operator`、`auto-allocate-uids`、`cgroups` 和 `daemon-trust-override`。默认拒绝裸 URL。另启用 `nix-ld`、XDG 基础目录、HTTP/2 和 HTTP/3。每周 GC 清理 30 天前的旧内容，随机延迟最多 1 小时，每周优化 store |
 | 启动     | `systemd-boot`，最多保留 10 代；CachyOS 最新内核；开机清理临时目录                                                                                         |
 | 文件系统 | Btrfs `compress=zstd:1`、每周 scrub、仅使用 zram 交换（内存一半，zstd），磁盘 swap 已禁用，启用 `systemd-oomd`                                             |
-| 网络     | NetworkManager + iwd、`systemd-resolved`、BBR/FQ、OpenSSH、chrony、Tailscale、PipeWire、portal 和 `wireguard-tools`                                                   |
+| 网络     | NetworkManager + iwd、`systemd-resolved`、BBR/FQ、OpenSSH、chrony、NetBird、PipeWire、portal 和 `wireguard-tools`                                                   |
 | 桌面服务 | GVFS、GNOME Keyring、fwupd、rtkit、nftables 和 run0；sudo 关闭。journald 持久化，最多使用 1 GiB，保留 30 天                                                |
 | 代理     | JustRay 系统与用户服务共用同一包；NetworkManager dispatcher 为 TUN 设置 `172.19.0.2` 和 `~.` DNS 路由域                                                    |
 | 输入法   | Fcitx5 + Rime Ice；用户词库保留，部署变化时清理旧编译缓存                                                                                                  |
-| 字体     | `system/fonts.nix` 集中管理字体、回退、Fontconfig 渲染和应用字体；关闭默认字体集合，避免重复安装 Noto CJK 与位图 Emoji                                     |
-| 健康监控 | Scrutiny + InfluxDB，仅监听 `127.0.0.1`（网页 `8080`、InfluxDB `8086`）                                                                                    |
-| 硬件工具 | AMDGPU initrd/OpenCL、`openrgb`、`ddcutil`、`libva-utils`、`mesa-demos`、`nvtopPackages.amd`、`pciutils`、`vulkan-tools`、`vulkan-validation-layers`       |
+| 字体     | `system/fonts.nix` 集中管理字体、回退、Fontconfig 渲染和应用字体；关闭默认字体集合。Ghostty 和 Zed 各自定义 `fontFallbacks`                                     |
+| 健康监控 | Scrutiny + InfluxDB，监听地址见网络与端口 |
+| 硬件工具 | AMDGPU initrd/OpenCL、`openrgb`、`ddcutil`、`libva-utils`、`mesa-demos`、`nvtop`、`pciutils`、`vulkan-tools`、`vulkan-validation-layers`       |
 | 虚拟化   | Podman、containerd、`buildkit`、`cloud-hypervisor` 和 `gvisor`                                                                                             |
 
 ## Umbriel 与 Noctalia
@@ -66,7 +68,7 @@ Umbriel 使用 Wayland 和上游起始配置，只覆盖明确的窗口布局、
 | ------------ | ----------------------------------------------------------------------------------------------------------- |
 | 快捷键       | `Super+Enter` 启动 Ghostty；`Super` 启动器；`Ctrl+Space` 切换 US 与 Rime                                    |
 | 布局         | `scrolling`，默认宽度比例 `0.7`，预设 `[0.5, 0.7, 0.9]`，窗口间距 `8px`，边框 `0px`，四侧外边距以 `-8` 抵消 |
-| 登录         | Noctalia Greeter 默认进入 Umbriel，登录后自动启动 Ghostty 和 Zen                                            |
+| 登录         | Noctalia Greeter 默认进入 Umbriel。Home Manager 通过 XDG 启动 Ghostty、Zen、NetBird 托盘和 OpenRGB          |
 | 显示输出     | 本机 Philips 32M2N8900X 使用 `3840x2160@240`、全屏 VRR、HDR、EDID 色彩配置和 sRGB SDR                       |
 | 状态栏       | 顶部、智能隐藏、不占位、接触阴影；控制中心在最右侧                                                          |
 | Dock         | 右侧、智能隐藏、不占位                                                                                      |
@@ -93,10 +95,10 @@ Umbriel 使用 Wayland 和上游起始配置，只覆盖明确的窗口布局、
 | Kitab Reader | 官方 Flatpak，默认打开 PDF、EPUB、FB2、MOBI、DjVu、XPS/OXPS 和 CBZ/CBR/CB7 漫画 |
 | PdfCraft | nixpkgs 包，用于 PDF 编辑和批注 |
 | 文本文件 | Nix、纯文本和 Markdown 的桌面默认应用为 Zed |
-| Zen Beta                    | 原生包，由 `zen-browser-flake` 的 Home Manager 模块设为默认浏览器。禁用应用内更新和默认浏览器检查，自动安装 AdGuard AdBlocker，默认搜索引擎为 Google，名为 `default` 的配置档页面间距为 0   |
+| Zen Beta                    | 上游 Home Manager 模块将 Zen 设为默认浏览器。禁用应用内更新和默认浏览器检查，安装 AdGuard AdBlocker。Google 为默认搜索引擎，`default` 配置档的页面间距为 0，外部链接默认进入最近使用的工作区 |
 | Blender                     | `rocmSupport = true`；Cycles 设备在应用内选择 HIP                                                                                         |
 | Steam                       | GameMode、Gamescope、MangoHud；`faugus-launcher` 管理 Windows 游戏前缀，`protonup-rs` 管理外部 Proton Runner                              |
-| Epic Games Launcher         | 社区 flake 模块；官方 Linux Preview，仅 x86_64-linux                                                                                      |
+| Epic Games Launcher         | nixpkgs 的官方 Linux Preview，仅支持 x86_64-linux |
 | ibisOffice / Flectar Mail   | 通过 nix-flatpak 声明式安装；文档格式默认交给 ibisOffice                                                                                  |
 | Noctalia 插件运行时         | `bitwarden-cli`、`gpu-screen-recorder`、`libinput`、`mpvpaper`、`python3`、`slurp`、`socat`；由插件按需调用                               |
 
@@ -114,11 +116,7 @@ Umbriel 使用 Wayland 和上游起始配置，只覆盖明确的窗口布局、
 
 Fresh 是默认终端编辑器，用于 `EDITOR`、`VISUAL`、Git 和 Pi。输入时自动弹出补全，状态栏分隔符设为 `""`。保存时按语言选择格式化工具，Nix 用 nixfmt、Python 用 Ruff、Rust 用 rustfmt、TOML 用 Tombi，JS、TS 和常见 Web 文件用 Oxfmt。Zed 通过 Nix 扩展的 `nil` 入口运行 `tix lsp`，并禁用 `nixd` 入口。OmniDiff 是 `git difftool` 的默认工具。Tix 使用 nixpkgs 原始包和默认配置。
 
-Git 的 `diff.tool` 设为 OmniDiff，运行 `git difftool` 时使用。`resterm` 用作终端 REST 客户端，`ast-grep` 用于结构化搜索。
-
 ## mpv
-
-Ghostty、Zed、mpv、Noctalia Shell、Umbriel 和 Luciole 的不透明度设置由各自模块管理。
 
 mpv 是已声明视频格式的默认应用，使用 `hwdec = "auto"`、`vo = "gpu-next"`、`gpu-api = "auto"`，视频外背景不透明度为 0.8。关闭内置 OSC，启用 `mpris`、`uosc + thumbfast`。
 
@@ -142,7 +140,7 @@ mpv 是已声明视频格式的默认应用，使用 `hwdec = "auto"`、`vo = "g
 | 剪辑                                                     | `mpv_slicing_copy`、`mpv-clip-cutter`        | 停止维护或无包   |
 | ModernGlass + `thumbz`、`material-osc`、`mpv-prescalers` | —                                            | 无包，不安装     |
 
-语音转写、翻译、下载、历史、手势、流媒体预加载和剪辑脚本没有可用 nixpkgs 包或已停止维护，因此不安装。Anime4K 只提供着色器资源，不会自动改变解码或画质。thumbz 与 uosc 的接口不兼容，不能直接替换 thumbfast；采用 ModernGlass 时需要一并更换播放器界面。
+Anime4K 提供着色器资源，实际使用由 mpv 配置决定。ModernGlass 需要与兼容的缩略图脚本一起配置。
 
 ## 网络与端口
 
@@ -153,9 +151,9 @@ mpv 是已声明视频格式的默认应用，使用 `hwdec = "auto"`、`vo = "g
 | SSH       | 默认端口 `22/tcp`，由 OpenSSH 模块在本机防火墙放行 |
 | JustRay   | TUN；DNS 172.19.0.2；代理端口由订阅配置决定        |
 | WireGuard | 仅安装 CLI 和 NetworkManager 导入支持，未声明连接  |
-| Tailscale | `tailscaled` 常驻，设备登录后加入 tailnet |
+| NetBird | systemd 开机启动后台服务，Home Manager 配置托盘随图形会话启动 |
 
-开机时 systemd 自动启动 `tailscaled`，并放行其 UDP 监听端口。`tailscaled-set` 关闭 Tailscale DNS、启用子网路由接收、清除选用的出口节点。首次注册执行 `run0 tailscale up`，并登录自己的 tailnet。
+NetBird 使用 NixOS 模块。后台开机启动并自动连接，按需连接关闭，DNS 继续由本机处理。模块开启双向路由所需的转发。内置 SSH 支持 root、SFTP、双向端口转发与 JWT，实际访问由 NetBird 管理后台授权。首次连接需登录，公网出口也在管理后台分配。
 
 ## Agent 与会话工具
 
@@ -166,11 +164,8 @@ mpv 是已声明视频格式的默认应用，使用 `hwdec = "auto"`、`vo = "g
 | Gas City          | `apps/development.nix` 安装 overlay 提供的 `pkgs.gascity`，命令为 `gc`                                                                                                                                                                                                       |
 | Pi                | 使用 Bun 安装声明在 `settings.packages` 中的 npm 插件；默认提供商为 OpenRouter，模型为 `openrouter/free`，凭据保留用户选择，外部编辑器为 Fresh                                                                                                                               |
 | Codex             | 由 Home Manager 启用，使用可变配置，通过 Herdr 钩子同步会话状态                                                                                                                                                                                                              |
-| Kitesurf          | 终端客户端由 overlay 提供为 `pkgs.kitesurf`。运行 `kitesurf --playground --mode=ansi https://example.com` 可免登录试用                                                                                                                                                       |
-| Kitesurf（Codex） | `programs.codex.settings.mcp_servers.kitesurf` 使用 `chrome-devtools-mcp` 接入 Cloudflare 的远程浏览器，无需安装本地 Chrome。可在 Codex 内用 `/mcp` 查看。[桥接器打包配置](https://github.com/natsukium/mcp-servers-nix/blob/main/pkgs/official/chrome-devtools/default.nix) |
+| Kitesurf | CLI 可用 `kitesurf --playground --mode=ansi https://example.com` 试用。Codex 已声明 `chrome-devtools-mcp`，可用 `/mcp` 查看。Pi 可在 `.pi/mcp.json` 或 `~/.pi/agent/mcp.json` 使用同一桥接器，地址为 `wss://kitesurf.dev/devtools/browser` |
 | Delta             | `delta-nix` 通过 `pkgs.zed-delta` 提供 Delta CLI 和桌面入口                                                                                                                                                                                                                  |
-
-Pi 的 MCP 可在 `.pi/mcp.json` 或 `~/.pi/agent/mcp.json` 中单独配置。连接 Kitesurf 时，使用同一个桥接器并传入 `--wsEndpoint=wss://kitesurf.dev/devtools/browser`。
 
 ## 软件取舍
 
@@ -203,7 +198,6 @@ Pi 的 MCP 可在 `.pi/mcp.json` 或 `~/.pi/agent/mcp.json` 中单独配置。�
 | ----------------------------------------------- | ---------------------------------- |
 | flake.nix JustRay override                    | 通过 `GOPROXY` 下载 Go 模块，并固定 `vendorHash` |
 | flake.nix mkShell.override                      | devShell 使用 mold 链接器          |
-| apps/desktop.nix zen-browser-unwrapped.override | 将浏览器策略传给 Zen Beta 的基础包 |
 | apps/desktop.nix blender.override               | 启用 ROCm                          |
 | system/input.nix fcitx5-rime.override           | 注入 Rime Ice 数据                 |
 | system/input.nix defaultCustom                  | 选择 Rime Ice schema               |
@@ -230,7 +224,7 @@ nixos-rebuild build --flake .#nixos
 nixos-rebuild switch --flake .#nixos --elevate=run0
 ```
 
-OpenGrep 求值时需要构建 `opam2json`，因此完整 `nix flake check --no-build` 也需要可用的 `x86_64-linux` 构建器。显式构建两个检查项会生成 Noctalia TOML，并运行 Umbriel 的原生配置验证器。普通 Git flake 需要先 `git add` 新文件，工作树检查可使用 `path:.`。
+显式构建两个检查项会生成 Noctalia TOML，并运行 Umbriel 的原生配置验证器。普通 Git flake 需要先 `git add` 新文件，工作树检查可使用 `path:.`。
 
 需要更新锁定的输入时运行 `nix flake update`，回退系统代际用 `nixos-rebuild switch --rollback --no-reexec --elevate=run0`。更换机器时重新运行 `nixos-generate-config` 并核对磁盘 UUID。
 

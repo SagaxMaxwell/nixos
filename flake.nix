@@ -36,10 +36,6 @@
       url = "github:0xc000022070/zen-browser-flake";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    opengrep = {
-      url = "git+https://github.com/opengrep/opengrep?submodules=1";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     omnidiff = {
       url = "github:ivankovic/omnidiff";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -52,11 +48,6 @@
       url = "github:noctalia-dev/umbriel";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    epic-games-launcher = {
-      url = "github:kjetteren/epic-games-launcher-flake";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     luciole = {
       url = "github:noctalia-dev/luciole";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -105,21 +96,17 @@
         );
         modules = [
           ./configuration.nix
-          inputs.epic-games-launcher.nixosModules.default
           inputs.home-manager.nixosModules.home-manager
           inputs.justray.nixosModules.default
-          inputs.luciole.nixosModules.default
           inputs.nix-flatpak.nixosModules.nix-flatpak
           {
             nixpkgs.overlays = [
-              inputs.epic-games-launcher.overlays.default
               inputs.nix-cachyos-kernel.overlays.pinned
               inputs.umbriel.overlays.default
-              (_: _: {
+              (final: _: {
                 inherit (inputs.llm-agents.packages.${system}) gascity kitesurf;
                 inherit (inputs.mcp-servers-nix.packages.${system}) chrome-devtools-mcp;
                 inherit (inputs.multiverse.packages.${system}) mvs;
-                inherit (inputs.opengrep.packages.${system}) opengrep;
                 inherit (inputs.vibex.packages.${system}) vibex;
 
                 justray = inputs.justray.packages.${system}.default.override {
@@ -132,8 +119,18 @@
                 };
                 luciole = inputs.luciole.packages.${system}.default;
                 omnidiff = inputs.omnidiff.packages.${system}.default;
+                opengrep =
+                  let
+                    version = "2.1.0";
+                    release = final.fetchurl {
+                      url = "https://github.com/opengrep/opengrep/releases/download/v${version}/opengrep_linux_x86";
+                      hash = "sha256-1qaKhMAaPY7pM/YIR97PG00P13kaJoM7MrlZIrryiXQ=";
+                    };
+                  in
+                  final.runCommand "opengrep-${version}" { meta.mainProgram = "opengrep"; } ''
+                    install -Dm755 ${release} "$out/bin/opengrep"
+                  '';
                 zed-delta = inputs.delta.packages.${system}.delta;
-                zen-browser-unwrapped = inputs.zen-browser.packages.${system}.beta-unwrapped;
               })
             ];
             home-manager = {

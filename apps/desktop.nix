@@ -47,12 +47,8 @@ in
     zen-browser = {
       enable = true;
       setAsDefaultBrowser = true;
-      unwrappedPackage = pkgs.zen-browser-unwrapped.override {
-        inherit (config.programs.zen-browser) policies enablePrivateDesktopEntry;
-      };
 
       policies = {
-        DisableAppUpdate = true;
         SearchEngines.Default = "Google";
         DontCheckDefaultBrowser = true;
 
@@ -62,8 +58,9 @@ in
         };
       };
 
-      profiles.default.settings = {
-        "zen.theme.content-element-separation" = 0;
+      profiles.default = {
+        settings."zen.theme.content-element-separation" = 0;
+        spaceRouting.defaultExternalRoute = "most-recent-space";
       };
     };
 

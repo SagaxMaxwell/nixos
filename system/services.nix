@@ -17,15 +17,8 @@ let
     };
 in
 {
-  programs.justray = {
-    enable = true;
-    package = pkgs.justray;
-  };
-
-  home-manager.users.maxwell.services.justray = {
-    enable = true;
-    package = pkgs.justray;
-  };
+  programs.justray.enable = true;
+  home-manager.users.maxwell.services.justray.enable = true;
 
   security = {
     rtkit.enable = true;
@@ -37,14 +30,26 @@ in
   };
 
   services = {
-    tailscale = {
+    netbird = {
       enable = true;
-      openFirewall = true;
-      extraSetFlags = [
-        "--accept-dns=false"
-        "--accept-routes=true"
-        "--exit-node="
-      ];
+      ui.enable = true;
+      useRoutingFeatures = "both";
+      clients.default = {
+        environment.NB_LAZY_CONN = "off";
+        config = {
+          DisableNotifications = false;
+          DisableClientRoutes = false;
+          DisableServerRoutes = false;
+          DisableIPv6 = false;
+          DisableDNS = true;
+          ServerSSHAllowed = true;
+          EnableSSHRoot = true;
+          EnableSSHSFTP = true;
+          EnableSSHLocalPortForwarding = true;
+          EnableSSHRemotePortForwarding = true;
+          DisableSSHAuth = false;
+        };
+      };
     };
 
     ringboard.wayland.enable = true;
@@ -135,7 +140,6 @@ in
       ];
     };
     nftables.enable = true;
-    firewall.checkReversePath = "loose";
   };
 
   boot = {

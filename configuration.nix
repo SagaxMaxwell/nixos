@@ -31,6 +31,9 @@ in
         "nix-command"
         "flakes"
         "pipe-operator"
+        "auto-allocate-uids"
+        "cgroups"
+        "daemon-trust-override"
       ];
       use-xdg-base-directories = true;
       http3 = true;

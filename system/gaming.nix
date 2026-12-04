@@ -3,11 +3,6 @@
 {
   programs = {
     gamemode.enable = true;
-    epic-games-launcher = {
-      enable = true;
-      package = pkgs.epic-games-launcher;
-    };
-
     gamescope = {
       enableWsi = true;
       capSysNice = true;
@@ -23,6 +18,7 @@
     };
   };
 
+  environment.systemPackages = [ pkgs.epic-games-launcher ];
   users.users.maxwell.extraGroups = [ "gamemode" ];
   home-manager.users.maxwell = {
     home.packages = [

@@ -42,10 +42,6 @@
     ];
   };
 
-  swapDevices = [
-    { device = "/dev/disk/by-uuid/a8fd7b9f-d95b-4281-8f6b-f65f8e9164e3"; }
-  ];
-
   nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
   hardware.cpu.amd.updateMicrocode = lib.mkDefault true;
 }

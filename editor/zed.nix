@@ -5,6 +5,15 @@
 }:
 
 let
+  fontFallbacks = [
+    "Monaspace Neon Var"
+    "Cascadia Code NF"
+    "Maple Mono NF"
+    "Maple Mono NF CN"
+    "Recursive"
+    "Sarasa Mono SC"
+    "Sarasa Term SC"
+  ];
   opacityToHex =
     opacity:
     lib.fixedWidthString 2 "0" (lib.toLower (lib.toHexString (builtins.floor (opacity * 255 + 0.5))));
@@ -21,15 +30,8 @@ in
       };
 
       terminal = {
-        font_family = "Monaspace Neon Var";
-        font_fallbacks = [
-          "Cascadia Code NF"
-          "Maple Mono NF"
-          "Maple Mono NF CN"
-          "Recursive"
-          "Sarasa Mono SC"
-          "Sarasa Term SC"
-        ];
+        font_family = builtins.head fontFallbacks;
+        font_fallbacks = builtins.tail fontFallbacks;
       };
 
       # Apply alpha to outer surfaces.
