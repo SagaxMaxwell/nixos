@@ -51,7 +51,7 @@ JustRay 通过上游包的 `overrideModAttrs` 将 Go 模块下载指向 `goproxy
 | Nix      | Lix，启用 `nix-command`、`flakes`、`pipe-operator`、`auto-allocate-uids`、`cgroups` 和 `daemon-trust-override`。默认拒绝裸 URL。另启用 `nix-ld`、XDG 基础目录、HTTP/2 和 HTTP/3。每周 GC 清理 30 天前的旧内容，随机延迟最多 1 小时，每周优化 store |
 | 启动     | `systemd-boot`，最多保留 10 代；CachyOS 最新内核；开机清理临时目录                                                                                         |
 | 文件系统 | Btrfs `compress=zstd:1`、每周 scrub、仅使用 zram 交换（内存一半，zstd），磁盘 swap 已禁用，启用 `systemd-oomd`                                             |
-| 网络     | NetworkManager + iwd、`systemd-resolved`、BBR/FQ、OpenSSH、chrony、NetBird、PipeWire、portal 和 `wireguard-tools`                                                   |
+| 网络     | NetworkManager + iwd、`systemd-resolved`、BBR/FQ、OpenSSH、chrony、NetBird、PipeWire、portal                                                   |
 | 桌面服务 | GVFS、GNOME Keyring、fwupd、rtkit、nftables 和 run0；sudo 关闭。journald 持久化，最多使用 1 GiB，保留 30 天                                                |
 | 代理     | JustRay 系统与用户服务共用同一包；NetworkManager dispatcher 为 TUN 设置 `172.19.0.2` 和 `~.` DNS 路由域                                                    |
 | 输入法   | Fcitx5 + Rime Ice；用户词库保留，部署变化时清理旧编译缓存                                                                                                  |
@@ -110,7 +110,7 @@ Umbriel 使用 Wayland 和上游起始配置，只覆盖明确的窗口布局、
 | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Shell      | Nushell、Bash、Ghostty、Starship、devenv（Nushell 集成）                                                                                                                                |
 | 文件与文本 | `lsr`、`broot`、`mcat`、`ast-grep`、`fd`、`ripgrep`、Yazi；`fd` 和 `ripgrep` 作为 Yazi 搜索依赖保留                                                                                     |
-| 网络与 Nix | `resterm`、`sendme`、`zstd`、`wireguard-tools`、`nix-output-monitor`、`nix-tree`、`mvs`                                                                                                 |
+| 网络与 Nix | `resterm`、`sendme`、`zstd`、`nix-output-monitor`、`nix-tree`、`mvs`                                                                                                 |
 | 日常工具   | `atuin`、`bottom`、`zoxide`、`tealdeer`（`tldr`）、`ringboard-wayland`、Impression、Ventoy                                                                                              |
 | 开发       | Fresh 和 Zed 都用 `tix lsp` 提供 Nix 语言服务，用 `nixfmt` 格式化。另有 `oxfmt`、`oxlint`、`ruff`、`ty`、`rust-analyzer`、`tombi`、`rustup`、Bun、`uv`、`gh`、OpenGrep、OmniDiff、Delta |
 
@@ -150,7 +150,6 @@ Anime4K 提供着色器资源，实际使用由 mpv 配置决定。ModernGlass �
 | InfluxDB  | 127.0.0.1:8086                                     |
 | SSH       | 默认端口 `22/tcp`，由 OpenSSH 模块在本机防火墙放行 |
 | JustRay   | TUN；DNS 172.19.0.2；代理端口由订阅配置决定        |
-| WireGuard | 仅安装 CLI 和 NetworkManager 导入支持，未声明连接  |
 | NetBird | systemd 开机启动后台服务，Home Manager 配置托盘随图形会话启动 |
 
 NetBird 使用 NixOS 模块。后台开机启动并自动连接，按需连接关闭，DNS 继续由本机处理。模块开启双向路由所需的转发。内置 SSH 支持 root、SFTP、双向端口转发与 JWT，实际访问由 NetBird 管理后台授权。首次连接需登录，公网出口也在管理后台分配。

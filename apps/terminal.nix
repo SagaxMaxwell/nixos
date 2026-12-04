@@ -26,7 +26,6 @@ in
     pkgs.zstd
     pkgs.impression
     pkgs.ventoy
-    pkgs.wireguard-tools
     pkgs.mvs
   ];
 
