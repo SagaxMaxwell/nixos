@@ -95,7 +95,7 @@ Umbriel 使用 Wayland 和上游起始配置，只覆盖明确的窗口布局、
 | Kitab Reader | 官方 Flatpak，默认打开 PDF、EPUB、FB2、MOBI、DjVu、XPS/OXPS 和 CBZ/CBR/CB7 漫画 |
 | PdfCraft | nixpkgs 包，用于 PDF 编辑和批注 |
 | 文本文件 | Nix、纯文本和 Markdown 的桌面默认应用为 Zed |
-| Zen Beta                    | 上游 Home Manager 模块将 Zen 设为默认浏览器。禁用应用内更新和默认浏览器检查，安装 AdGuard AdBlocker。Google 为默认搜索引擎，`default` 配置档的页面间距为 0，外部链接默认进入最近使用的工作区 |
+| Zen Beta                    | 上游 Home Manager 模块将 Zen 设为默认浏览器。禁用应用内更新和默认浏览器检查，安装 AdGuard AdBlocker。Google 为默认搜索引擎，Home Manager 管理 `profiles.ini`，默认配置档和目录均为 `zen-nix`，页面间距为 0，外部链接默认进入最近使用的工作区 |
 | Blender                     | `rocmSupport = true`；Cycles 设备在应用内选择 HIP                                                                                         |
 | Steam                       | GameMode、Gamescope、MangoHud；`faugus-launcher` 管理 Windows 游戏前缀，`protonup-rs` 管理外部 Proton Runner                              |
 | Epic Games Launcher         | nixpkgs 的官方 Linux Preview，仅支持 x86_64-linux |

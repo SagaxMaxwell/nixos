@@ -58,7 +58,10 @@ in
         };
       };
 
-      profiles.default = {
+      profiles.zen-nix = {
+        id = 0;
+        isDefault = true;
+        path = "zen-nix";
         settings."zen.theme.content-element-separation" = 0;
         spaceRouting.defaultExternalRoute = "most-recent-space";
       };
