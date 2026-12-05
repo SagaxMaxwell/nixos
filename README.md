@@ -152,13 +152,13 @@ Anime4K 提供着色器资源，实际使用由 mpv 配置决定。ModernGlass �
 | JustRay   | TUN；DNS 172.19.0.2；代理端口由订阅配置决定        |
 | NetBird | systemd 开机启动后台服务，Home Manager 配置托盘随图形会话启动 |
 
-NetBird 使用 NixOS 模块。后台开机启动并自动连接，按需连接关闭，DNS 继续由本机处理。模块开启双向路由所需的转发。内置 SSH 支持 root、SFTP、双向端口转发与 JWT，实际访问由 NetBird 管理后台授权。首次连接需登录，公网出口也在管理后台分配。
+NetBird 使用 NixOS 模块。后台开机启动并自动连接，按需连接关闭，启用 NetBird 对本机的 DNS 管理。模块开启双向路由所需的转发。内置 SSH 支持 root、SFTP、双向端口转发与 JWT，实际访问由 NetBird 管理后台授权。首次连接需登录，公网出口也在管理后台分配。
 
 ## Agent 与会话工具
 
 | 工具              | 配置与使用                                                                                                                                                                                                                                                                   |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Herdr             | `apps/herdr.nix` 接入 Codex 的 SessionStart 钩子和 Pi 扩展。默认 shell 是 Nushell，启用 Kitty 图形、窗格历史和 Agent 会话恢复                                                                                                                                                |
+| Herdr | nixpkgs 安装桌面版 `herdr-app`、运行时 `hc` 和 TUI `herdr`。TUI 跟随外层终端并接入 Codex 和 Pi，桌面版使用默认外观，两个运行时均默认用 Nushell。iOS 通过 SSH 接入 `herdr-core` 的会话。 |
 | Vibex             | 由上游 flake 的 overlay 提供，Home Manager 安装 `pkgs.vibex` |
 | Gas City          | `apps/development.nix` 安装 overlay 提供的 `pkgs.gascity`，命令为 `gc`                                                                                                                                                                                                       |
 | Pi                | 使用 Bun 安装声明在 `settings.packages` 中的 npm 插件；默认提供商为 OpenRouter，模型为 `openrouter/free`，凭据保留用户选择，外部编辑器为 Fresh                                                                                                                               |

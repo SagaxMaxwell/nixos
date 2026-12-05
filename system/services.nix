@@ -41,7 +41,7 @@ in
           DisableClientRoutes = false;
           DisableServerRoutes = false;
           DisableIPv6 = false;
-          DisableDNS = true;
+          DisableDNS = false;
           ServerSSHAllowed = true;
           EnableSSHRoot = true;
           EnableSSHSFTP = true;

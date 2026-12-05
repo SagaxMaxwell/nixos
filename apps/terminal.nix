@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 
 let
   fontFallbacks = [
@@ -69,6 +69,7 @@ in
     ghostty = {
       enable = true;
       settings = {
+        command = lib.getExe pkgs.nushell;
         font-family = fontFallbacks;
         theme = "light:GitHub Dark Dimmed,dark:IR Black";
         background-opacity = 0.8;

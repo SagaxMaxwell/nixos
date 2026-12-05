@@ -1,6 +1,13 @@
-{ config, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 let
+  nushell = lib.getExe config.programs.nushell.package;
+
   # Link upstream hook scripts.
   script =
     agent: "${config.programs.herdr.package}/share/herdr/integrations/${agent}/herdr-agent-state.sh";
@@ -13,6 +20,17 @@ let
   };
 in
 {
+  home.packages = [
+    pkgs.herdr-desktop
+    pkgs.herdr-core
+  ];
+
+  xdg.configFile."herdr-core/config.toml".source =
+    (pkgs.formats.toml { }).generate "herdr-core.toml"
+      {
+        shell = [ nushell ];
+      };
+
   programs.herdr = {
     enable = true;
     mutableSettings = true;
@@ -25,7 +43,7 @@ in
       };
       session.resume_agents_on_restore = true;
       remote.manage_ssh_config = true;
-      terminal.default_shell = "nu";
+      terminal.default_shell = nushell;
 
       # Forward pane images to Ghostty.
       terminal.kitty_graphics = true;
