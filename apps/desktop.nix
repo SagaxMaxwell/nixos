@@ -1,47 +1,22 @@
+{ pkgs, ... }:
+
 {
-  config,
-  lib,
-  pkgs,
-  ...
-}:
+  home.packages = [
+    pkgs.anytype
+    pkgs.anime4k
+    (pkgs.blender.override { rocmSupport = true; })
+    pkgs.loupe
+    pkgs.mission-center
+    pkgs.syncplay
+    pkgs.tabularis
+    pkgs.pdfcraft
+  ];
 
-let
-  textEditors = lib.genAttrs [
-    "text/x-nix"
-    "text/plain"
-    "text/markdown"
-  ] (_: [ "dev.zed.Zed.desktop" ]);
-
-  opacityToHex =
-    opacity:
-    lib.fixedWidthString 2 "0" (lib.toLower (lib.toHexString (builtins.floor (opacity * 255 + 0.5))));
-in
-{
-  home = {
-    activation.tabularisAppearance = lib.hm.dag.entryAfter [ "linkGeneration" ] (
-      lib.hm.generators.mkImpureConfigMerger {
-        inherit pkgs;
-        format = "json";
-        empty = "{}";
-        jqOperation = "$dynamic * $static";
-        path = "${config.xdg.configHome}/tabularis/config.json";
-        staticSettings = (pkgs.formats.json { }).generate "tabularis-appearance.json" {
-          followSystemTheme = true;
-        };
-      }
-    );
-
-    packages = [
-      pkgs.anytype
-      pkgs.anime4k
-      (pkgs.blender.override { rocmSupport = true; })
-      pkgs.loupe
-      pkgs.mission-center
-      pkgs.syncplay
-      pkgs.tabularis
-      pkgs.pdfcraft
-    ];
-  };
+  xdg.configFile."tabularis/config.json".source =
+    (pkgs.formats.json { }).generate "tabularis-config.json"
+      {
+        followSystemTheme = true;
+      };
 
   programs = {
     zen-browser = {
@@ -74,7 +49,8 @@ in
         osc = false;
         vo = "gpu-next";
         gpu-api = "auto";
-        background-color = "#${opacityToHex 0.8}000000";
+        # 80% opacity in mpv's #AARRGGBB format.
+        background-color = "#cc000000";
       };
       scripts = [
         pkgs.mpvScripts.autosubsync-mpv
@@ -88,58 +64,65 @@ in
     };
   };
 
-  xdg.mimeApps.associations.added = textEditors;
-  xdg.mimeApps.defaultApplications = lib.mergeAttrsList [
-    textEditors
+  xdg.mimeApps = {
+    associations.added = {
+      "text/x-nix" = [ "dev.zed.Zed.desktop" ];
+      "text/plain" = [ "dev.zed.Zed.desktop" ];
+      "text/markdown" = [ "dev.zed.Zed.desktop" ];
+    };
 
-    (lib.genAttrs [
-      "video/mp4"
-      "video/x-matroska"
-      "video/webm"
-      "video/quicktime"
-      "video/x-msvideo"
-      "video/mpeg"
-      "video/ogg"
-      "video/mp2t"
-      "video/x-flv"
-      "video/x-ms-wmv"
-    ] (_: [ "mpv.desktop" ]))
+    defaultApplications = {
+      "text/x-nix" = [ "dev.zed.Zed.desktop" ];
+      "text/plain" = [ "dev.zed.Zed.desktop" ];
+      "text/markdown" = [ "dev.zed.Zed.desktop" ];
 
-    (lib.genAttrs [
-      "image/avif"
-      "image/bmp"
-      "image/gif"
-      "image/heic"
-      "image/heif"
-      "image/jpeg"
-      "image/jxl"
-      "image/png"
-      "image/svg+xml"
-      "image/tiff"
-      "image/webp"
-    ] (_: [ "org.gnome.Loupe.desktop" ]))
+      "video/mp4" = [ "mpv.desktop" ];
+      "video/x-matroska" = [ "mpv.desktop" ];
+      "video/webm" = [ "mpv.desktop" ];
+      "video/quicktime" = [ "mpv.desktop" ];
+      "video/x-msvideo" = [ "mpv.desktop" ];
+      "video/mpeg" = [ "mpv.desktop" ];
+      "video/ogg" = [ "mpv.desktop" ];
+      "video/mp2t" = [ "mpv.desktop" ];
+      "video/x-flv" = [ "mpv.desktop" ];
+      "video/x-ms-wmv" = [ "mpv.desktop" ];
 
-    (lib.genAttrs [
-      "application/pdf"
-      "application/epub+zip"
-      "application/x-fictionbook+xml"
-      "application/x-mobipocket-ebook"
-      "image/vnd.djvu"
-      "image/vnd.djvu+multipage"
-      "image/x-djvu"
-      "application/oxps"
-      "application/vnd.ms-xpsdocument"
-      "application/vnd.comicbook+zip"
-      "application/vnd.comicbook-rar"
-      "application/x-cbz"
-      "application/x-cbr"
-      "application/x-cb7"
-    ] (_: [ "dev.t21.kitab.desktop" ]))
+      "image/avif" = [ "org.gnome.Loupe.desktop" ];
+      "image/bmp" = [ "org.gnome.Loupe.desktop" ];
+      "image/gif" = [ "org.gnome.Loupe.desktop" ];
+      "image/heic" = [ "org.gnome.Loupe.desktop" ];
+      "image/heif" = [ "org.gnome.Loupe.desktop" ];
+      "image/jpeg" = [ "org.gnome.Loupe.desktop" ];
+      "image/jxl" = [ "org.gnome.Loupe.desktop" ];
+      "image/png" = [ "org.gnome.Loupe.desktop" ];
+      "image/svg+xml" = [ "org.gnome.Loupe.desktop" ];
+      "image/tiff" = [ "org.gnome.Loupe.desktop" ];
+      "image/webp" = [ "org.gnome.Loupe.desktop" ];
 
-    (lib.genAttrs [
-      "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-      "application/vnd.openxmlformats-officedocument.presentationml.presentation"
-    ] (_: [ "jp.ne.ibis.ibisOffice.desktop" ]))
-  ];
+      "application/pdf" = [ "dev.t21.kitab.desktop" ];
+      "application/epub+zip" = [ "dev.t21.kitab.desktop" ];
+      "application/x-fictionbook+xml" = [ "dev.t21.kitab.desktop" ];
+      "application/x-mobipocket-ebook" = [ "dev.t21.kitab.desktop" ];
+      "image/vnd.djvu" = [ "dev.t21.kitab.desktop" ];
+      "image/vnd.djvu+multipage" = [ "dev.t21.kitab.desktop" ];
+      "image/x-djvu" = [ "dev.t21.kitab.desktop" ];
+      "application/oxps" = [ "dev.t21.kitab.desktop" ];
+      "application/vnd.ms-xpsdocument" = [ "dev.t21.kitab.desktop" ];
+      "application/vnd.comicbook+zip" = [ "dev.t21.kitab.desktop" ];
+      "application/vnd.comicbook-rar" = [ "dev.t21.kitab.desktop" ];
+      "application/x-cbz" = [ "dev.t21.kitab.desktop" ];
+      "application/x-cbr" = [ "dev.t21.kitab.desktop" ];
+      "application/x-cb7" = [ "dev.t21.kitab.desktop" ];
+
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document" = [
+        "jp.ne.ibis.ibisOffice.desktop"
+      ];
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" = [
+        "jp.ne.ibis.ibisOffice.desktop"
+      ];
+      "application/vnd.openxmlformats-officedocument.presentationml.presentation" = [
+        "jp.ne.ibis.ibisOffice.desktop"
+      ];
+    };
+  };
 }

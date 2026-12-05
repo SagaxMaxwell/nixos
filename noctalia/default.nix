@@ -7,8 +7,10 @@
     ./plugins.nix
   ];
 
-  services.gnome.gnome-keyring.enable = true;
-  services.gvfs.enable = true;
+  services = {
+    gnome.gnome-keyring.enable = true;
+    gvfs.enable = true;
+  };
 
   xdg.portal.config.umbriel = {
     default = [

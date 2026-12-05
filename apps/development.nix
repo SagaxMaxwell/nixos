@@ -14,6 +14,7 @@
     pkgs.oxfmt
     pkgs.ruff
     pkgs.ty
+    pkgs.uv
     pkgs.rustup
     pkgs.opengrep
     pkgs.omnidiff
@@ -29,7 +30,6 @@
 
     codex = {
       enable = true;
-      mutableSettings = true;
       settings.mcp_servers.kitesurf = {
         command = lib.getExe pkgs.chrome-devtools-mcp;
         args = [ "--wsEndpoint=wss://kitesurf.dev/devtools/browser" ];
@@ -38,15 +38,14 @@
 
     pi-coding-agent = {
       enable = true;
-      mutableSettings = true;
       settings = {
         theme = "system";
         defaultProvider = "openrouter";
         defaultModel = "openrouter/free";
-        shellPath = lib.getExe' pkgs.bash "bash";
+        shellPath = lib.getExe pkgs.bash;
         externalEditor = lib.getExe pkgs.fresh-editor;
         defaultTools = [ "+codemode" ];
-        npmCommand = [ (lib.getExe' pkgs.bun "bun") ];
+        npmCommand = [ (lib.getExe pkgs.bun) ];
         packages = [
           "npm:billion-context"
           "npm:pi-total-recall"
@@ -78,7 +77,5 @@
         };
       };
     };
-
-    uv.enable = true;
   };
 }

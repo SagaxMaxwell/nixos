@@ -2,13 +2,10 @@
 
 {
   # Preserve generated subvolume options.
-  fileSystems = lib.genAttrs [ "/" "/home" "/nix" ] (_: {
-    options = [ "compress=zstd:1" ];
-  });
-
-  services.btrfs.autoScrub = {
-    enable = true;
-    interval = "weekly";
+  fileSystems = {
+    "/".options = [ "compress=zstd:1" ];
+    "/home".options = [ "compress=zstd:1" ];
+    "/nix".options = [ "compress=zstd:1" ];
   };
 
   hardware = {
@@ -18,8 +15,6 @@
     };
     i2c.enable = true;
   };
-
-  services.udev.packages = [ pkgs.openrgb ];
 
   home-manager.users.maxwell.home.packages = [
     pkgs.ddcutil
@@ -38,11 +33,20 @@
     "zswap.enabled=0"
     "systemd.swap=0"
   ];
-  services.zram-generator = {
-    enable = true;
-    settings.zram0 = {
-      zram-size = "ram / 2";
-      compression-algorithm = "zstd";
+  services = {
+    btrfs.autoScrub = {
+      enable = true;
+      interval = "weekly";
+    };
+
+    udev.packages = [ pkgs.openrgb ];
+
+    zram-generator = {
+      enable = true;
+      settings.zram0 = {
+        zram-size = "ram / 2";
+        compression-algorithm = "zstd";
+      };
     };
   };
 

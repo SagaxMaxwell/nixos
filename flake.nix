@@ -83,7 +83,7 @@
         {
           noctalia-config = home.xdg.configFile."noctalia/config.toml".source;
           umbriel-config = pkgs.runCommand "umbriel-config" { } ''
-            ${config.programs.umbriel.package}/bin/umbriel config validate -c ${
+            ${lib.getExe' config.programs.umbriel.package "umbriel"} config validate -c ${
               home.xdg.configFile."umbriel/config.toml".source
             }
             touch "$out"
@@ -91,9 +91,8 @@
         };
 
       nixosConfigurations.nixos = lib.nixosSystem {
-        specialArgs.umbrielExampleConfig = builtins.fromTOML (
-          builtins.readFile "${inputs.umbriel}/examples/config.toml"
-        );
+        specialArgs.umbrielExampleConfig =
+          builtins.readFile "${inputs.umbriel}/examples/config.toml" |> builtins.fromTOML;
         modules = [
           ./configuration.nix
           inputs.home-manager.nixosModules.home-manager

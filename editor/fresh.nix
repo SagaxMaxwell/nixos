@@ -1,31 +1,9 @@
 { lib, pkgs, ... }:
 
-let
-  oxfmt = lib.getExe pkgs.oxfmt;
-
-  # Fresh uses a single language ID for TypeScript and TSX.
-  formatTypeScript = pkgs.writeShellApplication {
-    name = "fresh-format-typescript";
-    runtimeInputs = [ pkgs.coreutils ];
-    text = ''
-      directory=$(mktemp -d)
-      trap 'rm -rf -- "$directory"' EXIT
-      cat > "$directory/input"
-
-      if ${oxfmt} --stdin-filepath=fresh.ts < "$directory/input" > "$directory/output" 2> "$directory/error"; then
-        cat "$directory/output"
-      elif ! ${oxfmt} --stdin-filepath=fresh.tsx < "$directory/input"; then
-        cat "$directory/error" >&2
-        exit 1
-      fi
-    '';
-  };
-in
 {
   programs.fresh-editor = {
     enable = true;
     defaultEditor = true;
-    mutableSettings = true;
 
     settings = {
       theme = "terminal";
@@ -60,72 +38,133 @@ in
       file_browser.show_hidden = true;
       file_explorer.show_hidden = true;
 
-      languages = {
-        nix = {
-          format_on_save = true;
-          formatter.command = lib.getExe pkgs.nixfmt;
-        };
-        python = {
-          format_on_save = true;
-          formatter = {
-            command = lib.getExe pkgs.ruff;
-            args = [
-              "format"
-              "--stdin-filename"
-              "fresh.py"
-              "-"
-            ];
+      languages =
+        let
+          oxfmt = lib.getExe pkgs.oxfmt;
+        in
+        {
+          nix = {
+            format_on_save = true;
+            formatter.command = lib.getExe pkgs.nixfmt;
           };
-        };
-        rust = {
-          format_on_save = true;
-          formatter = {
-            command = lib.getExe' pkgs.rustfmt "rustfmt";
-            args = [
-              "--edition"
-              "2024"
-              "--emit"
-              "stdout"
-            ];
+          python = {
+            format_on_save = true;
+            formatter = {
+              command = lib.getExe pkgs.ruff;
+              args = [
+                "format"
+                "--stdin-filename"
+                "fresh.py"
+                "-"
+              ];
+            };
           };
-        };
-        toml = {
-          format_on_save = true;
-          formatter = {
-            command = lib.getExe pkgs.tombi;
-            args = [
-              "format"
-              "--offline"
-              "--stdin-filename"
-              "fresh.toml"
-              "-"
-            ];
+          rust = {
+            format_on_save = true;
+            formatter = {
+              command = lib.getExe pkgs.rustfmt;
+              args = [
+                "--edition"
+                "2024"
+                "--emit"
+                "stdout"
+              ];
+            };
           };
-        };
-        typescript = {
-          format_on_save = true;
-          formatter.command = lib.getExe formatTypeScript;
-        };
-      }
-      //
-        lib.mapAttrs
-          (_: extension: {
+          toml = {
+            format_on_save = true;
+            formatter = {
+              command = lib.getExe pkgs.tombi;
+              args = [
+                "format"
+                "--offline"
+                "--stdin-filename"
+                "fresh.toml"
+                "-"
+              ];
+            };
+          };
+          typescript = {
+            format_on_save = true;
+            formatter.command =
+              pkgs.writeShellApplication {
+                name = "fresh-format-typescript";
+                runtimeInputs = [
+                  pkgs.coreutils
+                  pkgs.oxfmt
+                ];
+                text = ''
+                  directory=$(mktemp -d)
+                  trap 'rm -rf -- "$directory"' EXIT
+                  cat > "$directory/input"
+
+                  if oxfmt --stdin-filepath=fresh.ts < "$directory/input" > "$directory/output" 2> "$directory/error"; then
+                    cat "$directory/output"
+                  elif ! oxfmt --stdin-filepath=fresh.tsx < "$directory/input"; then
+                    cat "$directory/error" >&2
+                    exit 1
+                  fi
+                '';
+              }
+              |> lib.getExe;
+          };
+          javascript = {
             format_on_save = true;
             formatter = {
               command = oxfmt;
-              args = [ "--stdin-filepath=fresh.${extension}" ];
+              args = [ "--stdin-filepath=fresh.jsx" ];
             };
-          })
-          {
-            javascript = "jsx";
-            json = "json";
-            jsonc = "jsonc";
-            html = "html";
-            css = "css";
-            scss = "scss";
-            yaml = "yaml";
-            markdown = "md";
           };
+          json = {
+            format_on_save = true;
+            formatter = {
+              command = oxfmt;
+              args = [ "--stdin-filepath=fresh.json" ];
+            };
+          };
+          jsonc = {
+            format_on_save = true;
+            formatter = {
+              command = oxfmt;
+              args = [ "--stdin-filepath=fresh.jsonc" ];
+            };
+          };
+          html = {
+            format_on_save = true;
+            formatter = {
+              command = oxfmt;
+              args = [ "--stdin-filepath=fresh.html" ];
+            };
+          };
+          css = {
+            format_on_save = true;
+            formatter = {
+              command = oxfmt;
+              args = [ "--stdin-filepath=fresh.css" ];
+            };
+          };
+          scss = {
+            format_on_save = true;
+            formatter = {
+              command = oxfmt;
+              args = [ "--stdin-filepath=fresh.scss" ];
+            };
+          };
+          yaml = {
+            format_on_save = true;
+            formatter = {
+              command = oxfmt;
+              args = [ "--stdin-filepath=fresh.yaml" ];
+            };
+          };
+          markdown = {
+            format_on_save = true;
+            formatter = {
+              command = oxfmt;
+              args = [ "--stdin-filepath=fresh.md" ];
+            };
+          };
+        };
 
       lsp = {
         nix = [

@@ -80,7 +80,9 @@ in
   };
   users.defaultUserShell = pkgs.nushell;
   environment.shells = [ pkgs.nushell ];
-  programs.nushell.enable = true;
-  programs.nix-ld.enable = true;
+  programs = {
+    nushell.enable = true;
+    nix-ld.enable = true;
+  };
   system.stateVersion = "26.11";
 }

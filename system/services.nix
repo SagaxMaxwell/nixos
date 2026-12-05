@@ -125,17 +125,21 @@ in
       wifi.powersave = false;
       dispatcherScripts = [
         {
-          source = pkgs.writeShellScript "justray-dns" ''
-            set -eu
-
-            case "$1:$2" in
-              justray:up|justray:reapply)
-                ${pkgs.systemd}/bin/resolvectl dns "$1" 172.19.0.2
-                ${pkgs.systemd}/bin/resolvectl domain "$1" '~.'
-                ${pkgs.systemd}/bin/resolvectl flush-caches
-                ;;
-            esac
-          '';
+          source =
+            pkgs.writeShellApplication {
+              name = "justray-dns";
+              runtimeInputs = [ pkgs.systemd ];
+              text = ''
+                case "$1:$2" in
+                  justray:up|justray:reapply)
+                    resolvectl dns "$1" 172.19.0.2
+                    resolvectl domain "$1" '~.'
+                    resolvectl flush-caches
+                    ;;
+                esac
+              '';
+            }
+            |> lib.getExe;
         }
       ];
     };

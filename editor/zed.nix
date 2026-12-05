@@ -14,13 +14,14 @@ let
     "Sarasa Mono SC"
     "Sarasa Term SC"
   ];
-  opacityToHex =
-    opacity:
-    lib.fixedWidthString 2 "0" (lib.toLower (lib.toHexString (builtins.floor (opacity * 255 + 0.5))));
 in
 {
   programs.zed-editor = {
     enable = true;
+    mutableUserSettings = false;
+    mutableUserKeymaps = false;
+    mutableUserTasks = false;
+    mutableUserDebug = false;
 
     userSettings = {
       theme = {
@@ -36,31 +37,54 @@ in
 
       # Apply alpha to outer surfaces.
       theme_overrides =
-        lib.mapAttrs
-          (
-            _: background:
+        let
+          opacityToHex =
+            opacity:
+            builtins.floor (opacity * 255 + 0.5)
+            |> lib.toHexString
+            |> lib.toLower
+            |> lib.fixedWidthString 2 "0";
+        in
+        {
+          "GitHub Dark Dimmed" =
+            let
+              background = "#212830${opacityToHex 0.8}";
+            in
             {
               inherit background;
               "title_bar.background" = background;
               "title_bar.inactive_background" = background;
               "status_bar.background" = background;
               "background.appearance" = "blurred";
-            }
-            // lib.genAttrs [
-              "editor.background"
-              "editor.gutter.background"
-              "panel.background"
-              "terminal.background"
-              "toolbar.background"
-              "tab_bar.background"
-              "tab.active_background"
-              "tab.inactive_background"
-            ] (_: "#00000000")
-          )
-          {
-            "GitHub Dark Dimmed" = "#212830${opacityToHex 0.8}";
-            "IR Black" = "#000000${opacityToHex 0.8}";
-          };
+              "editor.background" = "#00000000";
+              "editor.gutter.background" = "#00000000";
+              "panel.background" = "#00000000";
+              "terminal.background" = "#00000000";
+              "toolbar.background" = "#00000000";
+              "tab_bar.background" = "#00000000";
+              "tab.active_background" = "#00000000";
+              "tab.inactive_background" = "#00000000";
+            };
+          "IR Black" =
+            let
+              background = "#000000${opacityToHex 0.8}";
+            in
+            {
+              inherit background;
+              "title_bar.background" = background;
+              "title_bar.inactive_background" = background;
+              "status_bar.background" = background;
+              "background.appearance" = "blurred";
+              "editor.background" = "#00000000";
+              "editor.gutter.background" = "#00000000";
+              "panel.background" = "#00000000";
+              "terminal.background" = "#00000000";
+              "toolbar.background" = "#00000000";
+              "tab_bar.background" = "#00000000";
+              "tab.active_background" = "#00000000";
+              "tab.inactive_background" = "#00000000";
+            };
+        };
 
       auto_install_extensions = {
         github-theme = true;
@@ -107,36 +131,56 @@ in
         };
       };
 
-      languages =
-        lib.genAttrs [ "JavaScript" "JSX" "TypeScript" "TSX" ] (_: {
+      languages = {
+        JavaScript = {
           formatter.language_server.name = "oxfmt";
           code_actions_on_format = {
             "source.organizeImports" = true;
             "source.fixAll.oxc" = true;
           };
-        })
-        // {
-          Nix = {
-            language_servers = [
-              "nil"
-              "!nixd"
-            ];
-            auto_signature_help = true;
-            show_completions_on_input = true;
-            formatter.external.command = lib.getExe pkgs.nixfmt;
-          };
-          TOML = {
-            language_servers = [ "tombi" ];
-            formatter.language_server.name = "tombi";
-          };
-          Python = {
-            language_servers = [
-              "ty"
-              "ruff"
-            ];
-            code_actions_on_format."source.fixAll.ruff" = true;
+        };
+        JSX = {
+          formatter.language_server.name = "oxfmt";
+          code_actions_on_format = {
+            "source.organizeImports" = true;
+            "source.fixAll.oxc" = true;
           };
         };
+        TypeScript = {
+          formatter.language_server.name = "oxfmt";
+          code_actions_on_format = {
+            "source.organizeImports" = true;
+            "source.fixAll.oxc" = true;
+          };
+        };
+        TSX = {
+          formatter.language_server.name = "oxfmt";
+          code_actions_on_format = {
+            "source.organizeImports" = true;
+            "source.fixAll.oxc" = true;
+          };
+        };
+        Nix = {
+          language_servers = [
+            "nil"
+            "!nixd"
+          ];
+          auto_signature_help = true;
+          show_completions_on_input = true;
+          formatter.external.command = lib.getExe pkgs.nixfmt;
+        };
+        TOML = {
+          language_servers = [ "tombi" ];
+          formatter.language_server.name = "tombi";
+        };
+        Python = {
+          language_servers = [
+            "ty"
+            "ruff"
+          ];
+          code_actions_on_format."source.fixAll.ruff" = true;
+        };
+      };
     };
   };
 }

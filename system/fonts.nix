@@ -204,30 +204,6 @@ let
     "Sarasa Mono SC"
     "Sarasa Term SC"
   ];
-
-  aliases = {
-    system-ui = sans;
-    ui-sans-serif = sans;
-    ui-serif = serif;
-    ui-monospace = mono;
-    ui-rounded = [
-      "Google Sans Flex"
-      "Alimama FangYuanTi VF"
-      "WenYuan Rounded SC VF"
-    ];
-    cursive = [
-      "Shantell Sans"
-      "Playwrite US Modern"
-      "LXGW WenKai"
-    ];
-    fantasy = [
-      "Nabla"
-      "Honk"
-      "Alimama FangYuanTi VF"
-      "Smiley Sans"
-    ];
-    math = [ "STIX Two Math" ];
-  };
 in
 {
   fonts = {
@@ -277,7 +253,28 @@ in
         ];
       };
 
-      aliases = lib.mapAttrs (_: prefer: { inherit prefer; }) aliases // {
+      aliases = {
+        system-ui.prefer = sans;
+        ui-sans-serif.prefer = sans;
+        ui-serif.prefer = serif;
+        ui-monospace.prefer = mono;
+        ui-rounded.prefer = [
+          "Google Sans Flex"
+          "Alimama FangYuanTi VF"
+          "WenYuan Rounded SC VF"
+        ];
+        cursive.prefer = [
+          "Shantell Sans"
+          "Playwrite US Modern"
+          "LXGW WenKai"
+        ];
+        fantasy.prefer = [
+          "Nabla"
+          "Honk"
+          "Alimama FangYuanTi VF"
+          "Smiley Sans"
+        ];
+        math.prefer = [ "STIX Two Math" ];
 
         # Preserve CJK fallback for explicit application fonts.
         "Roboto Flex".accept = builtins.tail sans;
