@@ -4,6 +4,7 @@
   programs.fresh-editor = {
     enable = true;
     defaultEditor = true;
+    mutableSettings = false;
 
     settings = {
       theme = "terminal";

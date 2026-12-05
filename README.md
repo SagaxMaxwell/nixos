@@ -17,7 +17,7 @@
 
 NixOS 管理系统服务和硬件，Home Manager 管理用户环境。两者的 `stateVersion` 均为 `26.11`，用于确定数据兼容行为。
 
-Fresh、Zed、Herdr、Codex、Pi 和 Tabularis 的设置文件由 Nix 生成。持久修改写回对应模块。首次切换时，Home Manager 把冲突的本地文件备份为 `*.hm-backup`。仅存在于备份里的设置需要按需补入 Nix。此仓库启用了 `overwriteBackup`，同名旧备份会被覆盖。
+Fresh、Zed、Herdr、Codex、Pi 和 Tabularis 的设置文件由 Nix 生成，并以只读文件链接到 Nix store。持久修改写回对应模块。首次切换时，Home Manager 把冲突的本地文件备份为 `*.hm-backup`。仅存在于备份里的设置需要按需补入 Nix。此仓库启用了 `overwriteBackup`，同名旧备份会被覆盖。
 
 ## Nix 配置风格
 
@@ -26,7 +26,7 @@ Fresh、Zed、Herdr、Codex、Pi 和 Tabularis 的设置文件由 Nix 生成。�
 - 同名赋值用 `inherit foo;`，从已有属性集取同名字段用 `inherit (source) foo;`。
 - 复用值默认在使用处用局部 `let … in …`。被文件内多个部分共用的值放在文件级 `let`。字体回退在各自的配置文件里定义 `fontFallbacks`。
 - 固定的配置项逐条声明，便于单独修改。根据输入计算的列表或属性集可以用映射。
-- 配置文件采用声明式管理。优先使用应用模块的原生字段，模块未提供时可用 `pkgs.formats` 生成 JSON、TOML 等格式，再由 Home Manager 链接。沿用上游提供的配置接口，缺少支持的字段暂缓。
+- 配置文件采用声明式管理。有原生只读选项时显式关闭可变模式，其余支持读取静态配置的应用可用 `pkgs.formats` 生成 JSON、TOML 等格式，再由 Home Manager 链接到 Nix store。缺少支持的字段暂缓。
 - 自写 Shell 脚本用 `pkgs.writeShellApplication`，依赖列入 `runtimeInputs`。引用 Nix 包的主程序用 `lib.getExe pkgs.nushell`，需要指定二进制名时用 `lib.getExe' pkgs.systemd "resolvectl"`。系统自带命令可以使用其绝对路径。
 - 能在一个属性集里写完的配置直接声明。`//` 用于合并已有数据，`lib.mkMerge` 用于需要按模块语义合并的定义。
 - 连续的转换优先用 Lix 的 `|>`，例如 `builtins.readFile path |> builtins.fromTOML`。
@@ -93,7 +93,7 @@ Umbriel 使用 Wayland，以其上游起始文件为基础配置窗口布局和�
 
 ### Zen Beta
 
-通过上游 Home Manager 模块安装 Zen Beta，并设为系统默认浏览器。策略禁用应用内更新和默认浏览器检查，安装 AdGuard AdBlocker，将 Google 设为默认搜索引擎。Home Manager 管理 `profiles.ini`，默认档和目录均为 `zen-nix`。页面间距设为 0，外部链接进入最近使用的工作区。
+通过上游 Home Manager 模块安装 Zen Beta，并设为系统默认浏览器。策略禁用应用内更新和默认浏览器检查，安装 AdGuard AdBlocker，将 Google 设为默认搜索引擎。Home Manager 管理 `profiles.ini`，默认档和目录均为 `zen-nix`。页面间距由只读的 `user.js` 设为 0，外部链接进入最近使用的工作区。外链路由由上游模块在激活时写入 Zen 自己维护的 `zen-space-routing.jsonlz4`。
 
 ### mpv
 
@@ -166,7 +166,7 @@ NetworkManager 使用 iwd，DNS 由 systemd-resolved 管理。系统启用 BBR/F
 | JustRay | 系统与用户服务共用软件包。TUN 启用时 dispatcher 为对应接口设置 `172.19.0.2` 和 `~.`，代理端口由订阅决定 |
 | NetBird | 后台由 systemd 开机启动，托盘由 Home Manager 随图形会话启动 |
 
-NetBird 开启 DNS、IPv6、客户端和服务端路由，按需连接关闭。内置 SSH 开启 JWT 验证、root、SFTP 和双向端口转发，访问权限及公网出口由管理后台分配。首次连接需要登录。
+NetBird 开启 DNS、IPv6、客户端和服务端路由，按需连接关闭。内置 SSH 开启 JWT 验证、root、SFTP 和双向端口转发，访问权限及公网出口由管理后台分配。首次连接需要登录。NixOS 模块生成只读的 `50-nixos.json`，服务启动前将它合并到 NetBird 的可写运行配置中。
 
 ## 软件取舍
 

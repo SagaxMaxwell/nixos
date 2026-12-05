@@ -34,7 +34,9 @@ in
   programs = {
     herdr = {
       enable = true;
+      mutableSettings = false;
       settings = {
+        onboarding = false;
         theme = {
           name = "terminal";
           auto_switch = true;

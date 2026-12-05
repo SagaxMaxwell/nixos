@@ -30,6 +30,7 @@
 
     codex = {
       enable = true;
+      mutableSettings = false;
       settings.mcp_servers.kitesurf = {
         command = lib.getExe pkgs.chrome-devtools-mcp;
         args = [ "--wsEndpoint=wss://kitesurf.dev/devtools/browser" ];
@@ -38,6 +39,7 @@
 
     pi-coding-agent = {
       enable = true;
+      mutableSettings = false;
       settings = {
         theme = "system";
         defaultProvider = "openrouter";
