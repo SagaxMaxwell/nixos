@@ -10,11 +10,11 @@
 - 同名赋值用 `inherit foo;`。从属性集取同名字段用 `inherit (source) foo;`，例如 `inherit (inputs.vibex.packages.${system}) vibex;`。
 - 按引用范围放置 `let … in`。跨配置块复用的值放文件顶部，只在一个配置块复用的派生值在该块内定义。简短且只用一次的表达式直接写在使用处。每份终端配置在自己的文件定义 `fontFallbacks`。
 - 手写的固定配置逐条展开。仅对来自输入的计算结果使用映射。独立维护的应用或平台配置各自展开。
-- 多层函数调用可展开为正向管道，按数据流顺序阅读，例如 `file |> builtins.readFile |> builtins.fromJSON`。单次调用使用 `f x`，例如 `lib.getExe pkgs.nushell`。反向管道 `<|` 的语义见 Lix 参考手册。
+- 多层嵌套的连续函数调用必须用正向管道 `|>` 展开，按数据流顺序阅读，例如 `file |> builtins.readFile |> builtins.fromJSON`。单次调用使用 `f x`，例如 `lib.getExe pkgs.nushell`。反向管道 `<|` 的语义见 Lix 参考手册。
 - 普通条件值用 `if … then … else …`，条件列表用 `lib.optional` 或 `lib.optionals`，条件模块块用 `lib.mkIf`。仅明确需要改变模块优先级时使用 `lib.mkDefault` 或 `lib.mkForce`。
 - 能在一个属性集内声明的配置直接写在一起。`//` 用于合并已有数据，`lib.mkMerge` 用于保留模块合并语义。
 - 用 `lib.getExe pkgs.nushell` 获取包的主程序，用 `lib.getExe' pkgs.systemd "resolvectl"` 指定二进制名。系统提供的程序可以使用其标准绝对路径。禁止拼接 Nix 包的可执行文件路径。
-- 自写 Shell 脚本用 `pkgs.writeShellApplication`，用 `runtimeInputs` 声明依赖。注释使用简短英文，独立成行，上方留空行。
+- 禁止在 Nix 配置中内联大段文本或多条 Shell 命令，`text` 等字段只保留简短内容。多命令脚本放入独立文件，通过 `pkgs.writeShellApplication` 声明入口和 `runtimeInputs`。注释使用简短英文，独立成行，上方留空行。
 
 ## 配置、来源和验证
 
@@ -22,7 +22,7 @@
 - 优先用模块原生字段声明配置和登录启动。应用没有原生选项时，可用 `(pkgs.formats.toml { }).generate "config.toml" { … }` 生成配置文件，再由 Home Manager 管理。JSON 等格式按对应的 `pkgs.formats` 处理。
 - 声明式配置优先只读。应用确实需要写回模型、配置或会话状态时，使用模块原生可变选项或上游支持的配置与状态分离，并记录具体例外。缺少原生支持且需要打补丁的功能暂缓。
 - 软件包优先使用 nixpkgs。社区或非官方 Flake 输入在 `flake.nix` 声明、由 `flake.lock` 锁定，并统一通过 overlays 暴露软件包。外部模块使用上游提供的模块入口。`follows` 只用于已验证兼容的依赖，保留上游需要的独立锁定。
-- 禁止给上游代码打补丁。可使用模块原生字段、上游包参数和已有的受支持选项。查证时发现更现代且适用的工具或写法，记录出处和影响，交给用户决定是否替换。
+- 禁止添加或应用任何补丁，包括补丁文件、`patches`、`postPatch` 和通过 `sed` 等命令改写上游源码。使用模块原生字段、上游包参数和受支持的选项。查证时发现更现代且适用的工具或写法，记录出处和影响，交给用户决定是否替换。
 - 用 `formatter.<system> = pkgs.nixfmt` 提供统一格式化入口，通过 `nix fmt` 格式化相关文件。用 `checks.<system>.<name>` 声明应用的原生配置验证，变更后检查 Flake 并按目标平台构建。
 - 先验证受影响的入口和功能，再部署。同步远程主机时保留目标机的硬件配置、磁盘标识和显卡策略。保留用户未提交的修改。
 

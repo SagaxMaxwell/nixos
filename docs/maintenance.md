@@ -39,13 +39,14 @@ Rime 配置更新后可用 `systemctl --user restart app-org.fcitx.Fcitx5@autost
 
 ## sing-box 配置来源
 
-[系统模块](../system/sing-box.nix)在 sing-box 启动前读取私有 `SagaxMaxwell/airport` 的 `main` 分支。首次部署前，确保 `airport-linux.json` 已提交到该分支，并在 GitHub 创建仅授权该仓库、权限为 `Contents: Read-only` 的 [fine-grained token](https://github.com/settings/personal-access-tokens/new)。
+[系统模块](../system/sing-box.nix)在 Nix 求值时从私有 `SagaxMaxwell/airport` 的 `main` 分支读取 `airport-linux.json`，校验 `sha256` 后交给原生 `services.sing-box.settings`。远端文件更新后，用 `nix hash file airport-linux.json` 计算已发布文件的哈希，更新模块并重建系统。服务仍由 systemd 开机启动。面板地址为 `http://127.0.0.1:9091/dashboard/`。
 
-在 NixOS 主机上将 token 写入仅 root 可读的文件。下面的命令会提示输入，终端不会回显。
+创建仅授权该仓库、权限为 `Contents: Read-only` 的 [fine-grained token](https://github.com/settings/personal-access-tokens/new)，由执行求值的用户保存在权限为 `0600` 的 netrc 文件中。下方是文件格式。
 
-```sh
-run0 install -d -m 0700 /etc/airport
-run0 bash -c 'umask 077; read -rsp "GitHub token: " token && test -n "$token" && printf "%s\n" "$token" > /etc/airport/github-token; result=$?; printf "\n"; exit "$result"'
+```netrc
+machine raw.githubusercontent.com
+  login SagaxMaxwell
+  password <TOKEN>
 ```
 
-服务在每次启动时下载并使用已安装的内核校验。校验成功后原子替换 `/etc/sing-box/config.json`，权限为 `0440`。下载或校验失败时沿用上一次的配置，首次没有可用配置时服务启动失败。更新 `main` 后可用 `run0 systemctl restart sing-box` 提前拉取，查看日志用 `journalctl -u sing-box -b`。面板地址为 `http://127.0.0.1:9091/dashboard/`。
+执行 `nix flake check` 或 `nixos-rebuild` 时，为命令附加 `--option netrc-file "$HOME/.config/nix/airport.netrc"`。GitHub token 保存在 netrc，下载的 JSON 会进入本机 Nix store，其中的节点凭据可被本机其他用户读取。
