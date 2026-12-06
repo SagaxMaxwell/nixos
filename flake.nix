@@ -65,6 +65,8 @@
       system = "x86_64-linux";
     in
     {
+      formatter.${system} = nixpkgs.legacyPackages.${system}.nixfmt;
+
       devShells.${system}.default =
         let
           pkgs = nixpkgs.legacyPackages.${system};
