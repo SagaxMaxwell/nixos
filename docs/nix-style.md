@@ -7,9 +7,9 @@
 - 按功能归组，同一组 `programs`、`services` 或 `settings` 放进一个属性集。块内使用短属性路径，例如 `programs = { foo.enable = true; bar.enable = true; };`。
 - 包清单使用完整命名空间，例如 `[ pkgs.netbird pkgs.codex ]`。只安装软件使用 `home.packages`，让模块管理配置、集成或服务时使用 `programs.foo` 或对应模块。包清单禁用 `with pkgs;`。
 - 同名赋值用 `inherit foo;`。从属性集取同名字段用 `inherit (source) foo;`，例如 `inherit (inputs.vibex.packages.${system}) vibex;`。
-- 局部复用统一在文件顶部的 `let … in` 定义。只有具备明确文件级含义且只在一个专用配置块中使用的值，才在使用处附近另写局部 `let … in`。每份终端配置在自己的文件定义 `fontFallbacks`。
+- 按引用范围放置 `let … in`。跨配置块复用的值放文件顶部，只在一个配置块复用的派生值在该块内定义。简短且只用一次的表达式直接写在使用处。每份终端配置在自己的文件定义 `fontFallbacks`。
 - 手写的固定配置逐条展开。仅对来自输入的计算结果使用映射。独立维护的应用或平台配置各自展开。
-- 连续转换使用 `x |> g |> f`。反向管道写作 `f <| g <| x`，以当前 Lix 支持的语法为准。
+- 连续转换优先用 `x |> g |> f`，按数据流顺序阅读。单次调用使用 `f x`，例如 `lib.getExe pkgs.nushell`。反向管道 `<|` 的语义见 Lix 参考手册。
 - 普通条件值用 `if … then … else …`，条件列表用 `lib.optional` 或 `lib.optionals`，条件模块块用 `lib.mkIf`。仅明确需要改变模块优先级时使用 `lib.mkDefault` 或 `lib.mkForce`。
 - 能在一个属性集内声明的配置直接写在一起。`//` 用于合并已有数据，`lib.mkMerge` 用于保留模块合并语义。
 - 用 `lib.getExe pkgs.nushell` 获取包的主程序，用 `lib.getExe' pkgs.systemd "resolvectl"` 指定二进制名。系统提供的程序可以使用其标准绝对路径。禁止拼接 Nix 包的可执行文件路径。

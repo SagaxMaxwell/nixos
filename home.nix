@@ -6,15 +6,6 @@
   ...
 }:
 
-let
-  netbird = osConfig.services.netbird.clients.default.wrapper;
-  openrgbAutostart = pkgs.makeDesktopItem {
-    name = "OpenRGB";
-    desktopName = "OpenRGB";
-    exec = "${lib.getExe pkgs.openrgb} --startminimized --server";
-    icon = "org.openrgb.OpenRGB";
-  };
-in
 {
   imports = [
     ./editor/fresh.nix
@@ -28,14 +19,23 @@ in
   xdg = {
     enable = true;
     mimeApps.enable = true;
-    autostart = {
-      enable = true;
-      entries = [
-        "${config.programs.ghostty.package}/share/applications/com.mitchellh.ghostty.desktop"
-        "${config.programs.zen-browser.package}/share/applications/zen-beta.desktop"
-        "${netbird}/share/applications/netbird.desktop"
-        "${openrgbAutostart}/share/applications/OpenRGB.desktop"
-      ];
-    };
+    autostart =
+      let
+        openrgbAutostart = pkgs.makeDesktopItem {
+          name = "OpenRGB";
+          desktopName = "OpenRGB";
+          exec = "${lib.getExe pkgs.openrgb} --startminimized --server";
+          icon = "org.openrgb.OpenRGB";
+        };
+      in
+      {
+        enable = true;
+        entries = [
+          "${config.programs.ghostty.package}/share/applications/com.mitchellh.ghostty.desktop"
+          "${config.programs.zen-browser.package}/share/applications/zen-beta.desktop"
+          "${osConfig.services.netbird.clients.default.wrapper}/share/applications/netbird.desktop"
+          "${openrgbAutostart}/share/applications/OpenRGB.desktop"
+        ];
+      };
   };
 }

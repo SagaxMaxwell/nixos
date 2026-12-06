@@ -5,16 +5,6 @@
 }:
 
 let
-  opacityToHex =
-    opacity:
-    builtins.floor (opacity * 255 + 0.5)
-    |> lib.toHexString
-    |> lib.toLower
-    |> lib.fixedWidthString 2 "0";
-
-  lightBackground = "#212830${opacityToHex 0.8}";
-  darkBackground = "#000000${opacityToHex 0.8}";
-
   fontFallbacks = [
     "Monaspace Neon Var"
     "Cascadia Code NF"
@@ -46,38 +36,50 @@ in
       };
 
       # Apply alpha to outer surfaces.
-      theme_overrides = {
-        "GitHub Dark Dimmed" = {
-          background = lightBackground;
-          "title_bar.background" = lightBackground;
-          "title_bar.inactive_background" = lightBackground;
-          "status_bar.background" = lightBackground;
-          "background.appearance" = "blurred";
-          "editor.background" = "#00000000";
-          "editor.gutter.background" = "#00000000";
-          "panel.background" = "#00000000";
-          "terminal.background" = "#00000000";
-          "toolbar.background" = "#00000000";
-          "tab_bar.background" = "#00000000";
-          "tab.active_background" = "#00000000";
-          "tab.inactive_background" = "#00000000";
+      theme_overrides =
+        let
+          opacityToHex =
+            opacity:
+            builtins.floor (opacity * 255 + 0.5)
+            |> lib.toHexString
+            |> lib.toLower
+            |> lib.fixedWidthString 2 "0";
+
+          lightBackground = "#212830${opacityToHex 0.8}";
+          darkBackground = "#000000${opacityToHex 0.8}";
+        in
+        {
+          "GitHub Dark Dimmed" = {
+            background = lightBackground;
+            "title_bar.background" = lightBackground;
+            "title_bar.inactive_background" = lightBackground;
+            "status_bar.background" = lightBackground;
+            "background.appearance" = "blurred";
+            "editor.background" = "#00000000";
+            "editor.gutter.background" = "#00000000";
+            "panel.background" = "#00000000";
+            "terminal.background" = "#00000000";
+            "toolbar.background" = "#00000000";
+            "tab_bar.background" = "#00000000";
+            "tab.active_background" = "#00000000";
+            "tab.inactive_background" = "#00000000";
+          };
+          "IR Black" = {
+            background = darkBackground;
+            "title_bar.background" = darkBackground;
+            "title_bar.inactive_background" = darkBackground;
+            "status_bar.background" = darkBackground;
+            "background.appearance" = "blurred";
+            "editor.background" = "#00000000";
+            "editor.gutter.background" = "#00000000";
+            "panel.background" = "#00000000";
+            "terminal.background" = "#00000000";
+            "toolbar.background" = "#00000000";
+            "tab_bar.background" = "#00000000";
+            "tab.active_background" = "#00000000";
+            "tab.inactive_background" = "#00000000";
+          };
         };
-        "IR Black" = {
-          background = darkBackground;
-          "title_bar.background" = darkBackground;
-          "title_bar.inactive_background" = darkBackground;
-          "status_bar.background" = darkBackground;
-          "background.appearance" = "blurred";
-          "editor.background" = "#00000000";
-          "editor.gutter.background" = "#00000000";
-          "panel.background" = "#00000000";
-          "terminal.background" = "#00000000";
-          "toolbar.background" = "#00000000";
-          "tab_bar.background" = "#00000000";
-          "tab.active_background" = "#00000000";
-          "tab.inactive_background" = "#00000000";
-        };
-      };
 
       auto_install_extensions = {
         github-theme = true;
