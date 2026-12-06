@@ -4,6 +4,7 @@
 
 ## 写法
 
+- 配置要现代、简洁且互不冲突。优先采用模块原生组合、当前字段和清晰的表达式。复用以便于阅读或减少维护分歧为限，避免为复用引入额外抽象、重复定义或相互覆盖。
 - 按功能归组，同一组 `programs`、`services` 或 `settings` 放进一个属性集。块内使用短属性路径，例如 `programs = { foo.enable = true; bar.enable = true; };`。
 - 包清单使用完整命名空间，例如 `[ pkgs.netbird pkgs.codex ]`。只安装软件使用 `home.packages`，让模块管理配置、集成或服务时使用 `programs.foo` 或对应模块。包清单禁用 `with pkgs;`。
 - 同名赋值用 `inherit foo;`。从属性集取同名字段用 `inherit (source) foo;`，例如 `inherit (inputs.vibex.packages.${system}) vibex;`。
