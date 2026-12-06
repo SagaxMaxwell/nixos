@@ -1,0 +1,63 @@
+# 系统与网络
+
+[返回 README](../README.md)
+
+## 软件来源
+
+软件包优先使用 nixpkgs 或上游 Flake。社区输入在 [`flake.nix`](../flake.nix) 声明，由 [`flake.lock`](../flake.lock) 锁定，通过 overlay 提供给 NixOS 和 Home Manager。外部模块也在 `flake.nix` 接入。
+
+| 输入或来源 | 用途 |
+| --- | --- |
+| `nix-cachyos-kernel`、`umbriel` | 使用上游 overlays |
+| `llm-agents`、`mcp-servers-nix`、`multiverse` | 提供 `gascity`、`kitesurf`、`chrome-devtools-mcp`、`mvs` |
+| `justray`、`luciole`、`omnidiff`、`vibex` | overlay 提供同名包 |
+| `delta`、`zen-browser` | 提供 `zed-delta` 和 Zen Beta 的 Home Manager 模块 |
+| OpenGrep | overlay 安装固定 SHA-256 的 [v2.1.0 Linux 发行文件](https://github.com/opengrep/opengrep/releases/tag/v2.1.0) |
+| nix-flatpak | 安装 Kitab Reader 1.11.0、ibisOffice 0.8.9 和 Flectar Mail 0.1.0-alpha.7 的官方 bundle，均固定 SHA-256 |
+
+Flatpak 配置了 Flathub Stable、Flathub Beta 和 GNOME Nightly，每周自动更新并清理闲置运行时。
+
+## 系统与桌面
+
+| 范围 | 当前配置 |
+| --- | --- |
+| Nix | Lix，启用 `nix-command`、`flakes`、`pipe-operator`、`auto-allocate-uids`、`cgroups` 和 `daemon-trust-override`。默认拒绝裸 URL，启用 `nix-ld`、XDG 基础目录、HTTP/2 和 HTTP/3 |
+| Store 清理 | 每周清理超过 30 天的旧内容，随机延迟最多 1 小时，每周优化 store |
+| 启动 | CachyOS 内核，`systemd-boot` 保留最多 10 代，开机清理临时目录 |
+| 文件系统与内存 | Btrfs `compress=zstd:1`、每周 scrub、交换空间仅使用 zram，容量为内存的一半，采用 zstd，启用 systemd-oomd |
+| 系统服务 | PipeWire、GVFS、GNOME Keyring、fwupd、rtkit、nftables 和 run0。journald 持久化，最多 1 GiB，保留 30 天 |
+| 输入法与字体 | Fcitx5 + Rime Ice。部署变化时清理编译缓存，保留词库。[`system/fonts.nix`](../system/fonts.nix) 管理字体、回退和 Fontconfig |
+| 硬件与虚拟化 | AMDGPU initrd/OpenCL、OpenRGB、ddcutil、libva-utils、Mesa demos、nvtop、pciutils 和 Vulkan 工具。Podman、containerd、buildkit、cloud-hypervisor 和 gVisor |
+
+### Umbriel 与 Noctalia
+
+Umbriel 使用 Wayland，以其上游起始文件为基础配置窗口布局和显示输出。Noctalia Greeter 默认进入 Umbriel，Ghostty、Zen、NetBird 托盘和 OpenRGB 通过 XDG 自启动。
+
+| 项目 | 设置 |
+| --- | --- |
+| 快捷键 | `Super+Enter` 启动 Ghostty；`Super` 启动器；`Ctrl+Space` 切换 US 与 Rime |
+| 布局 | `scrolling`，默认宽度比例 `0.7`，预设 `[0.5, 0.7, 0.9]`，窗口间距 `8px`，边框 `0px`，四侧外边距以 `-8` 抵消 |
+| 显示输出 | 本机 Philips 32M2N8900X 使用 `3840x2160@240`、全屏 VRR、HDR、EDID 色彩配置和 sRGB SDR |
+| 状态栏 | 顶部、智能隐藏、不占位，开启接触阴影。控制中心在最右侧 |
+| Dock | 右侧、智能隐藏、不占位 |
+| 主题与透明度 | 壁纸取色，自动切换主题，深色使用纯黑，面板使用玻璃效果，背景不透明度 0.8 |
+| 闲置 | 15 分钟锁屏，20 分钟熄屏，25 分钟锁定并挂起 |
+| 壁纸 | 启动过渡动画；图片每 15 分钟随机轮换并递归读取目录 |
+| 小组件 | 桌面天气、时间、系统监控；锁屏中央时钟 |
+| Luciole | Umbriel 的文件选择器，也是目录和回收站的默认应用。浏览器和选择器均开启预览，缩略图策略为 `local` |
+
+插件只启用 Noctalia 官方 Git 源并跟随官方更新。当前启用的插件与对应运行时见 [`noctalia/plugins.nix`](../noctalia/plugins.nix)，录屏使用 GPU 编码。Translator 可从启动器运行 `/tr`，Bitwarden 需要登录，深度壁纸需要模型。Video Wallpaper 支持 MOV、MP4、MKV、WebM 和 GIF。插件 Slideshow 与 Shell 的图片轮换分别配置。
+
+## 网络与端口
+
+NetworkManager 使用 iwd，DNS 由 systemd-resolved 管理。系统启用 BBR/FQ、OpenSSH 和 chrony。
+
+| 服务 | 监听或用途 |
+| --- | --- |
+| Scrutiny | `127.0.0.1:8080`，使用 InfluxDB 保存 SMART 监测数据 |
+| InfluxDB | `127.0.0.1:8086` |
+| OpenSSH | 默认 `22/tcp`，由模块配置防火墙 |
+| JustRay | 系统与用户服务共用软件包。TUN 启用时 dispatcher 为对应接口设置 `172.19.0.2` 和 `~.`，代理端口由订阅决定 |
+| NetBird | 后台由 systemd 开机启动，托盘由 Home Manager 随图形会话启动 |
+
+NetBird 开启 DNS、IPv6、客户端和服务端路由，按需连接关闭。内置 SSH 开启 JWT 验证、root、SFTP 和双向端口转发，访问权限及公网出口由管理后台分配。首次连接需要登录。NixOS 模块生成只读的 `50-nixos.json`，服务启动前将它合并到 NetBird 的可写运行配置中。

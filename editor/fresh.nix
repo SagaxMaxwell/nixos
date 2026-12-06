@@ -168,6 +168,12 @@
         };
 
       lsp = {
+        json = [
+          {
+            command = lib.getExe pkgs.vscode-json-languageserver;
+            args = [ "--stdio" ];
+          }
+        ];
         nix = [
           {
             command = lib.getExe pkgs.tix;

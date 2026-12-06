@@ -100,6 +100,10 @@ in
       format_on_save = "on";
 
       lsp = {
+        json-language-server.binary = {
+          path = lib.getExe pkgs.vscode-json-languageserver;
+          arguments = [ "--stdio" ];
+        };
         # Use the Nix extension's nil entry to launch Tix.
         nil.binary = {
           path = lib.getExe pkgs.tix;
