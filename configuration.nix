@@ -13,6 +13,7 @@ in
     ./system/hardware.nix
     ./system/monitoring.nix
     ./system/services.nix
+    ./system/sing-box.nix
     ./system/virtualisation.nix
   ];
 

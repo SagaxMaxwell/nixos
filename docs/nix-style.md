@@ -10,7 +10,7 @@
 - 同名赋值用 `inherit foo;`。从属性集取同名字段用 `inherit (source) foo;`，例如 `inherit (inputs.vibex.packages.${system}) vibex;`。
 - 按引用范围放置 `let … in`。跨配置块复用的值放文件顶部，只在一个配置块复用的派生值在该块内定义。简短且只用一次的表达式直接写在使用处。每份终端配置在自己的文件定义 `fontFallbacks`。
 - 手写的固定配置逐条展开。仅对来自输入的计算结果使用映射。独立维护的应用或平台配置各自展开。
-- 连续转换优先用 `x |> g |> f`，按数据流顺序阅读。单次调用使用 `f x`，例如 `lib.getExe pkgs.nushell`。反向管道 `<|` 的语义见 Lix 参考手册。
+- 多层函数调用可展开为正向管道，按数据流顺序阅读，例如 `file |> builtins.readFile |> builtins.fromJSON`。单次调用使用 `f x`，例如 `lib.getExe pkgs.nushell`。反向管道 `<|` 的语义见 Lix 参考手册。
 - 普通条件值用 `if … then … else …`，条件列表用 `lib.optional` 或 `lib.optionals`，条件模块块用 `lib.mkIf`。仅明确需要改变模块优先级时使用 `lib.mkDefault` 或 `lib.mkForce`。
 - 能在一个属性集内声明的配置直接写在一起。`//` 用于合并已有数据，`lib.mkMerge` 用于保留模块合并语义。
 - 用 `lib.getExe pkgs.nushell` 获取包的主程序，用 `lib.getExe' pkgs.systemd "resolvectl"` 指定二进制名。系统提供的程序可以使用其标准绝对路径。禁止拼接 Nix 包的可执行文件路径。

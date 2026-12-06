@@ -68,27 +68,6 @@
     "flake-parts": {
       "inputs": {
         "nixpkgs-lib": [
-          "justray",
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1793576659,
-        "narHash": "sha256-V1h85lUaJBQoHFrB2vpXZOE0Ju1MYSnIpsehoVZYlDo=",
-        "owner": "hercules-ci",
-        "repo": "flake-parts",
-        "rev": "ea2630b7470978622c7689a1ff75d2b389175399",
-        "type": "github"
-      },
-      "original": {
-        "owner": "hercules-ci",
-        "repo": "flake-parts",
-        "type": "github"
-      }
-    },
-    "flake-parts_2": {
-      "inputs": {
-        "nixpkgs-lib": [
           "llm-agents",
           "nixpkgs"
         ]
@@ -107,7 +86,7 @@
         "type": "github"
       }
     },
-    "flake-parts_3": {
+    "flake-parts_2": {
       "inputs": {
         "nixpkgs-lib": "nixpkgs-lib"
       },
@@ -184,31 +163,10 @@
         "type": "github"
       }
     },
-    "justray": {
-      "inputs": {
-        "flake-parts": "flake-parts",
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1796547034,
-        "narHash": "sha256-ok700kH03ZbUcsSxN537Im+T7W11V8yYurgt7XSFeQc=",
-        "owner": "luynrs",
-        "repo": "justray",
-        "rev": "b28b4c46b759dc4685f4c9be64d1eeed9ee8d9a8",
-        "type": "github"
-      },
-      "original": {
-        "owner": "luynrs",
-        "repo": "justray",
-        "type": "github"
-      }
-    },
     "llm-agents": {
       "inputs": {
         "bun2nix": "bun2nix",
-        "flake-parts": "flake-parts_2",
+        "flake-parts": "flake-parts",
         "nixpkgs": "nixpkgs",
         "systems": "systems"
       },
@@ -284,7 +242,7 @@
     "nix-cachyos-kernel": {
       "inputs": {
         "flake-compat": "flake-compat",
-        "flake-parts": "flake-parts_3",
+        "flake-parts": "flake-parts_2",
         "nixpkgs": "nixpkgs_2"
       },
       "locked": {
@@ -405,7 +363,6 @@
       "inputs": {
         "delta": "delta",
         "home-manager": "home-manager",
-        "justray": "justray",
         "llm-agents": "llm-agents",
         "luciole": "luciole",
         "mcp-servers-nix": "mcp-servers-nix",

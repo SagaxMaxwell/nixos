@@ -52,10 +52,6 @@
       url = "github:noctalia-dev/luciole";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    justray = {
-      url = "github:luynrs/justray";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
   };
 
   outputs =
@@ -98,7 +94,6 @@
         modules = [
           ./configuration.nix
           inputs.home-manager.nixosModules.home-manager
-          inputs.justray.nixosModules.default
           inputs.nix-flatpak.nixosModules.nix-flatpak
           {
             nixpkgs.overlays = [
@@ -110,14 +105,6 @@
                 inherit (inputs.multiverse.packages.${system}) mvs;
                 inherit (inputs.vibex.packages.${system}) vibex;
 
-                justray = inputs.justray.packages.${system}.default.override {
-                  vendorHash = "sha256-00EFj9dhuwfUgpcIvF2YVsdTAwZA4VTL9lSEew8Q+n0=";
-                  overrideModAttrs = old: {
-                    env = (old.env or { }) // {
-                      GOPROXY = "https://goproxy.cn";
-                    };
-                  };
-                };
                 luciole = inputs.luciole.packages.${system}.default;
                 omnidiff = inputs.omnidiff.packages.${system}.default;
                 opengrep =
@@ -141,7 +128,6 @@
               overwriteBackup = true;
               users.maxwell.imports = [
                 ./home.nix
-                inputs.justray.homeManagerModules.default
                 inputs.luciole.homeModules.default
                 "${inputs.umbriel}/nix/home-module.nix"
                 inputs.zen-browser.homeModules.beta

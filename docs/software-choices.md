@@ -14,7 +14,7 @@
 | Home Assistant + SMART Sniffer | 可提供健康面板和通知，但需要额外平台与代理。当前选择为 Scrutiny + InfluxDB（当前选择） |
 | FluxDown | nixpkgs 与已知社区包均无可用版本，不自行打包。当前选择为 暂不安装 |
 | 字体 | 方正可变悠黑的授权和可固定 Nix 来源尚未确认。当前选择为 思源黑体 VF → Chiron Hei HK VF；西文使用 Roboto Flex → Google Sans Flex → Inter |
-| Hickory DNS | 虽有包，但接入 JustRay TUN/DNS 需要额外适配，完整递归功能仍不作为当前默认。当前选择为 NetworkManager + systemd-resolved |
+| Hickory DNS | 当前由 NetworkManager 与 systemd-resolved 管理系统 DNS，代理流量按 sing-box 的 DNS 规则处理 |
 | Meta oomd / MetaOOM | 没有可用 Nix 包。当前选择为 systemd-oomd + zram-generator |
 | Cassotis、Rime 万象及独立语法模型 | 没有稳定 nixpkgs 来源；固定快照、模型和校验值需要额外维护。当前选择为 Fcitx5 + Rime Ice |
 | Spacedrive 2.x | nixpkgs 没有所需版本；独立封装的目录浏览和索引兼容性不足。当前选择为 Luciole；终端保留 Yazi |

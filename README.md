@@ -11,6 +11,7 @@
 | [`hardware-configuration.nix`](hardware-configuration.nix) | 当前主机生成的磁盘和硬件配置 |
 | [`home.nix`](home.nix) | maxwell 的 Home Manager 入口 |
 | [`system/`](system/) | 字体、硬件、输入法、服务、监控、游戏和虚拟化 |
+| [`system/sing-box.nix`](system/sing-box.nix) | sing-box 开机启动，从私有 airport 仓库读取配置 |
 | [`apps/`](apps/) | 桌面、终端、开发和 Agent 应用 |
 | [`editor/`](editor/) | Fresh、Zed、格式化器和语言服务 |
 | [`noctalia/`](noctalia/) | Umbriel、Noctalia、Luciole、Greeter 和插件 |

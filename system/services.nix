@@ -5,9 +5,6 @@
 }:
 
 {
-  programs.justray.enable = true;
-  home-manager.users.maxwell.services.justray.enable = true;
-
   security = {
     rtkit.enable = true;
     sudo.enable = false;
@@ -124,25 +121,6 @@
       enable = true;
       wifi.backend = "iwd";
       wifi.powersave = false;
-      dispatcherScripts = [
-        {
-          source = lib.getExe (
-            pkgs.writeShellApplication {
-              name = "justray-dns";
-              runtimeInputs = [ pkgs.systemd ];
-              text = ''
-                case "$1:$2" in
-                  justray:up|justray:reapply)
-                    resolvectl dns "$1" 172.19.0.2
-                    resolvectl domain "$1" '~.'
-                    resolvectl flush-caches
-                    ;;
-                esac
-              '';
-            }
-          );
-        }
-      ];
     };
     nftables.enable = true;
   };

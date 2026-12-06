@@ -10,7 +10,7 @@
 | --- | --- |
 | `nix-cachyos-kernel`、`umbriel` | 使用上游 overlays |
 | `llm-agents`、`mcp-servers-nix`、`multiverse` | 提供 `gascity`、`kitesurf`、`chrome-devtools-mcp`、`mvs` |
-| `justray`、`luciole`、`omnidiff`、`vibex` | overlay 提供同名包 |
+| `luciole`、`omnidiff`、`vibex` | overlay 提供同名包 |
 | `delta`、`zen-browser` | 提供 `zed-delta` 和 Zen Beta 的 Home Manager 模块 |
 | OpenGrep | overlay 安装固定 SHA-256 的 [v2.1.0 Linux 发行文件](https://github.com/opengrep/opengrep/releases/tag/v2.1.0) |
 | nix-flatpak | 安装 Kitab Reader 1.11.0、ibisOffice 0.8.9 和 Flectar Mail 0.1.0-alpha.7 的官方 bundle，均固定 SHA-256 |
@@ -57,7 +57,7 @@ NetworkManager 使用 iwd，DNS 由 systemd-resolved 管理。系统启用 BBR/F
 | Scrutiny | `127.0.0.1:8080`，使用 InfluxDB 保存 SMART 监测数据 |
 | InfluxDB | `127.0.0.1:8086` |
 | OpenSSH | 默认 `22/tcp`，由模块配置防火墙 |
-| JustRay | 系统与用户服务共用软件包。TUN 启用时 dispatcher 为对应接口设置 `172.19.0.2` 和 `~.`，代理端口由订阅决定 |
+| sing-box | systemd 开机启动。TUN、代理与本机面板按私有 airport 仓库的 Linux 配置运行 |
 | NetBird | 后台由 systemd 开机启动，托盘由 Home Manager 随图形会话启动 |
 
 NetBird 开启 DNS、IPv6、客户端和服务端路由，按需连接关闭。内置 SSH 开启 JWT 验证、root、SFTP 和双向端口转发，访问权限及公网出口由管理后台分配。首次连接需要登录。NixOS 模块生成只读的 `50-nixos.json`，服务启动前将它合并到 NetBird 的可写运行配置中。
