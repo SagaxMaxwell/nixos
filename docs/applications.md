@@ -56,7 +56,7 @@ Nix、纯文本和 Markdown 默认用 Zed 打开。Fresh 是 `EDITOR`、`VISUAL`
 | 语言 | 语言服务 | 保存时格式化 |
 | --- | --- | --- |
 | Nix | `tix lsp`，Zed 通过 `nil` 入口调用并禁用 `nixd` | `nixfmt` |
-| JSON | VS Code JSON Language Server | Fresh 使用 Oxfmt |
+| JSON、JSONC | Fresh 自动启动 VS Code JSON Language Server，启用语法和 schema 校验 | Fresh 使用 Oxfmt |
 | Python | ty、Ruff | Ruff |
 | Rust | rust-analyzer | Fresh 使用 rustfmt |
 | TOML | Tombi | Tombi |

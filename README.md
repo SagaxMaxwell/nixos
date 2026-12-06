@@ -22,6 +22,8 @@ Fresh、Zed、Herdr、Codex、Pi 和 Tabularis 的设置文件由 Nix 生成，�
 
 ## 文档
 
+修复问题后，检查仓库中同类配置及对应的平台配置是否存在相同问题。发现后同步修复，并验证各处受影响的功能。
+
 | 文件 | 用途 |
 | --- | --- |
 | [`docs/system.md`](docs/system.md) | 软件来源、系统与桌面、网络与端口 |
@@ -29,4 +31,5 @@ Fresh、Zed、Herdr、Codex、Pi 和 Tabularis 的设置文件由 Nix 生成，�
 | [`docs/ai-tools.md`](docs/ai-tools.md) | Agent、会话管理和工具集成 |
 | [`docs/software-choices.md`](docs/software-choices.md) | 暂缓采用的软件及当前选项 |
 | [`docs/maintenance.md`](docs/maintenance.md) | 打包兼容、故障排查、构建及部署 |
+| [`docs/问题.md`](docs/问题.md) | 未解决的问题、临时处理和待验证项 |
 | [`docs/nix-style.md`](docs/nix-style.md) | 维护者和 AI 共用的 Nix 配置规范 |

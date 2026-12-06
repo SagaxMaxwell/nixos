@@ -13,11 +13,9 @@
 | [`system/input.nix`](../system/input.nix) | 给 fcitx5-rime 提供 Rime Ice 数据并声明默认 schema |
 | [`system/fonts.nix`](../system/fonts.nix) | 固定上游字体文件 |
 
-## 已知问题与排查
+## 排查
 
-- **Noctalia**。旧用户状态可能覆盖声明项，Umbriel Companion 可能遇到 Shell API 版本差异。远程机器挂起后锁屏时钟偶尔消失，可热加载恢复。[Noctalia #5444](https://github.com/noctalia-dev/noctalia/issues/5444)
-- **GPU**。本机尚未声明 RX 9070 XT 的 PCI 地址。远程 Greeter 和 Umbriel 使用 Intel 渲染，应用可使用 NVIDIA offload。mpv 和视频壁纸由运行环境自动选择解码设备，Flatpak 和容器的设备访问需从实际运行环境核对。
-- **Steam**。《艾尔登法环》的中文候选和大屏姓名框仍待定位。
+远程 Greeter 和 Umbriel 使用 Intel 渲染，应用可使用 NVIDIA offload。mpv 和视频壁纸由运行环境自动选择解码设备，Flatpak 和容器的设备访问需从实际运行环境核对。待解决问题见 [问题清单](问题.md)。
 
 ## 部署与检查
 

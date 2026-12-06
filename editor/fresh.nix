@@ -1,5 +1,15 @@
 { lib, pkgs, ... }:
 
+let
+  jsonLanguageServer = [
+    {
+      command = lib.getExe pkgs.vscode-json-languageserver;
+      args = [ "--stdio" ];
+      auto_start = true;
+      initialization_options.json.validate.enable = true;
+    }
+  ];
+in
 {
   programs.fresh-editor = {
     enable = true;
@@ -168,12 +178,8 @@
         };
 
       lsp = {
-        json = [
-          {
-            command = lib.getExe pkgs.vscode-json-languageserver;
-            args = [ "--stdio" ];
-          }
-        ];
+        json = jsonLanguageServer;
+        jsonc = jsonLanguageServer;
         nix = [
           {
             command = lib.getExe pkgs.tix;
@@ -186,10 +192,12 @@
         ];
         python = [
           {
+            name = "ty";
             command = lib.getExe pkgs.ty;
             args = [ "server" ];
           }
           {
+            name = "ruff";
             command = lib.getExe pkgs.ruff;
             args = [ "server" ];
           }
