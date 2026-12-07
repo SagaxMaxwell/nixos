@@ -1,8 +1,13 @@
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 
 let
   # Use the bundled Rime Ice data.
   rimeDataPkgs = [ pkgs.rime-ice ];
+  clearRimeCache = pkgs.writeShellApplication {
+    name = "clear-rime-cache";
+    runtimeInputs = [ pkgs.coreutils ];
+    text = builtins.readFile ./clear-rime-cache.sh;
+  };
 
 in
 {
@@ -47,10 +52,7 @@ in
       # Track Rime data changes.
       xdg.dataFile."fcitx5/rime/.nix-deployment-fingerprint" = {
         text = builtins.toString ([ defaultCustom ] ++ rimeDataPkgs);
-        onChange = ''
-          rm -rf -- "${config.xdg.dataHome}/fcitx5/rime/build"
-          echo "Rime cache cleared; restart Fcitx5 to redeploy." >&2
-        '';
+        onChange = "${lib.getExe clearRimeCache} ${lib.escapeShellArg config.xdg.dataHome}";
       };
     };
 }

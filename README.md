@@ -18,7 +18,9 @@
 
 NixOS 管理系统服务和硬件，Home Manager 管理用户环境。两者的 `stateVersion` 均为 `26.11`，用于确定数据兼容行为。
 
-Fresh、Zed、Herdr、Codex、Pi 和 Tabularis 的设置文件由 Nix 生成，并以只读文件链接到 Nix store。持久修改写回对应模块。首次切换时，Home Manager 把冲突的本地文件备份为 `*.hm-backup`。仅存在于备份里的设置需要按需补入 Nix。此仓库启用了 `overwriteBackup`，同名旧备份会被覆盖。
+Fresh、Zed、Herdr、Codex、Pi 和 Tabularis 的设置文件由 Nix 生成，并以只读文件链接到 Nix store。持久修改写回对应模块。
+
+首次切换时，Home Manager 把冲突的本地文件备份为 `*.hm-backup`。仅存在于备份里的设置需要按需补入 Nix。此仓库启用了 `overwriteBackup`，同名旧备份会被覆盖。
 
 ## 文档
 
@@ -31,5 +33,5 @@ Fresh、Zed、Herdr、Codex、Pi 和 Tabularis 的设置文件由 Nix 生成，�
 | [`docs/ai-tools.md`](docs/ai-tools.md) | Agent、会话管理和工具集成 |
 | [`docs/software-choices.md`](docs/software-choices.md) | 暂缓采用的软件及当前选项 |
 | [`docs/maintenance.md`](docs/maintenance.md) | 打包兼容、故障排查、构建及部署 |
-| [`docs/问题.md`](docs/问题.md) | 未解决的问题、临时处理和待验证项 |
+| [`docs/issues.md`](docs/issues.md) | 问题记录模板与示例 |
 | [`docs/nix-style.md`](docs/nix-style.md) | 维护者和 AI 共用的 Nix 配置规范 |

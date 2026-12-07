@@ -1,9 +1,13 @@
 {
+  config,
   lib,
   pkgs,
   ...
 }:
 
+let
+  inherit (config.home) homeDirectory;
+in
 {
   imports = [ ./herdr.nix ];
 
@@ -25,12 +29,32 @@
     pkgs.chrome-devtools-mcp
   ];
 
+  home.activation.piProjectTrust = lib.hm.dag.entryAfter [ "linkGeneration" ] (
+    lib.hm.generators.mkImpureConfigMerger {
+      inherit pkgs;
+      format = "json";
+      empty = "{}";
+      jqOperation = "$dynamic * $static";
+      path = "${config.programs.pi-coding-agent.configDir}/trust.json";
+      staticSettings = (pkgs.formats.json { }).generate "pi-project-trust.json" {
+        "${homeDirectory}/Documents/airport" = true;
+        "${homeDirectory}/Documents/darwin" = true;
+        "${homeDirectory}/Documents/nixos" = true;
+      };
+    }
+  );
+
   programs = {
     bun.enable = true;
 
     codex = {
       enable = true;
       mutableSettings = false;
+      settings.projects = {
+        "${homeDirectory}/Documents/airport".trust_level = "trusted";
+        "${homeDirectory}/Documents/darwin".trust_level = "trusted";
+        "${homeDirectory}/Documents/nixos".trust_level = "trusted";
+      };
       settings.mcp_servers.kitesurf = {
         command = lib.getExe pkgs.chrome-devtools-mcp;
         args = [ "--wsEndpoint=wss://kitesurf.dev/devtools/browser" ];

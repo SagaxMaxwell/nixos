@@ -283,40 +283,9 @@ in
       };
 
       confPackages = [
-        (pkgs.writeTextDir "etc/fonts/conf.d/54-font-families.conf" ''
-          <?xml version="1.0"?>
-          <!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
-          <fontconfig>
-
-            <match target="pattern">
-              <test name="family"><string>Amstelvar Roman</string></test>
-              <test name="slant" compare="more_eq"><const>italic</const></test>
-              <edit name="family" mode="assign" binding="same"><string>Amstelvar</string></edit>
-            </match>
-
-            <match target="font">
-              <test name="family"><string>Recursive</string></test>
-              <edit name="fontvariations" mode="append"><string>MONO=1</string></edit>
-            </match>
-
-            <match target="font">
-              <test name="family"><string>Monaspace Neon Var</string></test>
-              <edit name="fontfeatures" mode="append"><string>calt=1</string></edit>
-            </match>
-
-            <match target="font">
-              <test target="pattern" name="family"><string>ui-rounded</string></test>
-              <test name="family"><string>Google Sans Flex</string></test>
-              <edit name="fontvariations" mode="append"><string>ROND=100</string></edit>
-            </match>
-
-            <match target="font">
-              <test target="pattern" name="family"><string>ui-rounded</string></test>
-              <test name="family"><string>Alimama FangYuanTi VF</string></test>
-              <edit name="fontvariations" mode="append"><string>BEVL=100</string></edit>
-            </match>
-          </fontconfig>
-        '')
+        (pkgs.writeTextDir "etc/fonts/conf.d/54-font-families.conf" (
+          builtins.readFile ./54-font-families.conf
+        ))
       ];
     };
   };

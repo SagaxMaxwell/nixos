@@ -97,27 +97,13 @@ in
           };
           typescript = {
             format_on_save = true;
-            formatter.command = lib.getExe (
-              pkgs.writeShellApplication {
-                name = "fresh-format-typescript";
-                runtimeInputs = [
-                  pkgs.coreutils
-                  pkgs.oxfmt
-                ];
-                text = ''
-                  directory=$(mktemp -d)
-                  trap 'rm -rf -- "$directory"' EXIT
-                  cat > "$directory/input"
-
-                  if oxfmt --stdin-filepath=fresh.ts < "$directory/input" > "$directory/output" 2> "$directory/error"; then
-                    cat "$directory/output"
-                  elif ! oxfmt --stdin-filepath=fresh.tsx < "$directory/input"; then
-                    cat "$directory/error" >&2
-                    exit 1
-                  fi
-                '';
-              }
-            );
+            formatter = {
+              command = oxfmt;
+              args = [
+                "--stdin-filepath"
+                ''"$FILE"''
+              ];
+            };
           };
           javascript = {
             format_on_save = true;

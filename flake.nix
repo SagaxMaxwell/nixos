@@ -80,12 +80,10 @@
         in
         {
           noctalia-config = home.xdg.configFile."noctalia/config.toml".source;
-          umbriel-config = pkgs.runCommand "umbriel-config" { } ''
-            ${lib.getExe' config.programs.umbriel.package "umbriel"} config validate -c ${
-              home.xdg.configFile."umbriel/config.toml".source
-            }
-            touch "$out"
-          '';
+          umbriel-config = pkgs.runCommand "umbriel-config" {
+            umbriel = lib.getExe' config.programs.umbriel.package "umbriel";
+            umbrielConfig = home.xdg.configFile."umbriel/config.toml".source;
+          } (builtins.readFile ./noctalia/validate-umbriel.sh);
         };
 
       nixosConfigurations.nixos = lib.nixosSystem {
