@@ -17,6 +17,10 @@
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs?ref=nixos-unstable";
     nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/master";
+    hypercolor = {
+      url = "github:hyperb1iss/hypercolor";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     nix-flatpak.url = "github:gmodena/nix-flatpak";
     multiverse.url = "github:fzakaria/nixpkgs-multiverse";
     llm-agents.url = "github:numtide/llm-agents.nix";
@@ -37,9 +41,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     omnidiff = {
-      url = "github:ivankovic/omnidiff";
+      url = "github:ivankovic/omnidiff/b69f2313a1d5593a2baf20a31dfa3c21881bd626";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    anytype-nixpkgs.url = "github:NixOS/nixpkgs/67821ab60ed48c577c4b6e53be700e9d5458b639";
+    opengrep.url = "git+https://github.com/opengrep/opengrep?ref=refs/tags/v2.1.0&submodules=1";
     delta = {
       url = "github:zed-industries/delta-nix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -51,6 +57,14 @@
     luciole = {
       url = "github:noctalia-dev/luciole";
       inputs.nixpkgs.follows = "nixpkgs";
+    };
+    mpv-jumpskip-src = {
+      url = "github:JumpSkip/mpv-jumpskip";
+      flake = false;
+    };
+    artcnn-src = {
+      url = "github:Artoriuz/ArtCNN";
+      flake = false;
     };
   };
 
@@ -74,8 +88,8 @@
 
       checks.${system} =
         let
-          config = self.nixosConfigurations.nixos.config;
-          pkgs = self.nixosConfigurations.nixos.pkgs;
+          config = self.nixosConfigurations.maxwells-nixos.config;
+          pkgs = self.nixosConfigurations.maxwells-nixos.pkgs;
           home = config.home-manager.users.maxwell;
         in
         {
@@ -86,11 +100,12 @@
           } (builtins.readFile ./noctalia/validate-umbriel.sh);
         };
 
-      nixosConfigurations.nixos = lib.nixosSystem {
+      nixosConfigurations.maxwells-nixos = lib.nixosSystem {
         specialArgs.umbrielExampleConfig =
           builtins.readFile "${inputs.umbriel}/examples/config.toml" |> builtins.fromTOML;
         modules = [
           ./configuration.nix
+          inputs.hypercolor.nixosModules.default
           inputs.home-manager.nixosModules.home-manager
           inputs.nix-flatpak.nixosModules.nix-flatpak
           {
@@ -101,21 +116,40 @@
                 inherit (inputs.llm-agents.packages.${system}) gascity kitesurf;
                 inherit (inputs.mcp-servers-nix.packages.${system}) chrome-devtools-mcp;
                 inherit (inputs.multiverse.packages.${system}) mvs;
+                inherit (inputs) artcnn-src mpv-jumpskip-src;
+
+                lapse =
+                  let
+                    src = final.fetchurl {
+                      url = "https://github.com/Schwponaco-org/lapse/releases/download/v2.6.0/lapse-linux-musl-amd64";
+                      hash = "sha256-wm4fRNApGRLh0kOYsdZq5uiluQw9knyjWLnAPLXGuFw=";
+                    };
+                  in
+                  final.writeShellApplication {
+                    name = "lapse";
+                    text = ''
+                      exec ${final.musl}/lib/ld-musl-x86_64.so.1 ${src} "$@"
+                    '';
+                  };
+
+                material-osc = final.fetchzip {
+                  url = "https://github.com/brahmkshatriya/material-osc/releases/download/0.0.15/material-osc.zip";
+                  hash = "sha256-/9VhLMj3XY7vSH2NPQgi1XNXJvMEN4Uh/IzxjJeYY64=";
+                  stripRoot = false;
+                };
+                inherit (inputs.opengrep.packages.${system}) opengrep;
                 inherit (inputs.vibex.packages.${system}) vibex;
+
+                inherit
+                  (import inputs.anytype-nixpkgs {
+                    inherit system;
+                    inherit (final) config;
+                  })
+                  anytype
+                  ;
 
                 luciole = inputs.luciole.packages.${system}.default;
                 omnidiff = inputs.omnidiff.packages.${system}.default;
-                opengrep =
-                  let
-                    version = "2.1.0";
-                    release = final.fetchurl {
-                      url = "https://github.com/opengrep/opengrep/releases/download/v${version}/opengrep_linux_x86";
-                      hash = "sha256-1qaKhMAaPY7pM/YIR97PG00P13kaJoM7MrlZIrryiXQ=";
-                    };
-                  in
-                  final.runCommand "opengrep-${version}" { meta.mainProgram = "opengrep"; } ''
-                    install -Dm755 ${release} "$out/bin/opengrep"
-                  '';
                 zed-delta = inputs.delta.packages.${system}.delta;
               })
             ];

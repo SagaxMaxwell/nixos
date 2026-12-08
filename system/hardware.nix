@@ -21,7 +21,6 @@
     pkgs.libva-utils
     pkgs.mesa-demos
     pkgs.nvtop
-    pkgs.openrgb
     pkgs.pciutils
     pkgs.vulkan-tools
     pkgs.vulkan-validation-layers
@@ -39,7 +38,7 @@
       interval = "weekly";
     };
 
-    udev.packages = [ pkgs.openrgb ];
+    hypercolor.enable = true;
 
     zram-generator = {
       enable = true;

@@ -116,7 +116,10 @@
     config.common.default = [ "gtk" ];
   };
 
+  environment.etc."machine-info".text = ''PRETTY_HOSTNAME="Maxwell's NixOS"'';
+
   networking = {
+    hostName = "maxwells-nixos";
     networkmanager = {
       enable = true;
       wifi.backend = "iwd";

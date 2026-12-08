@@ -1,6 +1,6 @@
 # NixOS 配置
 
-这套配置面向 Ryzen 7 9800X3D + RX 9070 XT 台式机，提供 `nixosConfigurations.nixos`（`x86_64-linux`），运行 NixOS unstable、CachyOS 内核、Umbriel 和 Noctalia。Intel + NVIDIA 笔记本的远程配置位于 `~/Downloads/nixos`，硬件文件、显示输出和显卡策略独立维护。
+这套配置面向 AMD Ryzen + RX 9070 XT 台式机，提供 `nixosConfigurations.maxwells-nixos`（`x86_64-linux`），运行 NixOS unstable、CachyOS 内核、Umbriel 和 Noctalia。Intel + NVIDIA 笔记本的远程配置位于 `~/Downloads/nixos`，硬件文件、显示输出和显卡策略独立维护。
 
 ## 结构
 
@@ -29,9 +29,7 @@ Fresh、Zed、Herdr、Codex、Pi 和 Tabularis 的设置文件由 Nix 生成，�
 | 文件 | 用途 |
 | --- | --- |
 | [`docs/system.md`](docs/system.md) | 软件来源、系统与桌面、网络与端口 |
-| [`docs/applications.md`](docs/applications.md) | 桌面应用、Shell、终端、编辑器及语言工具 |
-| [`docs/ai-tools.md`](docs/ai-tools.md) | Agent、会话管理和工具集成 |
-| [`docs/software-choices.md`](docs/software-choices.md) | 暂缓采用的软件及当前选项 |
+| [`docs/apps.md`](docs/apps.md) | 已安装的应用与工具、用途、配置及软件取舍 |
 | [`docs/maintenance.md`](docs/maintenance.md) | 打包兼容、故障排查、构建及部署 |
-| [`docs/issues.md`](docs/issues.md) | 问题记录模板与示例 |
+| [`docs/issues.md`](docs/issues.md) | 已知问题、修复状态及待验证事项 |
 | [`docs/nix-style.md`](docs/nix-style.md) | 维护者和 AI 共用的 Nix 配置规范 |

@@ -1,5 +1,37 @@
 {
   "nodes": {
+    "anytype-nixpkgs": {
+      "locked": {
+        "lastModified": 1796423294,
+        "narHash": "sha256-YdokwOcrP8wFgTUlt2a6tSixal0UP95XZ/OkLQbEWBg=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "67821ab60ed48c577c4b6e53be700e9d5458b639",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "67821ab60ed48c577c4b6e53be700e9d5458b639",
+        "type": "github"
+      }
+    },
+    "artcnn-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1792681269,
+        "narHash": "sha256-BkqWmtx8++14lFhl8UNviDlMcnHIFTMDIVbekqMUhwA=",
+        "owner": "Artoriuz",
+        "repo": "ArtCNN",
+        "rev": "0837e5326e710f49e2ab0a8d995da0708047442e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Artoriuz",
+        "repo": "ArtCNN",
+        "type": "github"
+      }
+    },
     "bun2nix": {
       "inputs": {
         "flake-parts": [
@@ -65,6 +97,22 @@
         "type": "github"
       }
     },
+    "flake-compat_2": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1747046372,
+        "narHash": "sha256-CIVLLkVgvHYbgI2UpXvIIBJ12HWgX+fjA8Xf8PUmqCY=",
+        "owner": "edolstra",
+        "repo": "flake-compat",
+        "rev": "9100a0f413b0c601e0533d1d94ffd501ce2e7885",
+        "type": "github"
+      },
+      "original": {
+        "owner": "edolstra",
+        "repo": "flake-compat",
+        "type": "github"
+      }
+    },
     "flake-parts": {
       "inputs": {
         "nixpkgs-lib": [
@@ -122,6 +170,24 @@
         "type": "github"
       }
     },
+    "flake-utils_2": {
+      "inputs": {
+        "systems": "systems_3"
+      },
+      "locked": {
+        "lastModified": 1731533236,
+        "narHash": "sha256-l0KFg5HjrsfsO/JpG+r7fRrqm12kzFHyUHqHCVpMMbI=",
+        "owner": "numtide",
+        "repo": "flake-utils",
+        "rev": "11707dc2f618dd54ca8739b309ec4fc024de578b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "numtide",
+        "repo": "flake-utils",
+        "type": "github"
+      }
+    },
     "home-manager": {
       "inputs": {
         "nixpkgs": [
@@ -160,6 +226,26 @@
       "original": {
         "owner": "nix-community",
         "repo": "home-manager",
+        "type": "github"
+      }
+    },
+    "hypercolor": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796688217,
+        "narHash": "sha256-Pq318FJuRr4ENnMYQp5vP53TXFdbr8xTt6bxrlAXrUk=",
+        "owner": "hyperb1iss",
+        "repo": "hypercolor",
+        "rev": "7c48343d9742b6a2aba736c8c30e6d8dd7c8e528",
+        "type": "github"
+      },
+      "original": {
+        "owner": "hyperb1iss",
+        "repo": "hypercolor",
         "type": "github"
       }
     },
@@ -221,6 +307,55 @@
       "original": {
         "owner": "natsukium",
         "repo": "mcp-servers-nix",
+        "type": "github"
+      }
+    },
+    "memprof-limits-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1738760381,
+        "narHash": "sha256-oY/ElDhsL+wfz9MpwqO/rwvHt3wOeKly0BYcR4ckAYQ=",
+        "ref": "dm/ocaml-5.3.0-opengrep",
+        "rev": "c2cced325a93d2271379f0712db85867b29dbee1",
+        "revCount": 133,
+        "type": "git",
+        "url": "https://gitlab.com/dimitris-m/memprof-limits.git"
+      },
+      "original": {
+        "ref": "dm/ocaml-5.3.0-opengrep",
+        "type": "git",
+        "url": "https://gitlab.com/dimitris-m/memprof-limits.git"
+      }
+    },
+    "mirage-opam-overlays": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1710922379,
+        "narHash": "sha256-j4QREQDUf8oHOX7qg6wAOupgsNQoYlufxoPrgagD+pY=",
+        "owner": "dune-universe",
+        "repo": "mirage-opam-overlays",
+        "rev": "797cb363df3ff763c43c8fbec5cd44de2878757e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "dune-universe",
+        "repo": "mirage-opam-overlays",
+        "type": "github"
+      }
+    },
+    "mpv-jumpskip-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1794745780,
+        "narHash": "sha256-lAFEJKAIzNEndAyzJ4gIdnw5w7wm0RdBmsVqonXv1dI=",
+        "owner": "JumpSkip",
+        "repo": "mpv-jumpskip",
+        "rev": "f391377e57d96e719195227bf50a6bf018c64c77",
+        "type": "github"
+      },
+      "original": {
+        "owner": "JumpSkip",
+        "repo": "mpv-jumpskip",
         "type": "github"
       }
     },
@@ -338,6 +473,22 @@
         "type": "github"
       }
     },
+    "nixpkgs_4": {
+      "locked": {
+        "lastModified": 1776169885,
+        "narHash": "sha256-l/iNYDZ4bGOAFQY2q8y5OAfBBtrDAaPuRQqWaFHVRXM=",
+        "owner": "nixos",
+        "repo": "nixpkgs",
+        "rev": "4bd9165a9165d7b5e33ae57f3eecbcb28fb231c9",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nixos",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
     "omnidiff": {
       "inputs": {
         "flake-utils": "flake-utils",
@@ -346,31 +497,164 @@
         ]
       },
       "locked": {
-        "lastModified": 1796307617,
-        "narHash": "sha256-dVrk3rzHxQlFWCVSE7u5OJ245e8pQtWD7rLozIwcqOo=",
+        "lastModified": 1796247950,
+        "narHash": "sha256-ovc7gDUjJl6OQ9RdTJsPGbv3G7aVMbBAhv5tZmMeHAY=",
         "owner": "ivankovic",
         "repo": "omnidiff",
-        "rev": "d758ffe1990303e6f114ca77ec94865b435293c9",
+        "rev": "b69f2313a1d5593a2baf20a31dfa3c21881bd626",
         "type": "github"
       },
       "original": {
         "owner": "ivankovic",
         "repo": "omnidiff",
+        "rev": "b69f2313a1d5593a2baf20a31dfa3c21881bd626",
         "type": "github"
+      }
+    },
+    "opam-nix": {
+      "inputs": {
+        "flake-compat": "flake-compat_2",
+        "flake-utils": [
+          "opengrep",
+          "flake-utils"
+        ],
+        "mirage-opam-overlays": "mirage-opam-overlays",
+        "nixpkgs": [
+          "opengrep",
+          "nixpkgs"
+        ],
+        "opam-overlays": "opam-overlays",
+        "opam-repository": "opam-repository",
+        "opam2json": "opam2json"
+      },
+      "locked": {
+        "lastModified": 1771067167,
+        "narHash": "sha256-XSw8dQIkdr+6eLvbUHo3cJPtTU7o5SMODz3qlnzmGpQ=",
+        "owner": "tweag",
+        "repo": "opam-nix",
+        "rev": "2e20bbbe8130d1880338291446fd4e710a4db9a1",
+        "type": "github"
+      },
+      "original": {
+        "owner": "tweag",
+        "repo": "opam-nix",
+        "type": "github"
+      }
+    },
+    "opam-overlays": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1741116009,
+        "narHash": "sha256-Z0PIW82fHJFvAv/JYpAffnp2DaOjLhsPutqyIrORZd0=",
+        "owner": "dune-universe",
+        "repo": "opam-overlays",
+        "rev": "e031bb64e33bf93be963e9a38b28962e6e14381f",
+        "type": "github"
+      },
+      "original": {
+        "owner": "dune-universe",
+        "repo": "opam-overlays",
+        "type": "github"
+      }
+    },
+    "opam-repository": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1759971927,
+        "narHash": "sha256-aUZWd0KOpEnioBwqlwRU40rUFAqT3RTlojXt2oI3omY=",
+        "owner": "ocaml",
+        "repo": "opam-repository",
+        "rev": "551314ad1550478ec6be39bb0eaadd2569190464",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ocaml",
+        "repo": "opam-repository",
+        "type": "github"
+      }
+    },
+    "opam-repository_2": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1776404886,
+        "narHash": "sha256-aS/+VcuG3FMassvpHFEoMsBmULUw8J4muEW2eqidW7M=",
+        "owner": "ocaml",
+        "repo": "opam-repository",
+        "rev": "e64203035b54812a6e33cfa9f390fd0f17c02e07",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ocaml",
+        "repo": "opam-repository",
+        "type": "github"
+      }
+    },
+    "opam2json": {
+      "inputs": {
+        "nixpkgs": [
+          "opengrep",
+          "opam-nix",
+          "nixpkgs"
+        ],
+        "systems": "systems_4"
+      },
+      "locked": {
+        "lastModified": 1749457947,
+        "narHash": "sha256-+QVm+HOYikF3wUhqSIV8qJbE/feSG+p48fgxIosbHS0=",
+        "owner": "tweag",
+        "repo": "opam2json",
+        "rev": "0ecd66fc2bfb25d910522c990dd36412259eac1f",
+        "type": "github"
+      },
+      "original": {
+        "owner": "tweag",
+        "repo": "opam2json",
+        "type": "github"
+      }
+    },
+    "opengrep": {
+      "inputs": {
+        "flake-utils": "flake-utils_2",
+        "memprof-limits-src": "memprof-limits-src",
+        "nixpkgs": "nixpkgs_4",
+        "opam-nix": "opam-nix",
+        "opam-repository": "opam-repository_2",
+        "visitors-src": "visitors-src"
+      },
+      "locked": {
+        "lastModified": 1795615875,
+        "narHash": "sha256-oLZ62bBOui/mZLo7DBSXxkwFkwOffxvqjs4T8gOjz9E=",
+        "ref": "refs/tags/v2.1.0",
+        "rev": "68a00d2db5c33efc871c59524053887280f2cd7c",
+        "revCount": 10799,
+        "submodules": true,
+        "type": "git",
+        "url": "https://github.com/opengrep/opengrep"
+      },
+      "original": {
+        "ref": "refs/tags/v2.1.0",
+        "submodules": true,
+        "type": "git",
+        "url": "https://github.com/opengrep/opengrep"
       }
     },
     "root": {
       "inputs": {
+        "anytype-nixpkgs": "anytype-nixpkgs",
+        "artcnn-src": "artcnn-src",
         "delta": "delta",
         "home-manager": "home-manager",
+        "hypercolor": "hypercolor",
         "llm-agents": "llm-agents",
         "luciole": "luciole",
         "mcp-servers-nix": "mcp-servers-nix",
+        "mpv-jumpskip-src": "mpv-jumpskip-src",
         "multiverse": "multiverse",
         "nix-cachyos-kernel": "nix-cachyos-kernel",
         "nix-flatpak": "nix-flatpak",
         "nixpkgs": "nixpkgs_3",
         "omnidiff": "omnidiff",
+        "opengrep": "opengrep",
         "umbriel": "umbriel",
         "vibex": "vibex",
         "zen-browser": "zen-browser"
@@ -392,6 +676,36 @@
       }
     },
     "systems_2": {
+      "locked": {
+        "lastModified": 1681028828,
+        "narHash": "sha256-Vy1rq5AaRuLzOxct8nz4T6wlgyUR7zLU309k9mBC768=",
+        "owner": "nix-systems",
+        "repo": "default",
+        "rev": "da67096a3b9bf56a91d16901293e51ba5b49a27e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-systems",
+        "repo": "default",
+        "type": "github"
+      }
+    },
+    "systems_3": {
+      "locked": {
+        "lastModified": 1681028828,
+        "narHash": "sha256-Vy1rq5AaRuLzOxct8nz4T6wlgyUR7zLU309k9mBC768=",
+        "owner": "nix-systems",
+        "repo": "default",
+        "rev": "da67096a3b9bf56a91d16901293e51ba5b49a27e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-systems",
+        "repo": "default",
+        "type": "github"
+      }
+    },
+    "systems_4": {
       "locked": {
         "lastModified": 1681028828,
         "narHash": "sha256-Vy1rq5AaRuLzOxct8nz4T6wlgyUR7zLU309k9mBC768=",
@@ -445,6 +759,23 @@
         "owner": "vibex-ai",
         "repo": "vibex",
         "type": "github"
+      }
+    },
+    "visitors-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1791919605,
+        "narHash": "sha256-AdZEzMt20IVqW1PVPxfBHh2LigYP0/Eh17aElK0GDO4=",
+        "ref": "full-arity",
+        "rev": "e18a7a67150a54a3aef51661e0317cacc313d764",
+        "revCount": 1082,
+        "type": "git",
+        "url": "https://github.com/opengrep/visitors.git"
+      },
+      "original": {
+        "ref": "full-arity",
+        "type": "git",
+        "url": "https://github.com/opengrep/visitors.git"
       }
     },
     "xdg-desktop-portal-umbriel": {

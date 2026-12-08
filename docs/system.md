@@ -12,7 +12,9 @@
 | `llm-agents`、`mcp-servers-nix`、`multiverse` | 提供 `gascity`、`kitesurf`、`chrome-devtools-mcp`、`mvs` |
 | `luciole`、`omnidiff`、`vibex` | overlay 提供同名包 |
 | `delta`、`zen-browser` | 提供 `zed-delta` 和 Zen Beta 的 Home Manager 模块 |
-| OpenGrep | overlay 安装固定 SHA-256 的 [v2.1.0 Linux 发行文件](https://github.com/opengrep/opengrep/releases/tag/v2.1.0) |
+| 固定上游发行文件 | Material OSC 和 LAPSE |
+| Flake 锁定的上游源码 | JumpSkip 和 ArtCNN |
+| OpenGrep | overlay 引用 [官方 v2.1.0 Flake](https://github.com/opengrep/opengrep/tree/v2.1.0)，源码包含 Git 子模块 |
 | nix-flatpak | 安装 Kitab Reader 1.11.0、ibisOffice 0.8.9 和 Flectar Mail 0.1.0-alpha.7 的官方 bundle，均固定 SHA-256 |
 
 Flatpak 配置了 Flathub Stable、Flathub Beta 和 GNOME Nightly，每周自动更新并清理闲置运行时。
@@ -21,17 +23,18 @@ Flatpak 配置了 Flathub Stable、Flathub Beta 和 GNOME Nightly，每周自动
 
 | 范围 | 当前配置 |
 | --- | --- |
+| 主机名称 | 显示名称为 `Maxwell's NixOS`，网络主机名为 `maxwells-nixos` |
 | Nix | Lix，启用 `nix-command`、`flakes`、`pipe-operator`、`auto-allocate-uids`、`cgroups` 和 `daemon-trust-override`。默认拒绝裸 URL，启用 `nix-ld`、XDG 基础目录、HTTP/2 和 HTTP/3 |
 | Store 清理 | 每周清理超过 30 天的旧内容，随机延迟最多 1 小时，每周优化 store |
 | 启动 | CachyOS 内核，`systemd-boot` 保留最多 10 代，开机清理临时目录 |
 | 文件系统与内存 | Btrfs `compress=zstd:1`、每周 scrub、交换空间仅使用 zram，容量为内存的一半，采用 zstd，启用 systemd-oomd |
 | 系统服务 | PipeWire、GVFS、GNOME Keyring、fwupd、rtkit、nftables 和 run0。journald 持久化，最多 1 GiB，保留 30 天 |
 | 输入法与字体 | Fcitx5 + Rime Ice。部署变化时清理编译缓存，保留词库。[`system/fonts.nix`](../system/fonts.nix) 管理字体、回退和 Fontconfig |
-| 硬件与虚拟化 | AMDGPU initrd/OpenCL、OpenRGB、ddcutil、libva-utils、Mesa demos、nvtop、pciutils 和 Vulkan 工具。Podman、containerd、buildkit、cloud-hypervisor 和 gVisor |
+| 硬件与虚拟化 | AMDGPU initrd/OpenCL、HyperColor、ddcutil、libva-utils、Mesa demos、nvtop、pciutils 和 Vulkan 工具。Podman、containerd、buildkit、cloud-hypervisor 和 gVisor |
 
 ### Umbriel 与 Noctalia
 
-Umbriel 使用 Wayland，以其上游起始文件为基础配置窗口布局和显示输出。Noctalia Greeter 默认进入 Umbriel，Ghostty、Zen、NetBird 托盘和 OpenRGB 通过 XDG 自启动。
+Umbriel 使用 Wayland，以其上游起始文件为基础配置窗口布局和显示输出。Noctalia Greeter 默认进入 Umbriel，Ghostty、Zen和 NetBird 托盘通过 XDG 自启动。HyperColor 使用官方 NixOS 模块管理用户服务与设备权限。
 
 | 项目 | 设置 |
 | --- | --- |
@@ -48,7 +51,7 @@ Umbriel 使用 Wayland，以其上游起始文件为基础配置窗口布局和�
 
 插件只启用 Noctalia 官方 Git 源并跟随官方更新。当前启用的插件与对应运行时见 [`noctalia/plugins.nix`](../noctalia/plugins.nix)，录屏使用 GPU 编码。
 
-Translator 可从启动器运行 `/tr`，Bitwarden 需要登录，深度壁纸需要模型。Video Wallpaper 支持 MOV、MP4、MKV、WebM 和 GIF。插件 Slideshow 与 Shell 的图片轮换分别配置。
+Translator 可从启动器运行 `/tr`，Bitwarden 需要登录，深度壁纸需要模型。Video Wallpaper 支持 MOV、MP4、MKV、WebM 和 GIF。
 
 ## 网络与端口
 
