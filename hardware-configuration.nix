@@ -1,8 +1,6 @@
 { lib, modulesPath, ... }:
 
 {
-
-  # Keep hardware policy in system/hardware.nix.
   imports = [
     (modulesPath + "/installer/scan/not-detected.nix")
   ];
@@ -15,32 +13,6 @@
     "sd_mod"
   ];
   boot.kernelModules = [ "kvm-amd" ];
-
-  fileSystems."/" = {
-    device = "/dev/disk/by-uuid/140a7023-ceb7-47c5-b2f2-faae242be5e8";
-    fsType = "btrfs";
-  };
-
-  fileSystems."/home" = {
-    device = "/dev/disk/by-uuid/140a7023-ceb7-47c5-b2f2-faae242be5e8";
-    fsType = "btrfs";
-    options = [ "subvol=home" ];
-  };
-
-  fileSystems."/nix" = {
-    device = "/dev/disk/by-uuid/140a7023-ceb7-47c5-b2f2-faae242be5e8";
-    fsType = "btrfs";
-    options = [ "subvol=nix" ];
-  };
-
-  fileSystems."/boot" = {
-    device = "/dev/disk/by-uuid/0A89-A6FC";
-    fsType = "vfat";
-    options = [
-      "fmask=0077"
-      "dmask=0077"
-    ];
-  };
 
   nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
   hardware.cpu.amd.updateMicrocode = lib.mkDefault true;

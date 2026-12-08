@@ -15,7 +15,7 @@
 | `delta`、`zen-browser` | 提供 `zed-delta` 和 Zen Beta 的 Home Manager 模块 |
 | 固定上游发行文件 | Material OSC 和 LAPSE |
 | Flake 锁定的上游源码 | JumpSkip 和 ArtCNN |
-| OpenGrep | overlay 引用 [官方 v2.1.0 Flake](https://github.com/opengrep/opengrep/tree/v2.1.0)，源码包含 Git 子模块 |
+| OpenGrep | overlay 使用 [官方 v2.1.0 Linux 二进制](https://github.com/opengrep/opengrep/releases/tag/v2.1.0)，校验 SHA-256 |
 | nix-flatpak | 安装 Kitab Reader 1.11.0、ibisOffice 0.8.9 和 Flectar Mail 0.1.0-alpha.7 的官方 bundle，均固定 SHA-256 |
 
 Flatpak 配置了 Flathub Stable、Flathub Beta 和 GNOME Nightly，每周自动更新并清理闲置运行时。
@@ -28,16 +28,32 @@ Flatpak 配置了 Flathub Stable、Flathub Beta 和 GNOME Nightly，每周自动
 | Nix | Lix，启用 `nix-command`、`flakes`、`pipe-operator`、`auto-allocate-uids`、`cgroups` 和 `daemon-trust-override`。默认拒绝裸 URL，启用 `nix-ld`、XDG 基础目录、HTTP/2 和 HTTP/3 |
 | Store 清理 | 每周清理超过 30 天的旧内容，随机延迟最多 1 小时，每周优化 store |
 | 启动 | CachyOS 内核，`systemd-boot` 保留最多 10 代，开机清理临时目录 |
-| 文件系统与内存 | Btrfs `compress=zstd:1`、每周 scrub、交换空间仅使用 zram，容量为内存的一半，采用 zstd，启用 systemd-oomd |
+| 磁盘 | Disko 创建 Bcachefs，四个子卷共用全文件系统 `zstd:1` 策略，每月 scrub。UEFI 启动分区为 FAT32 |
+| 内存 | 交换空间为内存一半的 zram，压缩算法为 `zstd`，启用 systemd-oomd |
+| 启动压缩 | 系统和安装镜像的 initrd 使用 nixpkgs 默认 Zstd，安装镜像的 SquashFS 使用默认 Zstd 19 级 |
 | 系统服务 | PipeWire、GVFS、GNOME Keyring、fwupd、rtkit、nftables 和 run0。journald 持久化，最多 1 GiB，保留 30 天 |
 | 输入法与字体 | Fcitx5 + Rime Ice。部署变化时清理编译缓存，保留词库。[`system/fonts.nix`](../system/fonts.nix) 管理字体、回退和 Fontconfig |
 | 硬件与虚拟化 | AMDGPU initrd/OpenCL、HyperColor、ddcutil、libva-utils、Mesa demos、nvtop、pciutils 和 Vulkan 工具。Podman、containerd、buildkit、cloud-hypervisor 和 gVisor |
 
 CPU 功耗策略由 Watt 管理，GPU 功耗使用 LACT，受支持的机箱和 CPU 散热风扇使用 CoolerControl。工具适用范围见 [应用清单](apps.md#功耗管理)。
 
+### 根目录与持久化
+
+| 位置 | 重启行为 |
+| --- | --- |
+| `/` | 在 initrd 中换成新的空 Bcachefs 子卷 |
+| `/nix` | 保留 Nix store、系统代际和数据库 |
+| `/home` | 保留完整用户目录，包括应用资料和个人文件 |
+| `/persist` | 保留明确声明的系统状态，包括机器 ID、SSH 主机密钥、网络、日志和容器数据 |
+| `/boot` | EFI 系统分区，保留引导文件 |
+
+安装后可用 `cat /sys/fs/bcachefs/*/options/compression` 查看 Bcachefs 的写入压缩策略，用 `zramctl` 查看交换空间算法。
+
+持久化路径见 [Impermanence 配置](../system/persistence.nix)。登录密码哈希保存在 `/persist/secrets/maxwell-password`。新增有状态服务时，核对它的存储路径是否需要持久化。临时排查可给内核命令行添加 `maxwell.keep-root`，让当次启动保留已有根子卷。
+
 ### Umbriel 与 Noctalia
 
-Umbriel 使用 Wayland，以其上游起始文件为基础配置窗口布局和显示输出。Noctalia Greeter 默认进入 Umbriel，Ghostty、Zen和 NetBird 托盘通过 XDG 自启动。HyperColor 使用官方 NixOS 模块管理用户服务与设备权限。
+Umbriel 使用 Wayland，以其上游起始文件为基础配置窗口布局和显示输出，并开启跟随应用装饰偏好的标题栏。Noctalia Greeter 默认进入 Umbriel，Ghostty、Zen和 NetBird 托盘通过 XDG 自启动。HyperColor 使用官方 NixOS 模块管理用户服务与设备权限。
 
 | 项目 | 设置 |
 | --- | --- |

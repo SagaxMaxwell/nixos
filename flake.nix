@@ -13,9 +13,17 @@
       "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
     ];
   };
-
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs?ref=nixos-unstable";
+    disko = {
+      url = "github:nix-community/disko";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    impermanence = {
+      url = "github:nix-community/impermanence";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.home-manager.follows = "home-manager";
+    };
     nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/master";
     hypercolor = {
       url = "github:hyperb1iss/hypercolor";
@@ -54,7 +62,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     anytype-nixpkgs.url = "github:NixOS/nixpkgs/67821ab60ed48c577c4b6e53be700e9d5458b639";
-    opengrep.url = "git+https://github.com/opengrep/opengrep?ref=refs/tags/v2.1.0&submodules=1";
     delta = {
       url = "github:zed-industries/delta-nix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -82,6 +89,11 @@
     let
       inherit (nixpkgs) lib;
       system = "x86_64-linux";
+      baseModules = [
+        inputs.disko.nixosModules.disko
+        inputs.impermanence.nixosModules.impermanence
+        ./system/base.nix
+      ];
     in
     {
       formatter.${system} = nixpkgs.legacyPackages.${system}.nixfmt;
@@ -102,6 +114,8 @@
           home = config.home-manager.users.maxwell;
         in
         {
+          disko-layout = config.system.build.destroyFormatMount;
+          inherit (self.packages.${system}) preinstall;
           noctalia-config = home.xdg.configFile."noctalia/config.toml".source;
           umbriel-config = pkgs.runCommand "umbriel-config" {
             umbriel = lib.getExe' config.programs.umbriel.package "umbriel";
@@ -109,10 +123,35 @@
           } (builtins.readFile ./noctalia/validate-umbriel.sh);
         };
 
+      packages.${system} = {
+        inherit (inputs.disko.packages.${system}) disko;
+        installer = self.nixosConfigurations.bcachefs-installer.config.system.build.isoImage;
+        preinstall = self.nixosConfigurations.preinstall.config.system.build.toplevel;
+      };
+
+      nixosConfigurations.bcachefs-installer = lib.nixosSystem {
+        modules = [
+          "${nixpkgs}/nixos/modules/installer/cd-dvd/installation-cd-minimal.nix"
+          ({ pkgs, ... }: {
+            nixpkgs.hostPlatform = system;
+            boot.supportedFilesystems.bcachefs = true;
+            networking = {
+              wireless.enable = lib.mkForce false;
+              networkmanager.enable = true;
+            };
+            nix.package = pkgs.lix;
+          })
+        ];
+      };
+
+      nixosConfigurations.preinstall = lib.nixosSystem {
+        modules = baseModules;
+      };
+
       nixosConfigurations.maxwells-nixos = lib.nixosSystem {
         specialArgs.umbrielExampleConfig =
-          builtins.readFile "${inputs.umbriel}/examples/config.toml" |> builtins.fromTOML;
-        modules = [
+          "${inputs.umbriel}/examples/config.toml" |> builtins.readFile |> builtins.fromTOML;
+        modules = baseModules ++ [
           ./configuration.nix
           inputs.hypercolor.nixosModules.default
           inputs.home-manager.nixosModules.home-manager
@@ -149,7 +188,18 @@
                   hash = "sha256-/9VhLMj3XY7vSH2NPQgi1XNXJvMEN4Uh/IzxjJeYY64=";
                   stripRoot = false;
                 };
-                inherit (inputs.opengrep.packages.${system}) opengrep;
+                opengrep = final.stdenvNoCC.mkDerivation (finalAttrs: {
+                  pname = "opengrep";
+                  version = "2.1.0";
+                  src = final.fetchurl {
+                    url = "https://github.com/opengrep/opengrep/releases/download/v${finalAttrs.version}/opengrep_linux_x86";
+                    hash = "sha256-1qaKhMAaPY7pM/YIR97PG00P13kaJoM7MrlZIrryiXQ=";
+                  };
+                  dontUnpack = true;
+                  dontStrip = true;
+                  installPhase = ''install -Dm755 "$src" "$out/bin/opengrep"'';
+                  meta.mainProgram = "opengrep";
+                });
                 inherit (inputs.vibex.packages.${system}) vibex;
 
                 inherit

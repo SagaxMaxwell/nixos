@@ -1,13 +1,6 @@
 { lib, pkgs, ... }:
 
 {
-  # Preserve generated subvolume options.
-  fileSystems = {
-    "/".options = [ "compress=zstd:1" ];
-    "/home".options = [ "compress=zstd:1" ];
-    "/nix".options = [ "compress=zstd:1" ];
-  };
-
   hardware = {
     amdgpu = {
       initrd.enable = true;
@@ -34,11 +27,6 @@
     "systemd.swap=0"
   ];
   services = {
-    btrfs.autoScrub = {
-      enable = true;
-      interval = "weekly";
-    };
-
     hypercolor.enable = true;
     lact.enable = true;
     power-profiles-daemon.enable = false;

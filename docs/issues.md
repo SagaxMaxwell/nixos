@@ -13,3 +13,4 @@
 | 07 | RX 9070 XT | 本机配置仍未声明显卡 PCI 地址 | 核对实际 PCI 地址和应用渲染设备 |
 | 08 | sing-box 私有配置冷下载 | 远程 Nix 求值下载私有 `airport-linux.json` 超时。当前锁定快照可从远程 Nix store 读取 | 更新快照后验证从空缓存直接认证下载 |
 | 09 | NetBird · iPhone 出口 | 此前 iPhone 选 NixOS 为出口时，Safari 域名查询曾经失败，其他流量仍可能可用 | 用当前 NetBird 和 sing-box 配置复测出口 DNS 与转发 |
+| 10 | OpenGrep 2.1.0 的源码 Flake 在纯求值时报 `opam-nix` Git 依赖没有明确的提交 SHA。 | 暂用同版本的 [官方 Linux x86_64 发布文件](https://github.com/opengrep/opengrep/releases/tag/v2.1.0)，由 overlay 校验 SHA-256 并安装。 | 上游修复后确认源码 Flake 能纯求值并构建，再考虑恢复。 |

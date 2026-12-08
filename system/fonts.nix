@@ -283,9 +283,11 @@ in
       };
 
       confPackages = [
-        (pkgs.writeTextDir "etc/fonts/conf.d/54-font-families.conf" (
-          builtins.readFile ./54-font-families.conf
-        ))
+        (
+          ./54-font-families.conf
+          |> builtins.readFile
+          |> pkgs.writeTextDir "etc/fonts/conf.d/54-font-families.conf"
+        )
       ];
     };
   };

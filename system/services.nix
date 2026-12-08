@@ -5,14 +5,7 @@
 }:
 
 {
-  security = {
-    rtkit.enable = true;
-    sudo.enable = false;
-    run0 = {
-      enable = true;
-      sudo-shim.enable = true;
-    };
-  };
+  security.rtkit.enable = true;
 
   services = {
     netbird = {
@@ -98,9 +91,6 @@
     };
 
     fwupd.enable = true;
-    openssh.enable = true;
-    resolved.enable = true;
-    chrony.enable = true;
 
     pipewire = {
       enable = true;
@@ -117,16 +107,6 @@
   };
 
   environment.etc."machine-info".text = ''PRETTY_HOSTNAME="Maxwell's NixOS"'';
-
-  networking = {
-    hostName = "maxwells-nixos";
-    networkmanager = {
-      enable = true;
-      wifi.backend = "iwd";
-      wifi.powersave = false;
-    };
-    nftables.enable = true;
-  };
 
   boot = {
     kernelModules = [ "tcp_bbr" ];

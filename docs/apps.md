@@ -61,7 +61,7 @@ Steamix 提供可在登录界面选择的 Steam Gaming Mode，并启用 Decky Lo
 
 策略禁用应用内更新和默认浏览器检查，安装 AdGuard AdBlocker，将 Google 设为默认搜索引擎。
 
-Home Manager 管理 `profiles.ini`，默认档和目录均为 `zen-nix`。页面间距由只读的 `user.js` 设为 0，外部链接进入最近使用的工作区。外链路由由上游模块在激活时写入 Zen 自己维护的 `zen-space-routing.jsonlz4`。
+Home Manager 管理 `profiles.ini`，默认档和目录均为 `zen-nix`。页面间距由只读的 `user.js` 设为 0，外部链接进入最近使用的工作区。Zen 重新启动时恢复上次打开的窗口与标签页。外链路由由上游模块在激活时写入 Zen 自己维护的 `zen-space-routing.jsonlz4`。
 
 ## mpv 与媒体播放
 
@@ -216,6 +216,7 @@ Herdr 开启 Agent 恢复、pane 历史和 Kitty 图片协议。退出客户端�
 | Cloud Hypervisor | 运行轻量虚拟机 |
 | systemd-oomd、zram-generator | 分别处理内存压力和配置压缩内存交换空间 |
 | Home Manager | 声明和管理用户应用与配置 |
+| Disko、Impermanence | 声明磁盘布局和需要跨重启保存的系统状态 |
 | Lix、nix-ld | 分别管理 Nix 软件环境和运行需要通用动态链接器的程序 |
 
 ### 功耗管理
@@ -233,7 +234,6 @@ Herdr 开启 Agent 恢复、pane 历史和 Kitty 图片协议。退出客户端�
 
 | 项目 | 取舍 |
 | --- | --- |
-| Bcachefs | 现有磁盘的数据迁移待安排，暂不启用，当前采用 Btrfs |
 | Open PDF Studio v3 | 仍在开发，当前采用 PdfCraft |
 | Hyperjump JSON Language Server | 当前锁定的 nixpkgs 暂无可用包，当前采用 VS Code JSON Language Server |
 | CleanSys | 当前锁定的 nixpkgs 尚未收录 CleanSys，Mole 的 `mole-cleaner` 包仅支持 Darwin，当前采用 Darwin 暂用 Mole，NixOS 暂不安装 |

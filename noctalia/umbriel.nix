@@ -51,6 +51,7 @@
         appearance = {
           border_width = 0;
           drag_opacity = 0.8;
+          title_bar.mode = "on";
         };
       };
     };
