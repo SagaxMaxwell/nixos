@@ -3,7 +3,10 @@
     scrutiny = {
       enable = true;
       settings.web = {
-        listen.host = "127.0.0.1";
+        listen = {
+          host = "127.0.0.1";
+          port = 8082;
+        };
         influxdb.host = "127.0.0.1";
       };
     };

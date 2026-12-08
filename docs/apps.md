@@ -38,6 +38,23 @@
 
 Noctalia 的插件提供录屏、Bongo Cat、翻译、计时、Wallhaven、视频壁纸、颜文字、便签、Bitwarden、世界时钟、壁纸景深、Umbriel 集成和歌词显示。启用项以 [插件配置](../noctalia/plugins.nix) 为准。
 
+### Steam 与 Decky 插件
+
+Steamix 提供可在登录界面选择的 Steam Gaming Mode，并启用 Decky Loader。进入 Gaming Mode 后，在 Decky 的 **Settings → General → Store Channel → Custom** 填入 `http://127.0.0.1:8737/plugins`。代理只在本机监听，额外来源只登记 Store Proxy 自己的仓库。
+
+| 分类 | 工具 | 用途或状态 |
+| --- | --- | --- |
+| 基础配置 | [Steamix](https://github.com/arunoruto/steamix) | 已配置。提供 Gaming Mode 会话，Decky Loader 由 Jovian 软件包提供，以支持自定义商店。 |
+| 基础配置 | [Decky Store Proxy](https://github.com/paulmiro/decky-store-proxy) | 已配置本机商店代理。可选的 Store Proxy 面板插件用于手动刷新索引。 |
+| General · 通用 | [DeckyHub](https://github.com/mazillka/deckyhub-plugin) | 查找、安装和跟踪插件更新。仅记录。 |
+| General · 通用 | [New Suspend Mode](https://github.com/hileydson/New-Suspend-Mode) | 用游戏进程暂停等方式提供替代挂起行为。仅记录，需按设备和游戏验证。 |
+| General · 通用 | [DeepPause](https://www.reddit.com/r/SteamDeck/comments/1wpx4iv/deep_pause_quick_resume/) | 预览阶段项目，尝试暂停游戏进程并将待恢复数据转移到磁盘。仅记录，尚未确认公开安装包。 |
+| General · 通用 | [Boiler S2-S4 Switcher](https://github.com/FlightDan/SteamOS-S2-S4-switcher) | 切换 SteamOS 的睡眠或休眠行为。仅记录。 |
+| Graphics · 通用图形增强 | [MAKO](https://github.com/eugeniosegala/MAKO) | 补帧、缩放和着色器控制。仅记录。 |
+| Graphics · 通用图形增强 | [Decky MultiFrameGen](https://github.com/MWGIH/DeckyMultiFrameGen) | 按游戏管理多个补帧后端。仅记录。 |
+| Graphics · 通用图形增强 | [Decky FrameGen Hub](https://github.com/davnozdu/Decky-FrameGen-Hub) | 整合补帧和超分辨率后端，功能取决于硬件。仅记录。 |
+| Hardware · 跨设备硬件 | [Led Lights](https://github.com/mops1k/decky-led-lights) | 调整受支持设备的 LED 灯效。仅记录。 |
+
 ## Zen Beta
 
 通过上游 Home Manager 模块安装 Zen Beta，并设为系统默认浏览器。
@@ -200,6 +217,17 @@ Herdr 开启 Agent 恢复、pane 历史和 Kitty 图片协议。退出客户端�
 | systemd-oomd、zram-generator | 分别处理内存压力和配置压缩内存交换空间 |
 | Home Manager | 声明和管理用户应用与配置 |
 | Lix、nix-ld | 分别管理 Nix 软件环境和运行需要通用动态链接器的程序 |
+
+### 功耗管理
+
+| 平台或硬件 | CPU 工具 | GPU 工具 | 风扇工具 | 当前取舍 |
+| --- | --- | --- | --- | --- |
+| Linux 通用 | Watt | LACT | CoolerControl | 本机 NixOS 已声明启用Watt、LACT 和 CoolerControl。Noctalia 的功耗档位入口保留，由 Watt 提供兼容的 PowerProfiles D-Bus 接口。 |
+| AMD | ZenSMU | LACT | — | ZenSMU 用于 Ryzen SMU 遥测和细调。本机日常 CPU 策略由 Watt 管理，RX 9070 XT 启用 AMD OverDrive 以向 LACT 提供调节接口。 |
+| Intel | Linux XTU | Intel Arc Pro Fan Control 或 LACT | — | Linux XTU 是面向 Core Ultra 200S（Arrow Lake-S）的社区工具。Arc Pro Fan Control 面向特定 Arc Pro Battlemage 显卡，LACT 功能取决于显卡和驱动。 |
+| NVIDIA | — | PenguinBurner 或 LACT | — | PenguinBurner 提供 NVIDIA 调校与按游戏套用配置。LACT 可用控制项随显卡与驱动变化。 |
+
+配置保留默认频率、电压、功耗限制和风扇曲线。厂商专用工具作为选型参考。 CoolerControl 用于受支持的机箱和 CPU 散热风扇。RX 9070 XT 的风扇保持固件默认；如用 LACT 调节这张卡，将 CoolerControl 中对应风扇设为 `Unmanaged`。[CoolerControl GPU 文档](https://docs.coolercontrol.org/devices/gpus)
 
 ## 软件取舍
 

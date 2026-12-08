@@ -9,6 +9,7 @@
 | 输入或来源 | 用途 |
 | --- | --- |
 | `nix-cachyos-kernel`、`umbriel` | 使用上游 overlays |
+| Steamix、Jovian、Decky Store Proxy | Steamix 提供 Gaming Mode 模块与 overlay，Jovian 提供 Decky Loader 3.3.1，Decky Store Proxy 提供本机代理模块 |
 | `llm-agents`、`mcp-servers-nix`、`multiverse` | 提供 `gascity`、`kitesurf`、`chrome-devtools-mcp`、`mvs` |
 | `luciole`、`omnidiff`、`vibex` | overlay 提供同名包 |
 | `delta`、`zen-browser` | 提供 `zed-delta` 和 Zen Beta 的 Home Manager 模块 |
@@ -31,6 +32,8 @@ Flatpak 配置了 Flathub Stable、Flathub Beta 和 GNOME Nightly，每周自动
 | 系统服务 | PipeWire、GVFS、GNOME Keyring、fwupd、rtkit、nftables 和 run0。journald 持久化，最多 1 GiB，保留 30 天 |
 | 输入法与字体 | Fcitx5 + Rime Ice。部署变化时清理编译缓存，保留词库。[`system/fonts.nix`](../system/fonts.nix) 管理字体、回退和 Fontconfig |
 | 硬件与虚拟化 | AMDGPU initrd/OpenCL、HyperColor、ddcutil、libva-utils、Mesa demos、nvtop、pciutils 和 Vulkan 工具。Podman、containerd、buildkit、cloud-hypervisor 和 gVisor |
+
+CPU 功耗策略由 Watt 管理，GPU 功耗使用 LACT，受支持的机箱和 CPU 散热风扇使用 CoolerControl。工具适用范围见 [应用清单](apps.md#功耗管理)。
 
 ### Umbriel 与 Noctalia
 
@@ -59,7 +62,8 @@ NetworkManager 使用 iwd，DNS 由 systemd-resolved 管理。系统启用 BBR/F
 
 | 服务 | 监听或用途 |
 | --- | --- |
-| Scrutiny | `127.0.0.1:8080`，使用 InfluxDB 保存 SMART 监测数据 |
+| Scrutiny | `127.0.0.1:8082`，使用 InfluxDB 保存 SMART 监测数据 |
+| Decky Store Proxy | `127.0.0.1:8737/plugins`。Steam CEF 调试保留本机 `8080` 端口 |
 | InfluxDB | `127.0.0.1:8086` |
 | OpenSSH | 默认 `22/tcp`，由模块配置防火墙 |
 | sing-box | systemd 开机启动。TUN、代理与本机面板按私有 airport 仓库的 Linux 配置运行 |

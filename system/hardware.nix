@@ -12,6 +12,7 @@
     amdgpu = {
       initrd.enable = true;
       opencl.enable = true;
+      overdrive.enable = true;
     };
     i2c.enable = true;
   };
@@ -39,6 +40,9 @@
     };
 
     hypercolor.enable = true;
+    lact.enable = true;
+    power-profiles-daemon.enable = false;
+    watt.enable = true;
 
     zram-generator = {
       enable = true;
@@ -49,5 +53,6 @@
     };
   };
 
+  programs.coolercontrol.enable = true;
   systemd.oomd.enableUserSlices = true;
 }

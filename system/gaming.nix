@@ -14,8 +14,25 @@
         pkgs.gamemode
         pkgs.mangohud
       ];
-      gamescopeSession.enable = true;
     };
+  };
+
+  steamix = {
+    enable = true;
+    user = "maxwell";
+    autoStart = false;
+    desktopSession = "umbriel";
+    binaryCache.enable = false;
+    tweaks.enable = false;
+    decky-loader = {
+      enable = true;
+      package = pkgs.decky-loader;
+    };
+  };
+
+  services.decky-store-proxy = {
+    enable = true;
+    settings.sources.github.repos = [ "paulmiro/decky-store-proxy" ];
   };
 
   environment.systemPackages = [ pkgs.epic-games-launcher ];

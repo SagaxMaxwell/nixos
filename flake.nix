@@ -22,6 +22,15 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     nix-flatpak.url = "github:gmodena/nix-flatpak";
+    steamix = {
+      url = "github:arunoruto/steamix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    jovian.url = "github:Jovian-Experiments/Jovian-NixOS";
+    decky-store-proxy = {
+      url = "github:paulmiro/decky-store-proxy";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     multiverse.url = "github:fzakaria/nixpkgs-multiverse";
     llm-agents.url = "github:numtide/llm-agents.nix";
     vibex = {
@@ -108,10 +117,13 @@
           inputs.hypercolor.nixosModules.default
           inputs.home-manager.nixosModules.home-manager
           inputs.nix-flatpak.nixosModules.nix-flatpak
+          inputs.steamix.nixosModules.default
+          inputs.decky-store-proxy.nixosModules.default
           {
             nixpkgs.overlays = [
               inputs.nix-cachyos-kernel.overlays.pinned
               inputs.umbriel.overlays.default
+              inputs.steamix.overlays.default
               (final: _: {
                 inherit (inputs.llm-agents.packages.${system}) gascity kitesurf;
                 inherit (inputs.mcp-servers-nix.packages.${system}) chrome-devtools-mcp;
@@ -148,6 +160,11 @@
                   anytype
                   ;
 
+                decky-loader = inputs.jovian.checks.${system}.decky-loader.overrideAttrs (old: {
+                  meta = old.meta // {
+                    mainProgram = "decky-loader";
+                  };
+                });
                 luciole = inputs.luciole.packages.${system}.default;
                 omnidiff = inputs.omnidiff.packages.${system}.default;
                 zed-delta = inputs.delta.packages.${system}.delta;
