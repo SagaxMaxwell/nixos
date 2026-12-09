@@ -1,9 +1,10 @@
 # 维护
 
-- [返回 README](../README.md)
-- 新机先装 `preinstall`。它复用完整系统的基础配置，提供磁盘挂载、登录、联网和 Lix。Disko 在 Live 阶段通过 `#disko` 调用。从内置盘启动后再构建完整系统。
+[返回 README](../README.md)
 
 ## 安装
+
+安装默认使用可联网的 Live 环境。使用 Disko、Bcachefs 和 Impermanence，从 Live 直接安装完整系统。
 
 - **Live 控制台｜开启 SSH**。已经连上时跳过。
 
@@ -17,14 +18,14 @@
 
   ```sh
   scp -r '<repository>' 'nixos@<live-ip>:/home/nixos/nixos'
+  ssh 'nixos@<live-ip>'
   ```
 
-- **Live SSH｜进入 Lix**。
+- **Live SSH｜进入 Lix**。以下安装命令在同一个 SSH 会话中执行。
 
   ```sh
-  export NIX_CONFIG="experimental-features = nix-command flakes"
+  export NIX_CONFIG="experimental-features = nix-command flakes pipe-operator"
   cd /home/nixos/nixos
-  ls flake.nix system/disk.nix
   sudo modprobe bcachefs
   nix shell nixpkgs#lix --command bash
   ```
@@ -32,7 +33,6 @@
 - **Lix Bash｜确认磁盘**。按型号和序列号认盘。下列命令以实操确认的 `/dev/nvme0n1` 为例。
 
   ```sh
-  export NIX_CONFIG="experimental-features = nix-command flakes pipe-operator"
   lsblk -o PATH,TYPE,SIZE,MODEL,SERIAL,FSTYPE,MOUNTPOINTS
   ```
 
@@ -42,7 +42,7 @@
   nix run path:/home/nixos/nixos#disko -- --mode destroy,format,mount --dry-run --argstr diskDevice /dev/nvme0n1 /home/nixos/nixos/system/disk.nix
   ```
 
-- **分区**。只在确认备份和目标盘后执行。此命令清空整盘。已经分区且文件系统可用时，用 `--mode mount` 挂载。实操中若只需修复数据分区，应先查清状况，保留 EFI 分区。
+- **分区**。确认备份与目标盘后执行，命令会清空整盘。已有可用文件系统时改用 `--mode mount`。仅修复数据分区时先核对状态并保留 EFI。
 
   ```sh
   sudo env "NIX_CONFIG=$NIX_CONFIG" "$(command -v nix)" run path:/home/nixos/nixos#disko -- --mode destroy,format,mount --argstr diskDevice /dev/nvme0n1 /home/nixos/nixos/system/disk.nix
@@ -59,23 +59,23 @@
   ```sh
   sudo install -d -m 0700 /mnt/persist/secrets
   nix shell nixpkgs#mkpasswd --command mkpasswd -m yescrypt | sudo install -m 0600 /dev/stdin /mnt/persist/secrets/maxwell-password
-  sudo test -s /mnt/persist/secrets/maxwell-password
+  sudo grep -q '^\$y\$' /mnt/persist/secrets/maxwell-password
   ```
 
-- **预安装**。独立服务在 SSH 断开后仍继续运行。
+- **安装**。SSH 断开后，安装服务仍会继续。
 
   ```sh
-  sudo systemd-run --unit=nixos-preinstall --remain-after-exit \
+  sudo systemd-run --unit=nixos-install-full --remain-after-exit \
     --setenv="NIX_CONFIG=$NIX_CONFIG" \
     --setenv="PATH=$(dirname "$(command -v nix)"):/run/current-system/sw/bin:/usr/bin:/bin" \
     "$(command -v nixos-install)" --root /mnt \
-    --flake 'path:/home/nixos/nixos#preinstall' --no-root-passwd
+    --flake 'path:/home/nixos/nixos#maxwells-nixos' --no-root-passwd
   ```
 
 - **看日志**。成功时会显示 `installation finished!`。
 
   ```sh
-  sudo journalctl -fu nixos-preinstall
+  sudo journalctl -fu nixos-install-full
   ```
 
 - **保留 Wi‑Fi**。只在 Live 使用已保存的 Wi‑Fi 时执行。
@@ -100,24 +100,6 @@
   systemctl is-active NetworkManager sshd
   ```
 
-- **首次构建前准备 sing-box 配置**。首次下载或更新配置哈希时使用。已登录 GitHub 可跳过 `gh auth login`。
-
-  ```sh
-  nix shell nixpkgs#gh
-  gh auth login
-  airport_dir=$(mktemp -d)
-  gh api -H 'Accept: application/vnd.github.raw+json' 'repos/SagaxMaxwell/airport/contents/airport-linux.json?ref=main' > "$airport_dir/airport-linux.json"
-  nix hash file "$airport_dir/airport-linux.json"
-  ```
-
-- 文件哈希与 [sing-box 模块](../system/sing-box.nix) 一致后，将配置加入 Nix store，再移除临时文件。
-
-  ```sh
-  nix-store --add-fixed sha256 "$airport_dir/airport-linux.json"
-  rm "$airport_dir/airport-linux.json"
-  rmdir "$airport_dir"
-  ```
-
 - **构建完整系统**。
 
   ```sh
@@ -135,18 +117,39 @@
 - Live 缺少 Bcachefs 驱动时，在 x86_64 Linux 构建机的仓库目录构建。用 `result/iso/` 下的 ISO 启动目标机。
 
   ```sh
-  export NIX_CONFIG="experimental-features = nix-command flakes"
+  export NIX_CONFIG="experimental-features = nix-command flakes pipe-operator"
   nix shell nixpkgs#lix --command bash
   ```
 
 - 在新开的 Lix Bash 中构建。
 
   ```sh
-  export NIX_CONFIG="experimental-features = nix-command flakes pipe-operator"
   nix build path:.#installer
   ```
 
+- **首次切换备份**。首次切换时，Home Manager 把冲突的本地文件备份为 `*.hm-backup`。仅存在于备份里的设置需要按需补入 Nix。此仓库启用了 `overwriteBackup`，同名旧备份会被覆盖。
+
 ## 排查
 
-- **Bcachefs 启动报 EBUSY**。在 systemd-boot 选中 NixOS，按 `e`，把 `maxwell.keep-root` 加到内核参数末尾，仅跳过这次根子卷重置。仍失败时回到 Live 读取启动日志，保留现有分区。
-- [系统设置](system.md) · [问题记录](issues.md)
+- **完整系统启动报 EBUSY**。在 systemd-boot 里先选上一代能启动的系统。需要从当前代际恢复时，可按 `e` 临时加入 `maxwell.keep-root`。成功启动后检查上一轮内核和 initrd 日志。
+### 私有配置下载失败
+
+- 若安装或构建报错无法读取私有 `airport-linux.json`，在报错的机器上运行以下命令，再重试安装或构建。已登录 GitHub 可跳过 `gh auth login`。GitHub 凭据由 `gh` 管理。
+
+  ```sh
+  nix shell nixpkgs#gh --command bash
+  gh auth login
+  airport_dir=$(mktemp -d)
+  gh api -H 'Accept: application/vnd.github.raw+json' 'repos/SagaxMaxwell/airport/contents/airport-linux.json?ref=main' > "$airport_dir/airport-linux.json"
+  nix hash file "$airport_dir/airport-linux.json"
+  ```
+
+- 文件哈希与 [sing-box 模块](../system/sing-box.nix) 一致后，将配置加入 Nix store，再移除临时文件。
+
+  ```sh
+  nix-store --add-fixed sha256 "$airport_dir/airport-linux.json"
+  rm "$airport_dir/airport-linux.json"
+  rmdir "$airport_dir"
+  ```
+
+其他故障见 [问题记录](issues.md)。

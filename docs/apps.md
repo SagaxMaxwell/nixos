@@ -2,7 +2,7 @@
 
 [返回 README](../README.md)
 
-按当前仓库的声明记录应用、命令行工具及主要服务，包含 Nix、Flatpak、Homebrew 和 Mac App Store 来源。系统自带应用仅在配置或取舍涉及它们时列出。
+记录本仓库声明的应用、命令行工具及主要服务，以及涉及配置取舍的系统应用。
 
 ## 桌面应用与日常工具
 
@@ -78,11 +78,11 @@ mpv 是已声明视频格式的默认应用。使用 `hwdec = "auto"`、`vo = "g
 | 超分着色器 | ArtCNN C4F16 |
 | 桌面媒体控制 | `mpris` |
 
-JumpSkip 使用视频章节和在线时间戳，自动跳过片头、回顾和片尾。切换到新配置后，重新打开 mpv 加载插件。可检查 `$XDG_CONFIG_HOME/mpv/scripts/jumpskip.lua` 是否存在，未设置 `XDG_CONFIG_HOME` 时使用 `~/.config`。ArtCNN 通过 `mpv --profile=artcnn 文件` 按需启用。
+JumpSkip 按章节和在线时间戳跳过片头、回顾与片尾。切换后重启 mpv，必要时检查 `mpv/scripts/jumpskip.lua` 是否已部署到 XDG 配置目录。用 `mpv --profile=artcnn 文件` 启用 ArtCNN。
 
 Material OSC 使用固定 SHA-256 的官方发行包，由 Nix 管理更新。inotify-tools 为 Material OSC 提供配置热重载。JumpSkip 和 ArtCNN 使用 Flake 锁定的上游原文件。
 
-LAPSE 2.6.0 通过固定校验值的官方发行文件安装。运行 `lapse video.mkv subtitle.srt` 对齐字幕，默认保留原字幕的 `.bak` 备份。LAPSE 独立运行，处理后的字幕可在 mpv 中打开。
+运行 `lapse video.mkv subtitle.srt` 对齐字幕，原字幕默认备份为 `.bak`。
 
 mpv 暂缓配置额外的片头识别、字幕转写、翻译、独立播放历史、手势、预加载与剪辑脚本。ModernGlass 需要配套兼容的缩略图脚本，目前使用 Material OSC 和 `thumbfast`。
 

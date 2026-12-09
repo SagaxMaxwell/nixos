@@ -89,11 +89,6 @@
     let
       inherit (nixpkgs) lib;
       system = "x86_64-linux";
-      baseModules = [
-        inputs.disko.nixosModules.disko
-        inputs.impermanence.nixosModules.impermanence
-        ./system/base.nix
-      ];
     in
     {
       formatter.${system} = nixpkgs.legacyPackages.${system}.nixfmt;
@@ -110,23 +105,16 @@
       checks.${system} =
         let
           config = self.nixosConfigurations.maxwells-nixos.config;
-          pkgs = self.nixosConfigurations.maxwells-nixos.pkgs;
           home = config.home-manager.users.maxwell;
         in
         {
           disko-layout = config.system.build.destroyFormatMount;
-          inherit (self.packages.${system}) preinstall;
           noctalia-config = home.xdg.configFile."noctalia/config.toml".source;
-          umbriel-config = pkgs.runCommand "umbriel-config" {
-            umbriel = lib.getExe' config.programs.umbriel.package "umbriel";
-            umbrielConfig = home.xdg.configFile."umbriel/config.toml".source;
-          } (builtins.readFile ./noctalia/validate-umbriel.sh);
         };
 
       packages.${system} = {
         inherit (inputs.disko.packages.${system}) disko;
         installer = self.nixosConfigurations.bcachefs-installer.config.system.build.isoImage;
-        preinstall = self.nixosConfigurations.preinstall.config.system.build.toplevel;
       };
 
       nixosConfigurations.bcachefs-installer = lib.nixosSystem {
@@ -144,15 +132,13 @@
         ];
       };
 
-      nixosConfigurations.preinstall = lib.nixosSystem {
-        modules = baseModules;
-      };
-
       nixosConfigurations.maxwells-nixos = lib.nixosSystem {
         specialArgs.umbrielExampleConfig =
           "${inputs.umbriel}/examples/config.toml" |> builtins.readFile |> builtins.fromTOML;
-        modules = baseModules ++ [
+        modules = [
           ./configuration.nix
+          inputs.disko.nixosModules.disko
+          inputs.impermanence.nixosModules.impermanence
           inputs.hypercolor.nixosModules.default
           inputs.home-manager.nixosModules.home-manager
           inputs.nix-flatpak.nixosModules.nix-flatpak

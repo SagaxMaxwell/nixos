@@ -2,25 +2,11 @@
 
 [返回 README](../README.md)
 
-## 软件来源
-
-软件包优先使用 nixpkgs 或上游 Flake。社区输入在 [`flake.nix`](../flake.nix) 声明，由 [`flake.lock`](../flake.lock) 锁定，通过 overlay 提供给 NixOS 和 Home Manager。外部模块也在 `flake.nix` 接入。
-
-| 输入或来源 | 用途 |
-| --- | --- |
-| `nix-cachyos-kernel`、`umbriel` | 使用上游 overlays |
-| Steamix、Jovian、Decky Store Proxy | Steamix 提供 Gaming Mode 模块与 overlay，Jovian 提供 Decky Loader 3.3.1，Decky Store Proxy 提供本机代理模块 |
-| `llm-agents`、`mcp-servers-nix`、`multiverse` | 提供 `gascity`、`kitesurf`、`chrome-devtools-mcp`、`mvs` |
-| `luciole`、`omnidiff`、`vibex` | overlay 提供同名包 |
-| `delta`、`zen-browser` | 提供 `zed-delta` 和 Zen Beta 的 Home Manager 模块 |
-| 固定上游发行文件 | Material OSC 和 LAPSE |
-| Flake 锁定的上游源码 | JumpSkip 和 ArtCNN |
-| OpenGrep | overlay 使用 [官方 v2.1.0 Linux 二进制](https://github.com/opengrep/opengrep/releases/tag/v2.1.0)，校验 SHA-256 |
-| nix-flatpak | 安装 Kitab Reader 1.11.0、ibisOffice 0.8.9 和 Flectar Mail 0.1.0-alpha.7 的官方 bundle，均固定 SHA-256 |
-
-Flatpak 配置了 Flathub Stable、Flathub Beta 和 GNOME Nightly，每周自动更新并清理闲置运行时。
-
 ## 系统与桌面
+
+NixOS 管理系统服务和硬件，Home Manager 管理用户环境。两者的 `stateVersion` 均为 `26.11`，用于确定数据兼容行为。 Intel + NVIDIA 笔记本的远程配置位于 `~/Downloads/nixos`，独立维护硬件、显示和显卡策略。
+
+Fresh、Zed、Herdr、Codex、Pi 和 Tabularis 的设置文件由 Nix 生成，并以只读文件链接到 Nix store。持久修改写回对应模块。
 
 | 范围 | 当前配置 |
 | --- | --- |
@@ -32,7 +18,7 @@ Flatpak 配置了 Flathub Stable、Flathub Beta 和 GNOME Nightly，每周自动
 | 内存 | 交换空间为内存一半的 zram，压缩算法为 `zstd`，启用 systemd-oomd |
 | 启动压缩 | 系统和安装镜像的 initrd 使用 nixpkgs 默认 Zstd，安装镜像的 SquashFS 使用默认 Zstd 19 级 |
 | 系统服务 | PipeWire、GVFS、GNOME Keyring、fwupd、rtkit、nftables 和 run0。journald 持久化，最多 1 GiB，保留 30 天 |
-| 输入法与字体 | Fcitx5 + Rime Ice。部署变化时清理编译缓存，保留词库。[`system/fonts.nix`](../system/fonts.nix) 管理字体、回退和 Fontconfig |
+| 输入法与字体 | Fcitx5 + Rime Ice。词库更新后若未生效，在 Fcitx5 中选择「重新部署」。[`system/fonts.nix`](../system/fonts.nix) 管理字体、回退和 Fontconfig |
 | 硬件与虚拟化 | AMDGPU initrd/OpenCL、HyperColor、ddcutil、libva-utils、Mesa demos、nvtop、pciutils 和 Vulkan 工具。Podman、containerd、buildkit、cloud-hypervisor 和 gVisor |
 
 CPU 功耗策略由 Watt 管理，GPU 功耗使用 LACT，受支持的机箱和 CPU 散热风扇使用 CoolerControl。工具适用范围见 [应用清单](apps.md#功耗管理)。
@@ -49,11 +35,11 @@ CPU 功耗策略由 Watt 管理，GPU 功耗使用 LACT，受支持的机箱和 
 
 安装后可用 `cat /sys/fs/bcachefs/*/options/compression` 查看 Bcachefs 的写入压缩策略，用 `zramctl` 查看交换空间算法。
 
-持久化路径见 [Impermanence 配置](../system/persistence.nix)。登录密码哈希保存在 `/persist/secrets/maxwell-password`。新增有状态服务时，核对它的存储路径是否需要持久化。临时排查可给内核命令行添加 `maxwell.keep-root`，让当次启动保留已有根子卷。
+持久化路径见 [Impermanence 配置](../system/persistence.nix)。密码哈希位于 `/persist/secrets/maxwell-password`。新增有状态服务时核对其存储路径。启动故障见 [排查](maintenance.md#排查)。
 
 ### Umbriel 与 Noctalia
 
-Umbriel 使用 Wayland，以其上游起始文件为基础配置窗口布局和显示输出，并开启跟随应用装饰偏好的标题栏。Noctalia Greeter 默认进入 Umbriel，Ghostty、Zen和 NetBird 托盘通过 XDG 自启动。HyperColor 使用官方 NixOS 模块管理用户服务与设备权限。
+Umbriel 使用 Wayland，以其上游起始文件为基础配置窗口布局和显示输出，并开启跟随应用装饰偏好的标题栏。Noctalia Greeter 默认进入 Umbriel，Ghostty、Zen 和 NetBird 托盘通过 XDG 自启动。HyperColor 使用官方 NixOS 模块管理用户服务与设备权限。
 
 | 项目 | 设置 |
 | --- | --- |
@@ -86,3 +72,21 @@ NetworkManager 使用 iwd，DNS 由 systemd-resolved 管理。系统启用 BBR/F
 | NetBird | 后台由 systemd 开机启动，托盘由 Home Manager 随图形会话启动 |
 
 NetBird 开启 DNS、IPv6、客户端和服务端路由，按需连接关闭。内置 SSH 开启 JWT 验证、root、SFTP 和双向端口转发，访问权限及公网出口由管理后台分配。首次连接需要登录。NixOS 模块生成只读的 `50-nixos.json`，服务启动前将它合并到 NetBird 的可写运行配置中。
+
+## 软件来源
+
+软件包优先使用 nixpkgs 或上游 Flake。社区输入在 [`flake.nix`](../flake.nix) 声明，由 [`flake.lock`](../flake.lock) 锁定，通过 overlay 提供给 NixOS 和 Home Manager。外部模块也在 `flake.nix` 接入。
+
+| 输入或来源 | 用途 |
+| --- | --- |
+| `nix-cachyos-kernel`、`umbriel` | 使用上游 overlays |
+| Steamix、Jovian、Decky Store Proxy | Steamix 提供 Gaming Mode 模块与 overlay，Jovian 提供 Decky Loader 3.3.1，Decky Store Proxy 提供本机代理模块 |
+| `llm-agents`、`mcp-servers-nix`、`multiverse` | 提供 `gascity`、`kitesurf`、`chrome-devtools-mcp`、`mvs` |
+| `luciole`、`omnidiff`、`vibex` | overlay 提供同名包 |
+| `delta`、`zen-browser` | 提供 `zed-delta` 和 Zen Beta 的 Home Manager 模块 |
+| 官方发行包，固定哈希 | Material OSC、LAPSE 2.6.0 |
+| Flake 锁定的上游源码 | JumpSkip 和 ArtCNN |
+| OpenGrep | overlay 使用 [官方 v2.1.0 Linux 二进制](https://github.com/opengrep/opengrep/releases/tag/v2.1.0)，校验 SHA-256 |
+| nix-flatpak | 安装 Kitab Reader 1.11.0、ibisOffice 0.8.9 和 Flectar Mail 0.1.0-alpha.7 的官方 bundle，均固定 SHA-256 |
+
+Flatpak 配置了 Flathub Stable、Flathub Beta 和 GNOME Nightly，每周自动更新并清理闲置运行时。

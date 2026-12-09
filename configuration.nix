@@ -2,6 +2,7 @@
 
 {
   imports = [
+    ./system/base.nix
     ./system/fonts.nix
     ./noctalia
     ./system/input.nix
@@ -19,10 +20,10 @@
   };
 
   boot.kernelPackages = pkgs.cachyosKernels.linuxPackages-cachyos-latest;
+  programs = {
+    nix-ld.enable = true;
+    nushell.enable = true;
+  };
   users.defaultUserShell = pkgs.nushell;
   environment.shells = [ pkgs.nushell ];
-  programs = {
-    nushell.enable = true;
-    nix-ld.enable = true;
-  };
 }

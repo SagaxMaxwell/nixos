@@ -1,39 +1,44 @@
 # Nix 配置规范
 
+[返回 README](../README.md)
+
 供维护者和协助修改配置的 AI 使用。
 
 ## 模块与来源
 
-- 优先使用锁定版本支持的原生选项和软件包。仅安装用户软件时使用 `home.packages`，需要模块管理配置、集成或启动时使用对应模块。软件包清单使用完整命名空间，例如 `[ pkgs.netbird pkgs.codex ]`，禁用 `with pkgs;`。
-- 工具提供受当前平台和硬件支持的 Nix 原生 GPU 加速或性能优化选项时，在配置中启用对应选项。按主机选择 GPU 后端。
-- 优先使用 nixpkgs。社区 Flake 输入统一在 `flake.nix` 声明，由 `flake.lock` 锁定。社区包集中通过 overlays 暴露，外部模块使用上游模块入口。仅对已验证兼容的依赖使用 `follows`。
-- 禁止添加或应用补丁，包括补丁文件、`patches`、`postPatch` 和用 `sed` 等命令改写上游源码。使用原生字段和受支持的包参数。
-- 配置由 Nix 声明，默认只读。应用需要写入模型、会话或配置时，优先使用模块原生可变选项或上游支持的配置与状态分离。记录必要的例外。应用没有原生配置字段时，用 `pkgs.formats` 生成 TOML、JSON 等配置，再由模块管理。
-- 配置遵循最小权限原则。仅授权完成功能所需的用户、服务和资源访问。Nix 二进制缓存只登记经过核实的地址和签名公钥，保持签名校验，日常账号沿用 Nix daemon 的默认权限。
+- 优先用 nixpkgs 包和锁定版本支持的原生选项。按上游迁移说明替换过时或弃用的字段、特性和写法。仅安装用户软件用 `home.packages`，配置、集成和自启动用对应模块。包列表写 `[ pkgs.netbird pkgs.codex ]`，禁用 `with pkgs;`。
+- 支持当前硬件时，启用原生 GPU 加速和性能选项，按主机选择 GPU 后端。
+- 社区输入在 `flake.nix` 声明，由 `flake.lock` 锁定。社区包经 overlay 提供，外部模块用上游入口。仅对已验证兼容的依赖用 `follows`。
+- 禁止补丁，包括 `patches`、`postPatch` 和用 `sed` 改写上游源码。需要调整打包时用上游支持的包参数。
+- 配置由 Nix 声明，默认只读。应用需要写入时，优先使用模块原生的可变选项或上游支持的配置与状态分离，记录例外。缺少配置字段时用 `pkgs.formats` 生成文件。
+- 遵循最小权限。缓存只登记已核实的地址和公钥，保持签名校验，日常账号沿用 Nix daemon 默认权限。
 
 ## 表达式与文件
 
-- 配置保持现代、简洁且互不冲突。按功能组织属性，在相关块内使用短路径，例如 `programs = { foo.enable = true; bar.enable = true; };`。能合并到同一属性集的直接合并，已有数据用 `//` 合并，需要模块合并语义时用 `lib.mkMerge`。
-- 同名赋值用 `inherit foo;` 或 `inherit (source) foo;`。按引用范围放置 `let … in`，跨配置块复用的值放文件顶部，块内复用的值在该块定义。单次短表达式直接写在使用处，各终端文件各自定义 `fontFallbacks`。
-- 手写固定配置逐项展开，映射用于输入派生的数据。独立维护的应用或平台配置各自展开，复用以提高可读性或避免分歧为限。
-- 多层嵌套的连续调用必须用正向管道 `|>` 展开，例如 `file |> builtins.readFile |> builtins.fromJSON`。单次调用用 `f x`，例如 `lib.getExe pkgs.nushell`。
-- 普通条件值用 `if … then … else …`，条件列表用 `lib.optional` 或 `lib.optionals`，条件模块块用 `lib.mkIf`。只有确实需要改变模块优先级时才用 `lib.mkDefault` 或 `lib.mkForce`。
-- 用 `lib.getExe` 获取主程序，用 `lib.getExe'` 指定其他二进制。系统提供的程序可用标准绝对路径。禁止拼接 Nix 包的可执行文件路径。
-- 需要长文本或额外脚本时，先确认它是否影响所需功能。无实际影响的直接省略，能用原生 Nix 字段或模块选项解决的优先采用原生方案。确实需要时，将长文本或多命令脚本放进独立文件。应用脚本用 `pkgs.writeShellApplication` 和 `runtimeInputs` 声明入口及依赖。
-- Nix 注释使用简短英文，以单行 `#` 写在对应代码的上一行。若注释前一行是代码，先留一行空白。若注释位于文件开头、属性集或列表的开头，或上方已有空行，则无需额外留空。
+- 按功能集中设置，例如 `programs = { foo.enable = true; bar.enable = true; };`。能用一个属性集时直接合并，合并已有数据用 `//`，合并模块定义用 `lib.mkMerge`。
+- 固定配置逐项写，派生数据可映射。需要复用时，跨块值放文件顶部，块内值用局部 `let … in`，单次短表达式就地写。独立配置各自展开，终端各自声明 `fontFallbacks`。
+- 同名赋值用 `inherit foo;` 或 `inherit (source) foo;`。
+- 多层连续调用用正向管道，如 `file |> builtins.readFile |> builtins.fromJSON`。单次调用用 `f x`。
+- 普通条件用 `if … then … else …`，条件列表用 `lib.optional` 或 `lib.optionals`，条件模块用 `lib.mkIf`。仅在需要调整优先级时用 `lib.mkDefault` 或 `lib.mkForce`。
+- 主程序用 `lib.getExe`，指定包内程序用 `lib.getExe'`，系统程序可用标准绝对路径。禁止拼接包内的可执行文件路径。
+- 注释用简短英文，在对应代码上一行写单行 `#`。紧接上一段代码时先留空行，文件、属性集或列表开头可直接写。
+
+## Shell 命令与脚本
+
+- 优先用原生字段，省略无实际作用的长文本和脚本。确需长文本或多命令脚本时独立存放。应用脚本用 `pkgs.writeShellApplication` 和 `runtimeInputs` 声明。
+- 文档和脚本按执行顺序逐行写命令，长命令按参数换行。禁止用 `&&` 或分号串接多个步骤。失败时需要停止或分支的地方显式处理退出状态。
 
 ## Markdown 文档
 
-- Markdown 的标题、正文、表头和说明使用中文。软件名、命令、字段名及需保留原文的报错沿用原文。
-- 按使用场景划分文件、章节和内容，避免分类过细。重复内容合并到最相关的位置，其他位置需要时用链接引用。
-- 描述简洁、易懂。按主题拆分长段落，比较和查找用表格，并列事项和步骤用列表。
+- 标题、正文、表头和说明用中文。软件名、命令、字段和报错保留原文。
+- 按使用场景组织，合并重复内容，其他位置用链接引用。描述简短，长段落按主题拆分，比较用表格，步骤用列表。
 
 ## 验证与部署
 
-- 新增 Flake 输出时优先使用现有模块和文件，改动限于该输出所需的范围。`preinstall` 只启用完整系统已有的工具和服务，范围限于启动、登录、联网和后续构建。Disko 通过共享模块定义磁盘布局，安装时从现有 Flake 输出调用。
-- 变更前核对锁定版本和上游选项。新增、移除或替换工具，或工具的用途与配置发生变化时，同步更新 `docs/apps.md` 和相关文档。替换工具或废弃项时一并检查调用入口、文件关联和登录启动。修复问题后检查同类和对应平台配置，发现同类问题一并修复并验证。
-- 使用 `formatter.<system> = pkgs.nixfmt` 提供 `nix fmt` 入口。用 `checks.<system>.<name>` 声明应用的原生验证，按目标平台检查 Flake 并构建。部署前验证受影响的入口和行为。
-- 同步远程主机时保留目标机的硬件配置、磁盘标识和显卡策略。保留用户未提交的修改。
-- 发现更现代且适用的工具或写法时，记录出处和影响，由用户决定是否采用。
+- 新增 Flake 输出优先沿用已有模块和文件，改动限于该输出所需范围。
+- 工具或用途变化时更新 `docs/apps.md` 和相关文档，核对调用、文件关联和自启。修复后检查同类及对应平台配置。
+- 用 `formatter.<system> = pkgs.nixfmt` 提供 `nix fmt`，用 `checks.<system>.<name>` 声明原生验证。按目标平台求值、构建并验证入口后再部署。
+- 同步远程时保留目标机的硬件、磁盘标识和显卡策略。保留用户未提交的修改。
+- 发现适用的现代工具或写法时，提供出处与影响，由用户决定是否采用。
 
-参考 [Lix 运算符（含 `<|`）](https://docs.lix.systems/manual/lix/stable/language/operators.html) · [Nix fmt](https://nix.dev/manual/nix/2.27/command-ref/new-cli/nix3-fmt.html) · [Flakes](https://nix.dev/concepts/flakes.html)。
+参考 [Lix 运算符](https://docs.lix.systems/manual/lix/stable/language/operators.html) · [Nix fmt](https://nix.dev/manual/nix/2.27/command-ref/new-cli/nix3-fmt.html) · [Flakes](https://nix.dev/concepts/flakes.html)。
