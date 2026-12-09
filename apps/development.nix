@@ -47,6 +47,8 @@ in
   programs = {
     bun.enable = true;
 
+    claude-code.enable = true;
+
     codex = {
       enable = true;
       mutableSettings = false;

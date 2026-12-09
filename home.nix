@@ -1,5 +1,4 @@
 {
-  config,
   osConfig,
   ...
 }:
@@ -17,11 +16,15 @@
   xdg = {
     enable = true;
     mimeApps.enable = true;
+    userDirs = {
+      enable = true;
+      createDirectories = true;
+    };
+
+    # Start the tray with the session. Apps that need the full environment start from Umbriel.
     autostart = {
       enable = true;
       entries = [
-        "${config.programs.ghostty.package}/share/applications/com.mitchellh.ghostty.desktop"
-        "${config.programs.zen-browser.package}/share/applications/zen-beta.desktop"
         "${osConfig.services.netbird.clients.default.wrapper}/share/applications/netbird.desktop"
       ];
     };

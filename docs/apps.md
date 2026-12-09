@@ -118,7 +118,7 @@ Ghostty 和 Zed 各自声明终端字体回退顺序，当前均为 Monaspace Ne
 | mvs | 查找和选取 nixpkgs 中的历史软件包版本 |
 | Git | 管理版本历史和代码变更 |
 | gh | 在终端操作 GitHub |
-| OmniDiff | 按内容比较文件并提供 Git diff 视图 |
+| OmniDiff | 按内容比较文件并提供 Git diff 视图 | Linux 构建额外链接 `pkg-config` 和 Oniguruma，见[问题 01](issues.md) |
 | Rustup | 安装和切换 Rust 工具链 |
 | Bun | 运行 JavaScript 和管理 npm 依赖 |
 | uv | 管理 Python 项目、虚拟环境和包 |
@@ -172,6 +172,7 @@ Tix 使用 nixpkgs 原始包和默认配置。OmniDiff 是 `git difftool` 的默
 | --- | --- |
 | Herdr | nixpkgs 提供桌面应用 `herdr-app`、会话运行时 `hc` 和 TUI `herdr`。TUI 使用 `terminal` 主题，桌面应用使用自身默认外观，TUI 和 `hc` 均使用 Nushell。iOS 可经 SSH 接入 `herdr-core`。 |
 | Codex | 编程 Agent。Home Manager 生成配置并启用 Herdr 会话钩子。 |
+| Claude Code | 编程 Agent。Home Manager 启用 `claude-code`。账号凭据由用户管理。 |
 | Pi | 可扩展的终端编程 Agent。使用 `system` 主题，默认为 OpenRouter 的 `openrouter/free`，通过 Bun 安装声明的 npm 扩展，加载 Herdr 会话扩展。账号凭据由用户管理。 |
 | Chrome DevTools MCP | 将浏览器调试接口提供给 Agent。当前用作 Kitesurf 桥接器。 |
 | Kitesurf | 为 Agent 提供浏览器自动化。Codex 使用 `chrome-devtools-mcp` 连接 `wss://kitesurf.dev/devtools/browser`，可用 `/mcp` 查看。CLI 可用 `kitesurf --playground --mode=ansi https://example.com` 试用。Pi 可通过 `.pi/mcp.json` 或 `~/.pi/agent/mcp.json` 接入同一个桥接器。 |
@@ -199,7 +200,7 @@ Herdr 开启 Agent 恢复、pane 历史和 Kitty 图片协议。退出客户端�
 | 工具 | 用途 |
 | --- | --- |
 | NetBird | 连接私有组网并管理路由，提供桌面托盘 |
-| sing-box | 提供 TUN 代理、DNS 和分流 |
+| sing-box | 提供 TUN 代理、DNS 和分流，按流量类别选择对应分组 |
 | OpenSSH | 提供 SSH 远程登录 |
 | NetworkManager、iwd | 分别管理网络连接和 Wi-Fi |
 | systemd-resolved、Chrony | 分别提供系统 DNS 解析和网络校时 |

@@ -39,13 +39,20 @@
 - **预览**。
 
   ```sh
-  nix run path:/home/nixos/nixos#disko -- --mode destroy,format,mount --dry-run --argstr diskDevice /dev/nvme0n1 /home/nixos/nixos/system/disk.nix
+  nix run path:/home/nixos/nixos#disko -- \
+    --mode destroy,format,mount \
+    --dry-run \
+    --argstr diskDevice /dev/nvme0n1 \
+    /home/nixos/nixos/system/disk.nix
   ```
 
 - **分区**。确认备份与目标盘后执行，命令会清空整盘。已有可用文件系统时改用 `--mode mount`。仅修复数据分区时先核对状态并保留 EFI。
 
   ```sh
-  sudo env "NIX_CONFIG=$NIX_CONFIG" "$(command -v nix)" run path:/home/nixos/nixos#disko -- --mode destroy,format,mount --argstr diskDevice /dev/nvme0n1 /home/nixos/nixos/system/disk.nix
+  sudo env "NIX_CONFIG=$NIX_CONFIG" "$(command -v nix)" run path:/home/nixos/nixos#disko -- \
+    --mode destroy,format,mount \
+    --argstr diskDevice /dev/nvme0n1 \
+    /home/nixos/nixos/system/disk.nix
   ```
 
 - **检查挂载**。确认四个 Bcachefs 挂载点和 EFI 分区都在 `/mnt` 下，再继续。
@@ -54,11 +61,19 @@
   findmnt -R /mnt -o TARGET,FSTYPE
   ```
 
+- **硬件配置**。仓库已提交本机的 `hardware-configuration.nix`。换用其他硬件时重新生成，并用 `/mnt/etc/nixos/hardware-configuration.nix` 覆盖仓库中的同名文件。分区和挂载点由 Disko 声明，生成时跳过文件系统。
+
+  ```sh
+  nixos-generate-config --root /mnt --no-filesystems
+  cp /mnt/etc/nixos/hardware-configuration.nix /home/nixos/nixos/hardware-configuration.nix
+  ```
+
 - **设置密码**。这里设置装好后 `maxwell` 的登录密码。
 
   ```sh
   sudo install -d -m 0700 /mnt/persist/secrets
-  nix shell nixpkgs#mkpasswd --command mkpasswd -m yescrypt | sudo install -m 0600 /dev/stdin /mnt/persist/secrets/maxwell-password
+  nix shell nixpkgs#mkpasswd --command mkpasswd -m yescrypt \
+    | sudo install -m 0600 /dev/stdin /mnt/persist/secrets/maxwell-password
   sudo grep -q '^\$y\$' /mnt/persist/secrets/maxwell-password
   ```
 
@@ -89,7 +104,14 @@
 
   ```sh
   ls -l /mnt/nix/var/nix/profiles/system
-  sudo ls /mnt/boot/loader/entries
+  ls /mnt/boot/loader/entries
+  ```
+
+- **重启**。把缓存写入磁盘后再重启，避免安装结果丢失。
+
+  ```sh
+  sudo sync
+  sudo reboot
   ```
 
 ## 后续构建
@@ -134,6 +156,21 @@
 ## 排查
 
 - **Bcachefs 启动失败**。在 systemd-boot 选上一代可启动的系统，核对失败代际的内核和 initrd 日志。故障发生在挂载根卷前时，日志可能未保存。
+
+### 安装期间找不到 derivation
+
+- 安装使用目标系统的 Nix store，即 `/mnt/nix/store`，不是 Live 环境的 store。安装结束后在 Live 里直接运行 `nix log` 或 `nix build` 会报找不到 derivation。查询目标 store 时加 `--store /mnt`，把 `<derivation>` 换成报错里的 `.drv` 路径。读取日志不需要提权。
+
+  ```sh
+  nix log --store /mnt '<derivation>'
+  ```
+
+- 需要重建同一产物时用 `nix build`。写入 `/mnt/nix/store` 需要权限，沿用安装时的环境变量。
+
+  ```sh
+  sudo env "NIX_CONFIG=$NIX_CONFIG" "$(command -v nix)" build --store /mnt '<derivation>^out' -L --no-link
+  ```
+
 ### 私有配置下载失败
 
 - 若安装或构建报错无法读取私有 `airport-linux.json`，在报错的机器上运行以下命令，再重试安装或构建。已登录 GitHub 可跳过 `gh auth login`。GitHub 凭据由 `gh` 管理。

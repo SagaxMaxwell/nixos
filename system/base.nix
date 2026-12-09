@@ -28,6 +28,11 @@ in
       http3 = true;
       http2 = true;
       http-connections = 50;
+      download-attempts = 10;
+      initial-connect-timeout = 5;
+      max-connect-timeout = 60;
+      stalled-download-timeout = 300;
+      keep-going = true;
       max-substitution-jobs = 32;
       substituters = lib.mkAfter nixConfig.extra-substituters;
       trusted-public-keys = lib.mkAfter nixConfig.extra-trusted-public-keys;

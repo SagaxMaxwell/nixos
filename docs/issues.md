@@ -6,7 +6,7 @@
 
 | 编号 | 问题 | 当前状态 | 待验证 |
 | --- | --- | --- | --- |
-| 01 | OmniDiff：主 nixpkgs 的 Cargo hook 强制链接系统 Oniguruma，上游 Flake 缺少 Linux 构建依赖 `pkg-config` | 旧提交 `b69f2313a1d5` 仍会失败。现用 [v0.7.0 · `1bbad2446059`](https://github.com/ivankovic/omnidiff/releases/tag/v0.7.0) 和它自带的 nixpkgs 锁定 | 在 Linux 单独构建并运行。上游补齐依赖后，再验证能否恢复共享 nixpkgs |
+| 01 | OmniDiff：主 nixpkgs 的 Cargo hook 强制链接系统 Oniguruma，上游 Flake 缺少 Linux 构建依赖 `pkg-config` | 旧提交 `b69f2313a1d5` 仍会失败。现用 [v0.7.0 · `1bbad2446059`](https://github.com/ivankovic/omnidiff/releases/tag/v0.7.0) 和它自带的 nixpkgs 锁定，overlay 补 `pkg-config` 和 `oniguruma`。已报[上游 #136](https://github.com/ivankovic/omnidiff/issues/136) | 在 Linux 单独构建并运行。上游补齐依赖后，移除 overlay 的构建输入并验证能否恢复共享 nixpkgs |
 | 02 | Anytype Heart 0.51.7 链接失败。cgo 拒绝 `libtantivy_go.a` 中的 `.llvmbc` 段。 [上游问题 #595725](https://github.com/NixOS/nixpkgs/issues/595725) | 修复已合并。本机 Anytype 单独锁定到修复提交 `67821ab60ed4`。 [修复 PR #594545](https://github.com/NixOS/nixpkgs/pull/594545) | 主 nixpkgs 包含修复后，验证其最新 Anytype 可构建并启动，再移除独立输入。 |
 | 03 | 远程主机曾在开机时将系统时间设为 2021 年，随后网络不可用。时间偏差过大时，sing-box 的 TLS 连接可能失败。 | sing-box 先于 Chrony 完成校时，随后同步成功。启动顺序沿用现有配置，RTC 或直连 NTP 异常时仍可能复发。 | 复发时核对开机初始 RTC、Chrony 的直连 NTP 源和 sing-box 的 TLS 日志。 |
 | 04 | Noctalia 锁屏 | 远程机器从挂起恢复后，锁屏时钟偶尔消失，热加载可恢复。[上游 #5444](https://github.com/noctalia-dev/noctalia/issues/5444) | 更新后复测挂起与恢复 |

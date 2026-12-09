@@ -11,6 +11,9 @@
   };
 
   home-manager.users.maxwell = {
+    # Follow the compositor's session target, which publishes the session environment.
+    wayland.systemd.target = "umbriel-session.target";
+
     programs.noctalia = {
       enable = true;
       systemd.enable = true;
@@ -112,61 +115,12 @@
 
         shell.panel.transparency_mode = "glass";
 
-        desktop_widgets = {
-          enabled = true;
-          widget_order = [
-            "desktop-weather"
-            "desktop-clock"
-            "desktop-sysmon"
-          ];
-          widget = {
-            "desktop-weather" = {
-              type = "weather";
-              cx = 220.0;
-              cy = 140.0;
-              box_width = 360.0;
-              box_height = 140.0;
-            };
-            "desktop-clock" = {
-              type = "clock";
-              cx = 3620.0;
-              cy = 2060.0;
-              box_width = 360.0;
-              box_height = 120.0;
-              settings.format = "{:%H:%M}";
-            };
-            "desktop-sysmon" = {
-              type = "sysmon";
-              cx = 220.0;
-              cy = 2030.0;
-              box_width = 360.0;
-              box_height = 180.0;
-              settings.stat2 = "ram_pct";
-            };
-          };
-        };
-
-        lockscreen_widgets = {
-          enabled = true;
-          widget_order = [ "lockscreen-clock" ];
-          widget = {
-            "lockscreen-clock" = {
-              type = "clock";
-              cx = 1920.0;
-              cy = 1080.0;
-              box_width = 360.0;
-              box_height = 120.0;
-              settings = {
-                format = "{:%H:%M}";
-                center_text = true;
-              };
-            };
-          };
-        };
+        desktop_widgets.enabled = false;
+        lockscreen_widgets.enabled = false;
       };
     };
 
-    # Restart after time zone changes.
+    # Restart after the time zone changes.
     systemd.user.services.noctalia.Unit.X-Restart-Triggers = lib.optional (
       config.time.timeZone != null
     ) config.time.timeZone;

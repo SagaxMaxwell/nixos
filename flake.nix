@@ -195,7 +195,10 @@
                   };
                 });
                 luciole = inputs.luciole.packages.${system}.default;
-                omnidiff = inputs.omnidiff.packages.${system}.default;
+                omnidiff = inputs.omnidiff.packages.${system}.default.overrideAttrs (old: {
+                  nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ final.pkg-config ];
+                  buildInputs = (old.buildInputs or [ ]) ++ [ final.oniguruma ];
+                });
                 zed-delta = inputs.delta.packages.${system}.delta;
               })
             ];

@@ -6,12 +6,12 @@
 
 NixOS 管理系统服务和硬件，Home Manager 管理用户环境。两者的 `stateVersion` 均为 `26.11`，用于确定数据兼容行为。 Intel + NVIDIA 笔记本的远程配置位于 `~/Downloads/nixos`，独立维护硬件、显示和显卡策略。
 
-Fresh、Zed、Herdr、Codex、Pi 和 Tabularis 的设置文件由 Nix 生成，并以只读文件链接到 Nix store。持久修改写回对应模块。
+Home Manager 声明 XDG 用户目录，激活时补建缺失的目录，例如 `~/Downloads`，并用 `user-dirs.dirs` 标记位置。Fresh、Zed、Herdr、Codex、Pi 和 Tabularis 的设置文件由 Nix 生成，并以只读文件链接到 Nix store。持久修改写回对应模块。
 
 | 范围 | 当前配置 |
 | --- | --- |
 | 主机名称 | 显示名称为 `Maxwell's NixOS`，网络主机名为 `maxwells-nixos` |
-| Nix | Lix，启用 `nix-command`、`flakes`、`pipe-operator`、`auto-allocate-uids`、`cgroups` 和 `daemon-trust-override`。默认拒绝裸 URL，启用 `nix-ld`、XDG 基础目录、HTTP/2 和 HTTP/3 |
+| Nix | Lix，启用 `nix-command`、`flakes`、`pipe-operator`、`auto-allocate-uids`、`cgroups` 和 `daemon-trust-override`。默认拒绝裸 URL，启用 `nix-ld`、XDG 基础目录、HTTP/2 和 HTTP/3。下载重试 10 次，首次连接超时 5 秒，最长连接超时 60 秒，停滞 300 秒后重试，构建失败后继续其余任务 |
 | Store 清理 | 每周清理超过 30 天的旧内容，随机延迟最多 1 小时，每周优化 store |
 | 启动 | CachyOS 内核，`systemd-boot` 保留最多 10 代，开机清理临时目录 |
 | 磁盘 | Disko 创建 Bcachefs，四个子卷共用全文件系统 `zstd:1` 策略，每月 scrub。UEFI 启动分区为 FAT32 |
@@ -39,7 +39,7 @@ CPU 功耗策略由 Watt 管理，GPU 功耗使用 LACT，受支持的机箱和 
 
 ### Umbriel 与 Noctalia
 
-Umbriel 使用 Wayland，以其上游起始文件为基础配置窗口布局和显示输出，并开启跟随应用装饰偏好的标题栏。Noctalia Greeter 默认进入 Umbriel，Ghostty、Zen 和 NetBird 托盘通过 XDG 自启动。HyperColor 使用官方 NixOS 模块管理用户服务与设备权限。
+Umbriel 使用 Wayland，以其上游起始文件为基础配置窗口布局和显示输出，并开启跟随应用装饰偏好的标题栏。Noctalia Greeter 默认进入 Umbriel。Ghostty 和 Zen 由 Umbriel 在会话环境发布后启动，NetBird 托盘通过 XDG 自启动。Noctalia 服务跟随 `umbriel-session.target`，与合成器同时发布显示变量。HyperColor 使用官方 NixOS 模块管理用户服务与设备权限。
 
 | 项目 | 设置 |
 | --- | --- |
@@ -51,7 +51,7 @@ Umbriel 使用 Wayland，以其上游起始文件为基础配置窗口布局和�
 | 主题与透明度 | 壁纸取色，自动切换主题，深色使用纯黑，面板使用玻璃效果，背景不透明度 0.8 |
 | 闲置 | 15 分钟锁屏，20 分钟熄屏，25 分钟锁定并挂起 |
 | 壁纸 | 启动过渡动画；图片每 15 分钟随机轮换并递归读取目录 |
-| 小组件 | 桌面天气、时间、系统监控；锁屏中央时钟 |
+| 小组件 | 桌面与锁屏小组件均关闭。位置字段是固定像素坐标，不随分辨率换算 |
 | Luciole | Umbriel 的文件选择器，也是目录和回收站的默认应用。浏览器和选择器均开启预览，缩略图策略为 `local` |
 
 插件只启用 Noctalia 官方 Git 源并跟随官方更新。当前启用的插件与对应运行时见 [`noctalia/plugins.nix`](../noctalia/plugins.nix)，录屏使用 GPU 编码。
@@ -68,7 +68,7 @@ NetworkManager 使用 iwd，DNS 由 systemd-resolved 管理。系统启用 BBR/F
 | Decky Store Proxy | `127.0.0.1:8737/plugins`。Steam CEF 调试保留本机 `8080` 端口 |
 | InfluxDB | `127.0.0.1:8086` |
 | OpenSSH | 默认 `22/tcp`，由模块配置防火墙 |
-| sing-box | systemd 开机启动。TUN、代理与本机面板按私有 airport 仓库的 Linux 配置运行 |
+| sing-box | systemd 开机启动。TUN、代理与分流按私有 airport 仓库的 Linux 配置运行，分组选用、健康检查地址和规则集都在该配置文件内 |
 | NetBird | 后台由 systemd 开机启动，托盘由 Home Manager 随图形会话启动 |
 
 NetBird 开启 DNS、IPv6、客户端和服务端路由，按需连接关闭。内置 SSH 开启 JWT 验证、root、SFTP 和双向端口转发，访问权限及公网出口由管理后台分配。首次连接需要登录。NixOS 模块生成只读的 `50-nixos.json`，服务启动前将它合并到 NetBird 的可写运行配置中。
