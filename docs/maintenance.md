@@ -4,7 +4,7 @@
 
 ## 安装
 
-安装默认使用可联网的 Live 环境。使用 Disko、Bcachefs 和 Impermanence，从 Live 直接安装完整系统。
+安装默认使用可联网的 Live 环境。使用 Disko、Bcachefs 和 EYD，从 Live 直接安装完整系统。
 
 - **Live 控制台｜开启 SSH**。已经连上时跳过。
 
@@ -81,8 +81,8 @@
 - **保留 Wi‑Fi**。只在 Live 使用已保存的 Wi‑Fi 时执行。
 
   ```sh
-  sudo install -d -m 0700 /mnt/persist/etc/NetworkManager/system-connections
-  sudo cp -a /etc/NetworkManager/system-connections/. /mnt/persist/etc/NetworkManager/system-connections/
+  sudo install -d -m 0700 /mnt/etc/NetworkManager/system-connections
+  sudo cp -a /etc/NetworkManager/system-connections/. /mnt/etc/NetworkManager/system-connections/
   ```
 
 - **确认并启动**。把仓库留在新系统中，或启动后重新复制。核对系统代际和 EFI 启动项后，从内置盘启动。
@@ -93,6 +93,8 @@
   ```
 
 ## 后续构建
+
+- **从旧持久化模块迁移**。首次启动 EYD 前，先备份，并从 Live 挂载现有系统到 `/mnt`。将旧 `/mnt/persist/etc` 和 `/mnt/persist/var` 中仍使用的状态迁回 `/mnt/etc` 和 `/mnt/var`。核对冲突文件及权限，尤其是机器 ID、SSH 主机密钥和网络配置。密码哈希继续留在 `/mnt/persist/secrets`。
 
 - 用 `maxwell` 登录，从仓库目录确认联网。
 
@@ -131,7 +133,7 @@
 
 ## 排查
 
-- **完整系统启动报 EBUSY**。在 systemd-boot 里先选上一代能启动的系统。需要从当前代际恢复时，可按 `e` 临时加入 `maxwell.keep-root`。成功启动后检查上一轮内核和 initrd 日志。
+- **Bcachefs 启动失败**。在 systemd-boot 选上一代可启动的系统，核对失败代际的内核和 initrd 日志。故障发生在挂载根卷前时，日志可能未保存。
 ### 私有配置下载失败
 
 - 若安装或构建报错无法读取私有 `airport-linux.json`，在报错的机器上运行以下命令，再重试安装或构建。已登录 GitHub 可跳过 `gh auth login`。GitHub 凭据由 `gh` 管理。

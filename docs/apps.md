@@ -216,7 +216,8 @@ Herdr 开启 Agent 恢复、pane 历史和 Kitty 图片协议。退出客户端�
 | Cloud Hypervisor | 运行轻量虚拟机 |
 | systemd-oomd、zram-generator | 分别处理内存压力和配置压缩内存交换空间 |
 | Home Manager | 声明和管理用户应用与配置 |
-| Disko、Impermanence | 声明磁盘布局和需要跨重启保存的系统状态 |
+| Disko | 声明磁盘布局 |
+| EYD | 开机按清单保留根卷文件，将其余内容移到 `/oldroot`。见 [根目录与持久化](system.md#根目录与持久化) |
 | Lix、nix-ld | 分别管理 Nix 软件环境和运行需要通用动态链接器的程序 |
 
 ### 功耗管理
@@ -234,9 +235,10 @@ Herdr 开启 Agent 恢复、pane 历史和 Kitty 图片协议。退出客户端�
 
 | 项目 | 取舍 |
 | --- | --- |
+| EYD、Preservation | 采用 EYD 的原生 initrd 模块自动清理 Bcachefs 根目录。Preservation 管理指定路径的持久化，自动清理根卷需要另配重置机制 |
 | Open PDF Studio v3 | 仍在开发，当前采用 PdfCraft |
 | Hyperjump JSON Language Server | 当前锁定的 nixpkgs 暂无可用包，当前采用 VS Code JSON Language Server |
-| CleanSys | 当前锁定的 nixpkgs 尚未收录 CleanSys，Mole 的 `mole-cleaner` 包仅支持 Darwin，当前采用 Darwin 暂用 Mole，NixOS 暂不安装 |
+| CleanSys | 当前 nixpkgs 未收录。Darwin 使用 Mole，NixOS 暂无对应工具 |
 | all-smi | 没有 nixpkgs 包，不自行打包，当前采用 nvtop |
 | Glanvu | 暂无 nixpkgs 包，当前采用 Loupe |
 | BetterOffice | 目前只有 SDK，没有桌面应用，暂不安装 |
@@ -247,8 +249,4 @@ Herdr 开启 Agent 恢复、pane 历史和 Kitty 图片协议。退出客户端�
 | Meta oomd / MetaOOM | 没有可用 Nix 包，当前采用 systemd-oomd + zram-generator |
 | Cassotis、Rime 万象及独立语法模型 | 没有稳定 nixpkgs 来源；固定快照、模型和校验值需要额外维护，当前采用 Fcitx5 + Rime Ice |
 | Spacedrive 2.x | nixpkgs 没有所需版本；独立封装的目录浏览和索引兼容性不足，当前采用 Luciole；终端保留 Yazi |
-| mimalloc 全局替换 | 无法覆盖应用内分配器，混用可能导致崩溃，当前采用 系统 libc 和应用默认分配器 |
-| LLVM libc | 不能替换桌面、Steam 及依赖所需的 glibc，当前采用 glibc |
-| 替换 journald | journald 已与系统完整集成，当前采用 systemd-journald，并限制容量和保留时间 |
-| mdevd | 不能替换桌面和硬件服务依赖的 udev，当前采用 systemd-udevd |
-| 替换 systemd | NixOS、登录会话和系统/用户服务都依赖 systemd，当前采用 systemd |
+| 系统基础组件 | 沿用 glibc、应用默认分配器、systemd、journald 和 udev，保持桌面、Steam 和系统服务兼容 |

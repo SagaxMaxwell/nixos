@@ -19,11 +19,7 @@
       url = "github:nix-community/disko";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    impermanence = {
-      url = "github:nix-community/impermanence";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.home-manager.follows = "home-manager";
-    };
+    eyd.url = "github:misuzu/eyd/v0.3.1";
     nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/master";
     hypercolor = {
       url = "github:hyperb1iss/hypercolor";
@@ -57,10 +53,7 @@
       url = "github:0xc000022070/zen-browser-flake";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    omnidiff = {
-      url = "github:ivankovic/omnidiff/b69f2313a1d5593a2baf20a31dfa3c21881bd626";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    omnidiff.url = "github:ivankovic/omnidiff/v0.7.0";
     anytype-nixpkgs.url = "github:NixOS/nixpkgs/67821ab60ed48c577c4b6e53be700e9d5458b639";
     delta = {
       url = "github:zed-industries/delta-nix";
@@ -138,7 +131,7 @@
         modules = [
           ./configuration.nix
           inputs.disko.nixosModules.disko
-          inputs.impermanence.nixosModules.impermanence
+          inputs.eyd.nixosModules.default
           inputs.hypercolor.nixosModules.default
           inputs.home-manager.nixosModules.home-manager
           inputs.nix-flatpak.nixosModules.nix-flatpak

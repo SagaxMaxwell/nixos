@@ -27,15 +27,15 @@ CPU 功耗策略由 Watt 管理，GPU 功耗使用 LACT，受支持的机箱和 
 
 | 位置 | 重启行为 |
 | --- | --- |
-| `/` | 在 initrd 中换成新的空 Bcachefs 子卷 |
+| `/` | EYD 在启动时将未列入保留清单的内容移到 `/oldroot` |
 | `/nix` | 保留 Nix store、系统代际和数据库 |
 | `/home` | 保留完整用户目录，包括应用资料和个人文件 |
-| `/persist` | 保留明确声明的系统状态，包括机器 ID、SSH 主机密钥、网络、日志和容器数据 |
+| `/persist` | 保留登录密码哈希及旧版持久化数据 |
 | `/boot` | EFI 系统分区，保留引导文件 |
 
 安装后可用 `cat /sys/fs/bcachefs/*/options/compression` 查看 Bcachefs 的写入压缩策略，用 `zramctl` 查看交换空间算法。
 
-持久化路径见 [Impermanence 配置](../system/persistence.nix)。密码哈希位于 `/persist/secrets/maxwell-password`。新增有状态服务时核对其存储路径。启动故障见 [排查](maintenance.md#排查)。
+机器 ID、SSH 主机密钥、网络设置、日志和容器状态由 [EYD 保留清单](../system/persistence.nix) 保留。密码哈希仍位于 `/persist/secrets/maxwell-password`。`retain = 0` 保留所有旧档，暂不自动删除 `/oldroot` 里的历史内容。
 
 ### Umbriel 与 Noctalia
 
