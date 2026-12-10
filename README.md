@@ -1,6 +1,6 @@
 # NixOS 配置
 
-这套配置面向 AMD Ryzen + RX 9070 XT 台式机，提供 `nixosConfigurations.maxwells-nixos`（`x86_64-linux`），运行 NixOS unstable、CachyOS 内核、Umbriel 和 Noctalia。
+这套配置提供 `nixosConfigurations.maxwells-nixos`（`x86_64-linux`），运行 NixOS unstable、CachyOS 内核、Umbriel 和 Noctalia。同一份配置部署在两台机器上：AMD Ryzen + RX 9070 XT 台式机，以及 Intel Lunar Lake + Arc 集显的笔记本。硬件、显卡和显示输出相关的模块按机器分别设置，其余配置共用。
 
 ## 文档
 

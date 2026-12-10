@@ -23,6 +23,15 @@
 - 主程序用 `lib.getExe`，指定包内程序用 `lib.getExe'`，系统程序可用标准绝对路径。禁止拼接包内的可执行文件路径。
 - 注释用简短英文，在对应代码上一行写单行 `#`。紧接上一段代码时先留空行，文件、属性集或列表开头可直接写。
 
+## 启动顺序
+
+- 会话目标到得比会话本身早。`graphical-session.target` 在合成器发布 socket 之前就已满足，`xdg-desktop-autostart.target` 与合成器并列启动，所以需要 `WAYLAND_DISPLAY` 或 `DISPLAY` 的程序不能靠这些目标和 `After=` 排序，改由合成器自己的 `autostart` 列表启动。launchd 用 `LimitLoadToSessionType` 限定到图形会话，并确认依赖的进程已经就绪。
+- 合成器的 `autostart` 接受命令名，不接受 `.desktop` 路径。按上游注释和示例写，部署后用 `pgrep` 确认进程真的起来了。
+- 桌面文件同时被 `systemd-xdg-autostart-generator` 接管时，生成的单元不带 `Restart`，失败一次整个会话都不再重试。用 `Hidden=true` 的同名覆盖让它不再生成，覆盖经 `xdg.autostart.entries` 声明。
+- 默认 `RestartSec=100ms` 加上 5 次 / 10 秒的启动频率限制，重试型服务会在依赖就绪前把配额用尽，然后永久停止。需要等待外部条件的单元显式设置 `RestartSec` 和 `StartLimitBurst`。
+- 启动顺序只在真实重启后暴露，`switch` 和手动启动都看不出来。改动会话相关配置后重启验证，并检查 `journalctl -b` 里 `Could not find wayland compositor` 这类错误。
+- 上游模块存在启动时序缺陷时，先在配置内覆盖修正，再在 `docs/issues.md` 记录现象、覆盖位置和解除条件。
+
 ## Shell 命令与脚本
 
 - 优先用原生字段，省略无实际作用的长文本和脚本。确需长文本或多命令脚本时独立存放。应用脚本用 `pkgs.writeShellApplication` 和 `runtimeInputs` 声明。

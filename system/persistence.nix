@@ -1,28 +1,10 @@
 {
   config,
   lib,
-  pkgs,
   ...
 }:
 
-let
-  storage = config.disko.devices.bcachefs_filesystems.maxwells-nixos;
-in
 {
-  boot.initrd.systemd.services = lib.mkIf (storage.passwordFile == null) (
-    lib.genAttrs
-      [
-        "unlock-bcachefs--"
-        "unlock-bcachefs-home"
-        "unlock-bcachefs-nix"
-        "unlock-bcachefs-persist"
-      ]
-      (_: {
-        # Skip unlock probes for unencrypted storage.
-        serviceConfig.ExecCondition = lib.mkForce (lib.getExe' pkgs.coreutils "false");
-      })
-  );
-
   users = {
     mutableUsers = false;
     users.maxwell = {

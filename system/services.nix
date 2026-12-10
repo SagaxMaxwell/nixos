@@ -99,7 +99,14 @@
     };
   };
 
-  systemd.user.services.ringboard-listener.environment.RUST_LOG = lib.mkForce "warn";
+  # Umbriel reaches graphical-session.target before WAYLAND_DISPLAY exists, so
+  # the first attempts fail. Relax the retry limits. See issues.md 13.
+  systemd.user.services.ringboard-listener = {
+    environment.RUST_LOG = lib.mkForce "warn";
+    serviceConfig."RestartSec" = "1s";
+    unitConfig."StartLimitBurst" = 60;
+    unitConfig."StartLimitIntervalSec" = 120;
+  };
 
   xdg.portal = {
     enable = true;

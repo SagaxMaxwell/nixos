@@ -1,5 +1,6 @@
 {
   lib,
+  pkgs,
   umbrielExampleConfig,
   ...
 }:
@@ -7,7 +8,19 @@
 {
   programs.umbriel.enable = true;
 
-  home-manager.users.maxwell = { config, ... }: {
+  home-manager.users.maxwell = { config, pkgs, ... }: {
+    # xdg-desktop-autostart.target starts in parallel with the compositor, so the
+    # generated fcitx5 unit runs before WAYLAND_DISPLAY exists. See issues.md 12.
+    xdg.autostart.entries = lib.mkAfter [
+      "${pkgs.writeTextDir "org.fcitx.Fcitx5.desktop" ''
+        [Desktop Entry]
+        Type=Application
+        Name=Fcitx 5
+        Exec=fcitx5
+        Hidden=true
+      ''}/org.fcitx.Fcitx5.desktop"
+    ];
+
     programs.umbriel = {
       enable = true;
 
@@ -20,6 +33,7 @@
           autostart = [
             (lib.getExe config.programs.ghostty.package)
             (lib.getExe config.programs.zen-browser.package)
+            "fcitx5"
           ];
           xwayland_native_resolution = true;
         };
@@ -59,7 +73,6 @@
         appearance = {
           border_width = 0;
           drag_opacity = 0.8;
-          title_bar.mode = "on";
         };
       };
     };

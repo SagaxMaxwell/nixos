@@ -136,6 +136,8 @@
   nixos-rebuild switch --flake path:.#maxwells-nixos --elevate=run0
   ```
 
+  用 `path:.` 而不是 `git+file:.`：激活走 `run0`，root 的 `PATH` 里没有 `git`，Lix 取 HEAD 时以 exit code 254 失败。`path:` 不走 Git，也不需要先把改动提交。若必须用 `git+file:`，先给 root 的 `PATH` 加上 `git` 所在目录。
+
 ## 备用镜像
 
 - Live 缺少 Bcachefs 驱动时，在 x86_64 Linux 构建机的仓库目录构建。用 `result/iso/` 下的 ISO 启动目标机。

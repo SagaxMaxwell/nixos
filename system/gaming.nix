@@ -24,10 +24,7 @@
     desktopSession = "umbriel";
     binaryCache.enable = false;
     tweaks.enable = false;
-    decky-loader = {
-      enable = true;
-      package = pkgs.decky-loader;
-    };
+    decky-loader.enable = true;
   };
 
   services.decky-store-proxy = {

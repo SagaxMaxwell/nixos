@@ -189,16 +189,14 @@
                   anytype
                   ;
 
+                # steamix resolves the binary with lib.getExe, which warns without mainProgram.
                 decky-loader = inputs.jovian.checks.${system}.decky-loader.overrideAttrs (old: {
                   meta = old.meta // {
                     mainProgram = "decky-loader";
                   };
                 });
                 luciole = inputs.luciole.packages.${system}.default;
-                omnidiff = inputs.omnidiff.packages.${system}.default.overrideAttrs (old: {
-                  nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ final.pkg-config ];
-                  buildInputs = (old.buildInputs or [ ]) ++ [ final.oniguruma ];
-                });
+                inherit (inputs.omnidiff.packages.${system}) omnidiff;
                 zed-delta = inputs.delta.packages.${system}.delta;
               })
             ];

@@ -118,7 +118,7 @@ Ghostty 和 Zed 各自声明终端字体回退顺序，当前均为 Monaspace Ne
 | mvs | 查找和选取 nixpkgs 中的历史软件包版本 |
 | Git | 管理版本历史和代码变更 |
 | gh | 在终端操作 GitHub |
-| OmniDiff | 按内容比较文件并提供 Git diff 视图 | Linux 构建额外链接 `pkg-config` 和 Oniguruma，见[问题 01](issues.md) |
+| OmniDiff | 按内容比较文件并提供 Git diff 视图 | macOS 构建需 `pkg-config` 与 Oniguruma，见[问题 01](issues.md) |
 | Rustup | 安装和切换 Rust 工具链 |
 | Bun | 运行 JavaScript 和管理 npm 依赖 |
 | uv | 管理 Python 项目、虚拟环境和包 |
@@ -141,7 +141,7 @@ Ghostty 和 Zed 各自声明终端字体回退顺序，当前均为 Monaspace Ne
 | Python | 运行 Python 脚本 |
 | socat | 连接和转发套接字或其他数据流 |
 | nvtop | 在终端查看 GPU 负载 |
-| ddcutil | 通过 DDC/CI 调整外接显示器 |
+| ddcutil | 通过 DDC/CI 调整外接显示器，仅台式机 |
 | libva-utils | 检查 VA-API 硬件加速能力 |
 | Mesa demos | 验证 OpenGL 等图形功能 |
 | pciutils | 列出和检查 PCI 设备 |
@@ -225,12 +225,12 @@ Herdr 开启 Agent 恢复、pane 历史和 Kitty 图片协议。退出客户端�
 
 | 平台或硬件 | CPU 工具 | GPU 工具 | 风扇工具 | 当前取舍 |
 | --- | --- | --- | --- | --- |
-| Linux 通用 | Watt | LACT | CoolerControl | 本机 NixOS 已声明启用Watt、LACT 和 CoolerControl。Noctalia 的功耗档位入口保留，由 Watt 提供兼容的 PowerProfiles D-Bus 接口。 |
-| AMD | ZenSMU | LACT | — | ZenSMU 用于 Ryzen SMU 遥测和细调。本机日常 CPU 策略由 Watt 管理，RX 9070 XT 启用 AMD OverDrive 以向 LACT 提供调节接口。 |
-| Intel | Linux XTU | Intel Arc Pro Fan Control 或 LACT | — | Linux XTU 是面向 Core Ultra 200S（Arrow Lake-S）的社区工具。Arc Pro Fan Control 面向特定 Arc Pro Battlemage 显卡，LACT 功能取决于显卡和驱动。 |
+| Linux 通用 | Watt | LACT | CoolerControl | 台式机启用 Watt、LACT 和 CoolerControl。笔记本改用 `power-profiles-daemon`，Noctalia 的功耗档位入口仍可用。 |
+| AMD | ZenSMU | LACT | — | ZenSMU 用于 Ryzen SMU 遥测和细调。台式机日常 CPU 策略由 Watt 管理，RX 9070 XT 启用 AMD OverDrive 以向 LACT 提供调节接口。 |
+| Intel | Linux XTU | Intel Arc Pro Fan Control 或 LACT | — | Linux XTU 是面向 Core Ultra 200S（Arrow Lake-S）的社区工具。笔记本的 Lunar Lake 集显不做单独调节。Arc Pro Fan Control 面向特定 Arc Pro Battlemage 显卡，LACT 功能取决于显卡和驱动。 |
 | NVIDIA | — | PenguinBurner 或 LACT | — | PenguinBurner 提供 NVIDIA 调校与按游戏套用配置。LACT 可用控制项随显卡与驱动变化。 |
 
-配置保留默认频率、电压、功耗限制和风扇曲线。厂商专用工具作为选型参考。 CoolerControl 用于受支持的机箱和 CPU 散热风扇。RX 9070 XT 的风扇保持固件默认；如用 LACT 调节这张卡，将 CoolerControl 中对应风扇设为 `Unmanaged`。[CoolerControl GPU 文档](https://docs.coolercontrol.org/devices/gpus)
+配置保留默认频率、电压、功耗限制和风扇曲线。厂商专用工具作为选型参考。 CoolerControl 用于受支持的机箱和 CPU 散热风扇，两台机器都启用。RX 9070 XT 的风扇保持固件默认；如用 LACT 调节这张卡，将 CoolerControl 中对应风扇设为 `Unmanaged`。[CoolerControl GPU 文档](https://docs.coolercontrol.org/devices/gpus)
 
 ## 软件取舍
 

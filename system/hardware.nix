@@ -1,4 +1,4 @@
-{ lib, pkgs, ... }:
+{ pkgs, ... }:
 
 {
   hardware = {
@@ -21,7 +21,6 @@
   ];
 
   # Use zram only.
-  swapDevices = lib.mkForce [ ];
   boot.kernelParams = [
     "zswap.enabled=0"
     "systemd.swap=0"
@@ -31,15 +30,9 @@
     lact.enable = true;
     power-profiles-daemon.enable = false;
     watt.enable = true;
-
-    zram-generator = {
-      enable = true;
-      settings.zram0 = {
-        zram-size = "ram / 2";
-        compression-algorithm = "zstd";
-      };
-    };
   };
+
+  zramSwap.enable = true;
 
   programs.coolercontrol.enable = true;
   systemd.oomd.enableUserSlices = true;
