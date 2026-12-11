@@ -225,7 +225,7 @@ Herdr 开启 Agent 恢复、pane 历史和 Kitty 图片协议。退出客户端�
 
 | 平台或硬件 | CPU 工具 | GPU 工具 | 风扇工具 | 当前取舍 |
 | --- | --- | --- | --- | --- |
-| Linux 通用 | Watt | LACT | CoolerControl | 台式机启用 Watt、LACT 和 CoolerControl。笔记本改用 `power-profiles-daemon`，Noctalia 的功耗档位入口仍可用。 |
+| Linux 通用 | Watt | LACT | CoolerControl | 两台机器都启用 Watt 和 CoolerControl，`power-profiles-daemon` 关闭。Watt 自带 `net.hadess.PowerProfiles` 的 D-Bus 接口，Noctalia 的功耗档位入口仍可用。LACT 只在台式机启用，笔记本的 Lunar Lake 集显没有可调项。 |
 | AMD | ZenSMU | LACT | — | ZenSMU 用于 Ryzen SMU 遥测和细调。台式机日常 CPU 策略由 Watt 管理，RX 9070 XT 启用 AMD OverDrive 以向 LACT 提供调节接口。 |
 | Intel | Linux XTU | Intel Arc Pro Fan Control 或 LACT | — | Linux XTU 是面向 Core Ultra 200S（Arrow Lake-S）的社区工具。笔记本的 Lunar Lake 集显不做单独调节。Arc Pro Fan Control 面向特定 Arc Pro Battlemage 显卡，LACT 功能取决于显卡和驱动。 |
 | NVIDIA | — | PenguinBurner 或 LACT | — | PenguinBurner 提供 NVIDIA 调校与按游戏套用配置。LACT 可用控制项随显卡与驱动变化。 |

@@ -17,20 +17,30 @@
 
 - 按功能集中设置，例如 `programs = { foo.enable = true; bar.enable = true; };`。能用一个属性集时直接合并，合并已有数据用 `//`，合并模块定义用 `lib.mkMerge`。
 - 固定配置逐项写，派生数据可映射。需要复用时，跨块值放文件顶部，块内值用局部 `let … in`，单次短表达式就地写。独立配置各自展开，终端各自声明 `fontFallbacks`。
+- 一个目录一项职责，一个文件一项配置。派生值、读取逻辑和配置样例写在使用它的文件里，不定义成跨文件变量，也不通过 `specialArgs` 传给别的文件；确需共享时用 Nix 模块选项。一个文件里出现两项互不相关的配置时拆成两个文件。
 - 同名赋值用 `inherit foo;` 或 `inherit (source) foo;`。
 - 多层连续调用用正向管道，如 `file |> builtins.readFile |> builtins.fromJSON`。单次调用用 `f x`。
 - 普通条件用 `if … then … else …`，条件列表用 `lib.optional` 或 `lib.optionals`，条件模块用 `lib.mkIf`。仅在需要调整优先级时用 `lib.mkDefault` 或 `lib.mkForce`。
 - 主程序用 `lib.getExe`，指定包内程序用 `lib.getExe'`，系统程序可用标准绝对路径。禁止拼接包内的可执行文件路径。
 - 注释用简短英文，在对应代码上一行写单行 `#`。紧接上一段代码时先留空行，文件、属性集或列表开头可直接写。
 
-## 启动顺序
+## 自启动
 
-- 会话目标到得比会话本身早。`graphical-session.target` 在合成器发布 socket 之前就已满足，`xdg-desktop-autostart.target` 与合成器并列启动，所以需要 `WAYLAND_DISPLAY` 或 `DISPLAY` 的程序不能靠这些目标和 `After=` 排序，改由合成器自己的 `autostart` 列表启动。launchd 用 `LimitLoadToSessionType` 限定到图形会话，并确认依赖的进程已经就绪。
-- 合成器的 `autostart` 接受命令名，不接受 `.desktop` 路径。按上游注释和示例写，部署后用 `pgrep` 确认进程真的起来了。
-- 桌面文件同时被 `systemd-xdg-autostart-generator` 接管时，生成的单元不带 `Restart`，失败一次整个会话都不再重试。用 `Hidden=true` 的同名覆盖让它不再生成，覆盖经 `xdg.autostart.entries` 声明。
-- 默认 `RestartSec=100ms` 加上 5 次 / 10 秒的启动频率限制，重试型服务会在依赖就绪前把配额用尽，然后永久停止。需要等待外部条件的单元显式设置 `RestartSec` 和 `StartLimitBurst`。
-- 启动顺序只在真实重启后暴露，`switch` 和手动启动都看不出来。改动会话相关配置后重启验证，并检查 `journalctl -b` 里 `Could not find wayland compositor` 这类错误。
-- 上游模块存在启动时序缺陷时，先在配置内覆盖修正，再在 `docs/issues.md` 记录现象、覆盖位置和解除条件。
+自启动按依赖关系分成四类，逐类归位。只用 Umbriel 原生支持的入口，不叠加多套机制。
+
+| 类别 | 入口 | 当前对象 |
+| --- | --- | --- |
+| 桌面应用与托盘 | Umbriel `general.autostart` | Ghostty、Zen、Fcitx5、Steam、NetBird 托盘 |
+| 会话后台服务 | `systemd.user.services`，绑定 `umbriel-session.target` | Noctalia、Ringboard 监听器、HyperColor |
+| 普通用户服务 | `systemd.user.services`，绑定 `default.target` | Ringboard 服务端、同步与下载任务 |
+| 系统服务 | NixOS 原生服务模块或 `systemd.services` | NetBird 守护进程、sing-box、containerd |
+
+- 桌面应用写进 `general.autostart` 的命令名，参数按 shell 语法直接写。关闭 `xdg.autostart` 生成器，不用 `xdg.autostart.entries`，不用应用自身的自启动字段，也不从包内桌面文件里取启动项。
+- 会话服务同时声明 `wantedBy`、`after` 和 `partOf`，三者都指向 `umbriel-session.target`。Umbriel 先发布显示变量，再通过 `Type=notify` 上报就绪，之后才带起这些单元。
+- 不要写 `after = [ "graphical-session.target" ]`，也不要用 `wants`、`wantedBy` 或 `bindsTo` 指向它。该目标先于合成器满足，指向它的单元会在显示环境就绪前运行，见[问题 12](issues.md)和[问题 13](issues.md)。
+- 需要重启策略、就绪通知或 `systemctl --user` 管理的进程才写成服务；能由 Umbriel 直接拉起的程序不额外包一层服务。
+- 上游模块把某项配置当作自启动处理时，用它的原生开关关掉，自己再按上面的类别声明。
+- 修改会话配置后重新登录或重启，用 `journalctl --user -b` 核对启动顺序和显示环境。
 
 ## Shell 命令与脚本
 

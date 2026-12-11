@@ -1,7 +1,4 @@
-{
-  osConfig,
-  ...
-}:
+{ ... }:
 
 {
   imports = [
@@ -19,14 +16,6 @@
     userDirs = {
       enable = true;
       createDirectories = true;
-    };
-
-    # Start the tray with the session. Apps that need the full environment start from Umbriel.
-    autostart = {
-      enable = true;
-      entries = [
-        "${osConfig.services.netbird.clients.default.wrapper}/share/applications/netbird.desktop"
-      ];
     };
   };
 }

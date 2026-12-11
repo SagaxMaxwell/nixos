@@ -1,31 +1,23 @@
 {
   lib,
-  pkgs,
-  umbrielExampleConfig,
   ...
 }:
 
 {
   programs.umbriel.enable = true;
 
-  home-manager.users.maxwell = { config, pkgs, ... }: {
-    # xdg-desktop-autostart.target starts in parallel with the compositor, so the
-    # generated fcitx5 unit runs before WAYLAND_DISPLAY exists. See issues.md 12.
-    xdg.autostart.entries = lib.mkAfter [
-      "${pkgs.writeTextDir "org.fcitx.Fcitx5.desktop" ''
-        [Desktop Entry]
-        Type=Application
-        Name=Fcitx 5
-        Exec=fcitx5
-        Hidden=true
-      ''}/org.fcitx.Fcitx5.desktop"
-    ];
+  # Umbriel owns every autostart entry. The XDG generator would start desktop
+  # files before the compositor publishes its display sockets. See issues.md 12.
+  xdg.autostart = {
+    enable = lib.mkForce false;
+    install = false;
+  };
 
+  home-manager.users.maxwell = { config, osConfig, ... }: {
     programs.umbriel = {
       enable = true;
 
-      # Extend the upstream starting configuration.
-      settings = lib.recursiveUpdate umbrielExampleConfig {
+      settings = {
         keybinds."Mod+Return".action = "spawn ${lib.getExe config.programs.ghostty.package}";
 
         # Umbriel starts these after publishing the session environment.
@@ -34,6 +26,8 @@
             (lib.getExe config.programs.ghostty.package)
             (lib.getExe config.programs.zen-browser.package)
             "fcitx5"
+            "steam"
+            "env WEBKIT_DISABLE_DMABUF_RENDERER=1 ${lib.getExe' osConfig.services.netbird.clients.default.wrapper "netbird-ui"}"
           ];
           xwayland_native_resolution = true;
         };

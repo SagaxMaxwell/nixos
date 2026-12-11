@@ -1,8 +1,13 @@
-{ pkgs, ... }:
-
 {
   imports = [
     ./system/base.nix
+    ./system/boot.nix
+    ./system/kernel.nix
+    ./system/locale.nix
+    ./system/network.nix
+    ./system/nix.nix
+    ./system/shell.nix
+    ./system/users.nix
     ./system/fonts.nix
     ./noctalia
     ./system/input.nix
@@ -13,17 +18,4 @@
     ./system/sing-box.nix
     ./system/virtualisation.nix
   ];
-
-  nixpkgs.config = {
-    allowUnfree = true;
-    permittedInsecurePackages = [ "ventoy-1.1.18" ];
-  };
-
-  boot.kernelPackages = pkgs.cachyosKernels.linuxPackages-cachyos-latest;
-  programs = {
-    nix-ld.enable = true;
-    nushell.enable = true;
-  };
-  users.defaultUserShell = pkgs.nushell;
-  environment.shells = [ pkgs.nushell ];
 }

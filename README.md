@@ -17,11 +17,18 @@
 | 路径 | 用途 |
 | --- | --- |
 | [`flake.nix`](flake.nix) | Flake 输入、软件源、检查项、系统配置与安装镜像 |
-| [`configuration.nix`](configuration.nix) | 完整系统模块、内核与用户 Shell |
-| [`system/base.nix`](system/base.nix) | 启动、账号、网络和 Nix 设置 |
+| [`configuration.nix`](configuration.nix) | 系统模块导入 |
+| [`system/base.nix`](system/base.nix) | 硬件配置、Disko、持久化与 `stateVersion` |
+| [`system/nix.nix`](system/nix.nix) | Lix、GC、远程缓存、nixpkgs 与 `nix-ld` |
+| [`system/boot.nix`](system/boot.nix) | systemd-boot 与临时目录 |
+| [`system/kernel.nix`](system/kernel.nix) | CachyOS 内核 |
+| [`system/locale.nix`](system/locale.nix) | 时区与区域设置 |
+| [`system/network.nix`](system/network.nix) | 主机名、NetworkManager 与 nftables |
+| [`system/shell.nix`](system/shell.nix) | Nushell |
+| [`system/users.nix`](system/users.nix) | 用户账号、run0 与 sudo |
 | [`hardware-configuration.nix`](hardware-configuration.nix) | 当前主机的 initrd 驱动和硬件探测结果 |
 | [`home.nix`](home.nix) | maxwell 的 Home Manager 入口 |
-| [`system/`](system/) | Disko 与持久化、字体、硬件、输入法、服务、监控、游戏和虚拟化 |
+| [`system/`](system/) | 字体、输入、硬件、服务、监控、游戏、虚拟化和 sing-box |
 | [`system/sing-box.nix`](system/sing-box.nix) | sing-box 开机启动，从私有 airport 仓库读取配置 |
 | [`apps/`](apps/) | 桌面、终端、开发和 Agent 应用 |
 | [`editor/`](editor/) | Fresh、Zed、格式化器和语言服务 |

@@ -1,0 +1,62 @@
+{
+  lib,
+  pkgs,
+  ...
+}:
+
+{
+  nix = {
+    package = pkgs.lix;
+    settings = {
+      experimental-features = [
+        "nix-command"
+        "flakes"
+        "pipe-operator"
+        "auto-allocate-uids"
+        "cgroups"
+        "daemon-trust-override"
+      ];
+      use-xdg-base-directories = true;
+      http3 = true;
+      http2 = true;
+      http-connections = 50;
+      download-attempts = 10;
+      initial-connect-timeout = 5;
+      max-connect-timeout = 60;
+      stalled-download-timeout = 300;
+      keep-going = true;
+      max-substitution-jobs = 32;
+      substituters = lib.mkAfter [
+        "https://cache.lantian.pub/lantian"
+        "https://nix-community.cachix.org"
+        "https://cache.numtide.com"
+      ];
+      trusted-public-keys = lib.mkAfter [
+        "lantian:WVGO7vsRMSEN+h7Lp7kv6SAmrkEXgUGbbXm7jMDjBuQ="
+        "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
+        "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
+      ];
+      require-sigs = true;
+    };
+
+    gc = {
+      automatic = true;
+      dates = "weekly";
+      options = "--delete-older-than 30d";
+      randomizedDelaySec = "1h";
+    };
+
+    optimise = {
+      automatic = true;
+      dates = [ "weekly" ];
+    };
+  };
+
+  nixpkgs.config = {
+    allowUnfree = true;
+    permittedInsecurePackages = [ "ventoy-1.1.18" ];
+  };
+
+  # Run dynamically linked binaries that are not packaged for Nix.
+  programs.nix-ld.enable = true;
+}

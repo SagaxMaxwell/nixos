@@ -116,7 +116,7 @@
         shell.panel.transparency_mode = "glass";
 
         desktop_widgets.enabled = false;
-        lockscreen_widgets.enabled = false;
+        lockscreen_widgets.enabled = true;
       };
     };
 

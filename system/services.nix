@@ -8,6 +8,10 @@
   security.rtkit.enable = true;
 
   services = {
+    openssh.enable = true;
+    resolved.enable = true;
+    chrony.enable = true;
+
     netbird = {
       enable = true;
       ui.enable = true;
@@ -99,13 +103,15 @@
     };
   };
 
-  # Umbriel reaches graphical-session.target before WAYLAND_DISPLAY exists, so
-  # the first attempts fail. Relax the retry limits. See issues.md 13.
   systemd.user.services.ringboard-listener = {
+    after = lib.mkForce [
+      "ringboard-server.service"
+      "umbriel-session.target"
+    ];
+    bindsTo = lib.mkForce [ ];
+    partOf = [ "umbriel-session.target" ];
+    wantedBy = lib.mkForce [ "umbriel-session.target" ];
     environment.RUST_LOG = lib.mkForce "warn";
-    serviceConfig."RestartSec" = "1s";
-    unitConfig."StartLimitBurst" = 60;
-    unitConfig."StartLimitIntervalSec" = 120;
   };
 
   xdg.portal = {

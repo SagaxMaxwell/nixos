@@ -126,8 +126,6 @@
       };
 
       nixosConfigurations.maxwells-nixos = lib.nixosSystem {
-        specialArgs.umbrielExampleConfig =
-          "${inputs.umbriel}/examples/config.toml" |> builtins.readFile |> builtins.fromTOML;
         modules = [
           ./configuration.nix
           inputs.disko.nixosModules.disko

@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 
 {
   hardware = {
@@ -26,10 +26,23 @@
     "systemd.swap=0"
   ];
   services = {
-    hypercolor.enable = true;
+    hypercolor = {
+      enable = true;
+      autoStart = false;
+    };
     lact.enable = true;
     power-profiles-daemon.enable = false;
     watt.enable = true;
+  };
+
+  systemd.user.services.hypercolor = {
+    after = lib.mkForce [
+      "dbus.socket"
+      "umbriel-session.target"
+    ];
+    wants = lib.mkForce [ ];
+    partOf = [ "umbriel-session.target" ];
+    wantedBy = [ "umbriel-session.target" ];
   };
 
   zramSwap.enable = true;

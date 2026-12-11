@@ -13,7 +13,7 @@ Home Manager 声明 XDG 用户目录，激活时补建缺失的目录，例如 `
 | 范围 | 当前配置 |
 | --- | --- |
 | 主机名称 | 显示名称为 `Maxwell's NixOS`，网络主机名为 `maxwells-nixos` |
-| Nix | Lix，启用 `nix-command`、`flakes`、`pipe-operator`、`auto-allocate-uids`、`cgroups` 和 `daemon-trust-override`。默认拒绝裸 URL，启用 `nix-ld`、XDG 基础目录、HTTP/2 和 HTTP/3。下载重试 10 次，首次连接超时 5 秒，最长连接超时 60 秒，停滞 300 秒后重试，构建失败后继续其余任务 |
+| Nix | Lix，启用 `nix-command`、`flakes`、`pipe-operator`、`auto-allocate-uids`、`cgroups` 和 `daemon-trust-override`。启用 `nix-ld`、XDG 基础目录、HTTP/2 和 HTTP/3。下载重试 10 次，首次连接超时 5 秒，最长连接超时 60 秒，停滞 300 秒后重试，构建失败后继续其余任务 |
 | Store 清理 | 每周清理超过 30 天的旧内容，随机延迟最多 1 小时，每周优化 store |
 | 启动 | CachyOS 内核，`systemd-boot` 保留最多 10 代，开机清理临时目录 |
 | 磁盘 | Disko 创建 Bcachefs，四个子卷共用全文件系统 `zstd:1` 策略，每月 scrub。UEFI 启动分区为 FAT32 |
@@ -23,7 +23,7 @@ Home Manager 声明 XDG 用户目录，激活时补建缺失的目录，例如 `
 | 输入法与字体 | Fcitx5 + Rime Ice。词库更新后若未生效，在 Fcitx5 中选择「重新部署」。[`system/fonts.nix`](../system/fonts.nix) 管理字体、回退和 Fontconfig |
 | 硬件与虚拟化 | 台式机使用 AMDGPU initrd/OpenCL 和 `ddcutil`，笔记本使用 Intel media driver 与 `vpl-gpu-rt`。两者都启用 HyperColor、libva-utils、Mesa demos、nvtop、pciutils 和 Vulkan 工具。Podman、containerd、buildkit、cloud-hypervisor 和 gVisor |
 
-台式机的 CPU 功耗策略由 Watt 管理，GPU 功耗使用 LACT；笔记本使用 `power-profiles-daemon`，没有独立 GPU 调节。两台的机箱和 CPU 散热风扇由 CoolerControl 管理。工具适用范围见 [应用清单](apps.md#功耗管理)。
+台式机和笔记本的 CPU 功耗策略都由 Watt 管理，`power-profiles-daemon` 关闭，避免两个管理器争用同一套接口。GPU 功耗在台式机使用 LACT，笔记本没有独立 GPU 调节。两台的机箱和 CPU 散热风扇由 CoolerControl 管理。工具适用范围见 [应用清单](apps.md#功耗管理)。
 
 ### 根目录与持久化
 
@@ -41,7 +41,7 @@ Home Manager 声明 XDG 用户目录，激活时补建缺失的目录，例如 `
 
 ### Umbriel 与 Noctalia
 
-Umbriel 使用 Wayland，以其上游起始文件为基础配置窗口布局和显示输出，并开启跟随应用装饰偏好的标题栏。Noctalia Greeter 默认进入 Umbriel。Ghostty、Zen 和 fcitx5 由 Umbriel 在会话环境发布后启动，NetBird 托盘通过 XDG 自启动。fcitx5 的桌面文件用 `Hidden=true` 覆盖丢弃自动生成的会话单元，原因见[问题 12](issues.md)。Noctalia 服务跟随 `umbriel-session.target`，与合成器同时发布显示变量。HyperColor 使用官方 NixOS 模块管理用户服务与设备权限。
+Umbriel 使用 Wayland，并统一管理会话自启动。桌面应用和托盘写进 `general.autostart`，由 Umbriel 发布显示变量并上报就绪后拉起，XDG 自启动生成器已关闭。需要重启策略或就绪通知的会话服务（Noctalia、Ringboard 监听器、HyperColor）写成用户服务，绑定 `umbriel-session.target`。Ringboard 服务端与系统服务不依赖图形会话。分类规则见[规范](nix-style.md#自启动)。
 
 | 项目 | 设置 |
 | --- | --- |
@@ -71,7 +71,7 @@ NetworkManager 使用 iwd，DNS 由 systemd-resolved 管理。系统启用 BBR/F
 | InfluxDB | `127.0.0.1:8086` |
 | OpenSSH | 默认 `22/tcp`，由模块配置防火墙 |
 | sing-box | systemd 开机启动。TUN、代理与分流按私有 airport 仓库的 Linux 配置运行，分组选用、健康检查地址和规则集都在该配置文件内 |
-| NetBird | 后台由 systemd 开机启动，托盘由 Home Manager 随图形会话启动 |
+| NetBird | 后台由 systemd 开机启动，托盘由 Umbriel 会话自启动 |
 
 NetBird 开启 DNS、IPv6、客户端和服务端路由，按需连接关闭。内置 SSH 开启 JWT 验证、root、SFTP 和双向端口转发，访问权限及公网出口由管理后台分配。首次连接需要登录。NixOS 模块生成只读的 `50-nixos.json`，服务启动前将它合并到 NetBird 的可写运行配置中。
 
