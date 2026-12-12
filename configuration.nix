@@ -14,7 +14,8 @@
     ./system/gaming.nix
     ./system/hardware.nix
     ./system/monitoring.nix
-    ./system/services.nix
+    ./system/audio.nix
+    ./system/flatpak.nix
     ./system/sing-box.nix
     ./system/virtualisation.nix
   ];

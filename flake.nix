@@ -78,54 +78,12 @@
   };
 
   outputs =
-    inputs@{ self, nixpkgs, ... }:
+    inputs@{ nixpkgs, ... }:
     let
       inherit (nixpkgs) lib;
       system = "x86_64-linux";
-    in
-    {
-      formatter.${system} = nixpkgs.legacyPackages.${system}.nixfmt;
 
-      devShells.${system}.default =
-        let
-          pkgs = nixpkgs.legacyPackages.${system};
-          mkShell = pkgs.mkShell.override {
-            stdenv = pkgs.stdenvAdapters.useMoldLinker pkgs.stdenv;
-          };
-        in
-        mkShell { };
-
-      checks.${system} =
-        let
-          config = self.nixosConfigurations.maxwells-nixos.config;
-          home = config.home-manager.users.maxwell;
-        in
-        {
-          disko-layout = config.system.build.destroyFormatMount;
-          noctalia-config = home.xdg.configFile."noctalia/config.toml".source;
-        };
-
-      packages.${system} = {
-        inherit (inputs.disko.packages.${system}) disko;
-        installer = self.nixosConfigurations.bcachefs-installer.config.system.build.isoImage;
-      };
-
-      nixosConfigurations.bcachefs-installer = lib.nixosSystem {
-        modules = [
-          "${nixpkgs}/nixos/modules/installer/cd-dvd/installation-cd-minimal.nix"
-          ({ pkgs, ... }: {
-            nixpkgs.hostPlatform = system;
-            boot.supportedFilesystems.bcachefs = true;
-            networking = {
-              wireless.enable = lib.mkForce false;
-              networkmanager.enable = true;
-            };
-            nix.package = pkgs.lix;
-          })
-        ];
-      };
-
-      nixosConfigurations.maxwells-nixos = lib.nixosSystem {
+      desktop = lib.nixosSystem {
         modules = [
           ./configuration.nix
           inputs.disko.nixosModules.disko
@@ -140,63 +98,7 @@
               inputs.nix-cachyos-kernel.overlays.pinned
               inputs.umbriel.overlays.default
               inputs.steamix.overlays.default
-              (final: _: {
-                inherit (inputs.llm-agents.packages.${system}) gascity kitesurf;
-                inherit (inputs.mcp-servers-nix.packages.${system}) chrome-devtools-mcp;
-                inherit (inputs.multiverse.packages.${system}) mvs;
-                inherit (inputs) artcnn-src mpv-jumpskip-src;
-
-                lapse =
-                  let
-                    src = final.fetchurl {
-                      url = "https://github.com/Schwponaco-org/lapse/releases/download/v2.6.0/lapse-linux-musl-amd64";
-                      hash = "sha256-wm4fRNApGRLh0kOYsdZq5uiluQw9knyjWLnAPLXGuFw=";
-                    };
-                  in
-                  final.writeShellApplication {
-                    name = "lapse";
-                    text = ''
-                      exec ${final.musl}/lib/ld-musl-x86_64.so.1 ${src} "$@"
-                    '';
-                  };
-
-                material-osc = final.fetchzip {
-                  url = "https://github.com/brahmkshatriya/material-osc/releases/download/0.0.15/material-osc.zip";
-                  hash = "sha256-/9VhLMj3XY7vSH2NPQgi1XNXJvMEN4Uh/IzxjJeYY64=";
-                  stripRoot = false;
-                };
-                opengrep = final.stdenvNoCC.mkDerivation (finalAttrs: {
-                  pname = "opengrep";
-                  version = "2.1.0";
-                  src = final.fetchurl {
-                    url = "https://github.com/opengrep/opengrep/releases/download/v${finalAttrs.version}/opengrep_linux_x86";
-                    hash = "sha256-1qaKhMAaPY7pM/YIR97PG00P13kaJoM7MrlZIrryiXQ=";
-                  };
-                  dontUnpack = true;
-                  dontStrip = true;
-                  installPhase = ''install -Dm755 "$src" "$out/bin/opengrep"'';
-                  meta.mainProgram = "opengrep";
-                });
-                inherit (inputs.vibex.packages.${system}) vibex;
-
-                inherit
-                  (import inputs.anytype-nixpkgs {
-                    inherit system;
-                    inherit (final) config;
-                  })
-                  anytype
-                  ;
-
-                # steamix resolves the binary with lib.getExe, which warns without mainProgram.
-                decky-loader = inputs.jovian.checks.${system}.decky-loader.overrideAttrs (old: {
-                  meta = old.meta // {
-                    mainProgram = "decky-loader";
-                  };
-                });
-                luciole = inputs.luciole.packages.${system}.default;
-                inherit (inputs.omnidiff.packages.${system}) omnidiff;
-                zed-delta = inputs.delta.packages.${system}.delta;
-              })
+              (import ./overlays.nix { inherit inputs system; })
             ];
             home-manager = {
               useGlobalPkgs = true;
@@ -212,6 +114,59 @@
             };
           }
         ];
+      };
+
+      installer = lib.nixosSystem {
+        modules = [
+          "${nixpkgs}/nixos/modules/installer/cd-dvd/installation-cd-minimal.nix"
+          ({ pkgs, ... }: {
+            nixpkgs.hostPlatform = system;
+            boot.supportedFilesystems.bcachefs = true;
+            networking = {
+              wireless.enable = lib.mkForce false;
+              networkmanager.enable = true;
+            };
+            nix.package = pkgs.lix;
+          })
+        ];
+      };
+    in
+    {
+      formatter.${system} = nixpkgs.legacyPackages.${system}.nixfmt;
+
+      devShells.${system}.default =
+        let
+          pkgs = nixpkgs.legacyPackages.${system};
+          mkShell = pkgs.mkShell.override {
+            stdenv = pkgs.stdenvAdapters.useMoldLinker pkgs.stdenv;
+          };
+        in
+        mkShell { };
+
+      checks.${system} =
+        let
+          inherit (desktop) config pkgs;
+          home = config.home-manager.users.maxwell;
+          umbrielConfig = pkgs.runCommand "umbriel-config" { } ''
+            ${lib.getExe pkgs.umbriel} config validate -c ${home.xdg.configFile."umbriel/config.toml".source}
+            touch "$out"
+          '';
+        in
+        {
+          disko-layout = config.system.build.destroyFormatMount;
+          noctalia-config = home.xdg.configFile."noctalia/config.toml".source;
+          umbriel-config = umbrielConfig;
+        };
+
+      packages.${system} = {
+        inherit (inputs.disko.packages.${system}) disko;
+        installer = installer.config.system.build.isoImage;
+      };
+
+      nixosConfigurations = {
+        maxwells-nixos = desktop;
+
+        bcachefs-installer = installer;
       };
     };
 }

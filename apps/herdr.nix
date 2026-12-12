@@ -7,23 +7,13 @@
 
 let
   nushell = lib.getExe config.programs.nushell.package;
-
+  codexHook = config.programs.herdr.package + "/share/herdr/integrations/codex/herdr-agent-state.sh";
 in
 {
-  home = {
-    packages = [
-      pkgs.herdr-desktop
-      pkgs.herdr-core
-    ];
-
-    file = {
-      ".codex/herdr-agent-state.sh".source =
-        "${config.programs.herdr.package}/share/herdr/integrations/codex/herdr-agent-state.sh";
-
-      "${config.programs.pi-coding-agent.configDir}/extensions/herdr-agent-state.ts".source =
-        "${config.programs.herdr.package}/share/herdr/integrations/pi/herdr-agent-state.ts";
-    };
-  };
+  home.packages = [
+    pkgs.herdr-desktop
+    pkgs.herdr-core
+  ];
 
   xdg.configFile."herdr-core/config.toml".source =
     (pkgs.formats.toml { }).generate "herdr-core.toml"
@@ -64,7 +54,7 @@ in
           hooks = [
             {
               type = "command";
-              command = "${lib.getExe pkgs.bash} '${config.home.homeDirectory}/.codex/herdr-agent-state.sh' session";
+              command = "${lib.getExe pkgs.bash} ${lib.escapeShellArg (toString codexHook)} session";
               timeout = 10;
             }
           ];

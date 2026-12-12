@@ -4,7 +4,7 @@
 
 ## 系统与桌面
 
-同一份配置用于两台机器：AMD Ryzen + RX 9070 XT 台式机，以及 Intel Lunar Lake + Arc 集显的笔记本。两台的硬件、显卡和显示输出分别设置，其余配置共用。
+本机使用 AMD Ryzen 与 RX 9070 XT，配置输出为 `maxwells-nixos`。显卡由[硬件模块](../system/hardware.nix)设置，显示输出由 [Umbriel 模块](../noctalia/umbriel.nix)设置。
 
 NixOS 管理系统服务和硬件，Home Manager 管理用户环境。两者的 `stateVersion` 均为 `26.11`，用于确定数据兼容行为。
 
@@ -19,11 +19,11 @@ Home Manager 声明 XDG 用户目录，激活时补建缺失的目录，例如 `
 | 磁盘 | Disko 创建 Bcachefs，四个子卷共用全文件系统 `zstd:1` 策略，每月 scrub。UEFI 启动分区为 FAT32 |
 | 内存 | 交换空间为内存一半的 zram，压缩算法为 `zstd`，启用 systemd-oomd |
 | 启动压缩 | 系统和安装镜像的 initrd 使用 nixpkgs 默认 Zstd，安装镜像的 SquashFS 使用默认 Zstd 19 级 |
-| 系统服务 | PipeWire、GVFS、GNOME Keyring、fwupd、rtkit、nftables 和 run0。journald 持久化，最多 1 GiB，保留 30 天 |
+| 系统服务 | PipeWire、GVFS、GNOME Keyring、fwupd、rtkit、nftables 和 run0。fwupd 随原生定时器刷新固件数据库。journald 持久化，最多 1 GiB，保留 30 天 |
 | 输入法与字体 | Fcitx5 + Rime Ice。词库更新后若未生效，在 Fcitx5 中选择「重新部署」。[`system/fonts.nix`](../system/fonts.nix) 管理字体、回退和 Fontconfig |
-| 硬件与虚拟化 | 台式机使用 AMDGPU initrd/OpenCL 和 `ddcutil`，笔记本使用 Intel media driver 与 `vpl-gpu-rt`。两者都启用 HyperColor、libva-utils、Mesa demos、nvtop、pciutils 和 Vulkan 工具。Podman、containerd、buildkit、cloud-hypervisor 和 gVisor |
+| 硬件与虚拟化 | 使用 AMDGPU initrd/OpenCL 和 `ddcutil`，启用 HyperColor、libva-utils、Mesa demos、nvtop、pciutils 和 Vulkan 工具。Podman、containerd、buildkit、cloud-hypervisor 和 gVisor |
 
-台式机和笔记本的 CPU 功耗策略都由 Watt 管理，`power-profiles-daemon` 关闭，避免两个管理器争用同一套接口。GPU 功耗在台式机使用 LACT，笔记本没有独立 GPU 调节。两台的机箱和 CPU 散热风扇由 CoolerControl 管理。工具适用范围见 [应用清单](apps.md#功耗管理)。
+CPU 功耗策略由 Watt 管理，GPU 功耗由 LACT 管理，机箱和 CPU 散热风扇由 CoolerControl 管理。工具适用范围见 [应用清单](apps.md#功耗管理)。
 
 ### 根目录与持久化
 
@@ -37,24 +37,28 @@ Home Manager 声明 XDG 用户目录，激活时补建缺失的目录，例如 `
 
 安装后可用 `cat /sys/fs/bcachefs/*/options/compression` 查看 Bcachefs 的写入压缩策略，用 `zramctl` 查看交换空间算法。
 
-机器 ID、SSH 主机密钥、网络设置、日志和容器状态由 [EYD 保留清单](../system/persistence.nix) 保留。密码哈希仍位于 `/persist/secrets/maxwell-password`。`retain = 0` 保留所有旧档，暂不自动删除 `/oldroot` 里的历史内容。
+机器 ID、SSH 主机密钥、网络设置、指纹模板、日志和容器状态由 [EYD 保留清单](../system/persistence.nix) 保留。密码哈希仍位于 `/persist/secrets/maxwell-password`。`retain = 0` 保留所有旧档，暂不自动删除 `/oldroot` 里的历史内容。
 
 ### Umbriel 与 Noctalia
 
-Umbriel 使用 Wayland，并统一管理会话自启动。桌面应用和托盘写进 `general.autostart`，由 Umbriel 发布显示变量并上报就绪后拉起，XDG 自启动生成器已关闭。需要重启策略或就绪通知的会话服务（Noctalia、Ringboard 监听器、HyperColor）写成用户服务，绑定 `umbriel-session.target`。Ringboard 服务端与系统服务不依赖图形会话。分类规则见[规范](nix-style.md#自启动)。
+Umbriel 使用 Wayland，并统一管理会话自启动。桌面应用和托盘写进 `general.autostart`，由 Umbriel 发布显示变量并上报就绪后拉起，XDG 自启动生成器已关闭。需要重启策略或就绪通知的会话服务（Noctalia、Ringboard 监听器、HyperColor）写成用户服务，绑定 `umbriel-session.target`。Ringboard 服务端随 systemd 用户的 `default.target` 启动。Wayland 监听器在 Umbriel 会话就绪后直接启动。分类规则见[规范](nix-style.md#自启动)。
 
 | 项目 | 设置 |
 | --- | --- |
-| 快捷键 | `Super+Enter` 启动 Ghostty；`Super` 启动器；`Ctrl+Space` 切换 US 与 Rime |
+| 快捷键 | 恢复 Umbriel 的完整起始键位。`Super+Enter` 启动 Ghostty，`Super` 打开启动器，`Super+Q` 关闭窗口，`Super+数字` 切换工作区，`Ctrl+Space` 切换 US 与 Rime |
 | 布局 | `scrolling`，默认宽度比例 `0.7`，预设 `[0.5, 0.7, 0.9]`，窗口间距 `8px`，边框 `0px`，四侧外边距以 `-8` 抵消 |
-| 显示输出 | 台式机 Philips 32M2N8900X 使用 `3840x2160@240`、全屏 VRR、HDR、EDID 色彩配置和 sRGB SDR；笔记本 `eDP-1` 为 `1920x1200@120`，使用 EDID 色彩配置 |
+| 显示输出 | 台式机 Philips 32M2N8900X 使用 `3840x2160@240`、全屏 VRR、HDR、EDID 色彩配置和 sRGB SDR |
 | 状态栏 | 顶部、智能隐藏、不占位，开启接触阴影。控制中心在最右侧 |
 | Dock | 右侧、智能隐藏、不占位 |
 | 主题与透明度 | 壁纸取色，自动切换主题，深色使用纯黑，面板使用玻璃效果，背景不透明度 0.8 |
 | 闲置 | 15 分钟锁屏，20 分钟熄屏，25 分钟锁定并挂起 |
 | 壁纸 | 启动过渡动画；图片每 15 分钟随机轮换并递归读取目录 |
-| 小组件 | 桌面与锁屏小组件均关闭。位置字段是固定像素坐标，不随分辨率换算 |
+| 小组件 | 桌面与锁屏小组件均关闭。激活时清除 Noctalia 已保存的这两类小组件设置 |
 | Luciole | Umbriel 的文件选择器，也是目录和回收站的默认应用。浏览器和选择器均开启预览，缩略图策略为 `local` |
+
+[Umbriel 模块](../noctalia/umbriel.nix)通过原生 `include.files` 加载锁定版本的起始配置，并在同一份声明中覆盖本机的显示输出、布局、外观、自启动和 Ghostty 快捷键。
+
+Noctalia Greeter 和锁屏均启用指纹认证。首次使用时运行 `run0 fprintd-enroll maxwell` 录入指纹。
 
 插件只启用 Noctalia 官方 Git 源并跟随官方更新。当前启用的插件与对应运行时见 [`noctalia/plugins.nix`](../noctalia/plugins.nix)，录屏使用 GPU 编码。
 
@@ -70,10 +74,10 @@ NetworkManager 使用 iwd，DNS 由 systemd-resolved 管理。系统启用 BBR/F
 | Decky Store Proxy | `127.0.0.1:8737/plugins`。Steam CEF 调试保留本机 `8080` 端口 |
 | InfluxDB | `127.0.0.1:8086` |
 | OpenSSH | 默认 `22/tcp`，由模块配置防火墙 |
-| sing-box | systemd 开机启动。TUN、代理与分流按私有 airport 仓库的 Linux 配置运行，分组选用、健康检查地址和规则集都在该配置文件内 |
+| sing-box | systemd 开机启动。读取私有 airport 仓库的 Linux 配置 |
 | NetBird | 后台由 systemd 开机启动，托盘由 Umbriel 会话自启动 |
 
-NetBird 开启 DNS、IPv6、客户端和服务端路由，按需连接关闭。内置 SSH 开启 JWT 验证、root、SFTP 和双向端口转发，访问权限及公网出口由管理后台分配。首次连接需要登录。NixOS 模块生成只读的 `50-nixos.json`，服务启动前将它合并到 NetBird 的可写运行配置中。
+NetBird 开启 DNS、IPv6、客户端和服务端路由，按需连接关闭。内置 SSH 开启 JWT 验证、root、SFTP 和双向端口转发，访问权限及公网出口由管理后台分配。首次连接从托盘点击「连接」，认证页在 Zen 打开。NixOS 模块生成只读的 `50-nixos.json`，服务启动前将它合并到 NetBird 的可写运行配置中。
 
 ## 软件来源
 
@@ -83,7 +87,7 @@ NetBird 开启 DNS、IPv6、客户端和服务端路由，按需连接关闭。�
 | --- | --- |
 | `nix-cachyos-kernel`、`umbriel` | 使用上游 overlays |
 | Steamix、Jovian、Decky Store Proxy | Steamix 提供 Gaming Mode 模块与 overlay，Jovian 提供 Decky Loader 3.3.1，Decky Store Proxy 提供本机代理模块 |
-| `llm-agents`、`mcp-servers-nix`、`multiverse` | 提供 `gascity`、`kitesurf`、`chrome-devtools-mcp`、`mvs` |
+| `llm-agents`、`mcp-servers-nix`、`multiverse` | 提供 `pi`、`agent-browser`、`gascity`、`kitesurf`、`chrome-devtools-mcp`、`mvs` |
 | `luciole`、`omnidiff`、`vibex` | overlay 提供同名包 |
 | `delta`、`zen-browser` | 提供 `zed-delta` 和 Zen Beta 的 Home Manager 模块 |
 | 官方发行包，固定哈希 | Material OSC、LAPSE 2.6.0 |

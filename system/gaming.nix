@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ config, pkgs, ... }:
 
 {
   programs = {
@@ -24,7 +24,18 @@
     desktopSession = "umbriel";
     binaryCache.enable = false;
     tweaks.enable = false;
-    decky-loader.enable = true;
+    decky-loader = {
+      enable = true;
+      user = config.steamix.user;
+    };
+  };
+
+  systemd = {
+    tmpfiles.settings."10-decky-loader"."${config.steamix.decky-loader.stateDir}/settings".d = {
+      inherit (config.steamix.decky-loader) user;
+      mode = "0755";
+    };
+    services.decky-loader.after = [ "systemd-tmpfiles-resetup.service" ];
   };
 
   services.decky-store-proxy = {

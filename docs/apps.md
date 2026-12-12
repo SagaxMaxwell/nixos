@@ -40,7 +40,7 @@ Noctalia 的插件提供录屏、Bongo Cat、翻译、计时、Wallhaven、视�
 
 ### Steam 与 Decky 插件
 
-Steamix 提供可在登录界面选择的 Steam Gaming Mode，并启用 Decky Loader。进入 Gaming Mode 后，在 Decky 的 **Settings → General → Store Channel → Custom** 填入 `http://127.0.0.1:8737/plugins`。代理只在本机监听，额外来源只登记 Store Proxy 自己的仓库。
+Steamix 提供可在登录界面选择的 Steam Gaming Mode，Steam 和 Decky 插件均使用 `maxwell`。进入 Gaming Mode 后，在 Decky 的 **Settings → General → Store Channel → Custom** 填入 `http://127.0.0.1:8737/plugins`。代理只在本机监听，额外来源只登记 Store Proxy 自己的仓库。
 
 | 分类 | 工具 | 用途或状态 |
 | --- | --- | --- |
@@ -84,7 +84,6 @@ Material OSC 使用固定 SHA-256 的官方发行包，由 Nix 管理更新。in
 
 运行 `lapse video.mkv subtitle.srt` 对齐字幕，原字幕默认备份为 `.bak`。
 
-mpv 暂缓配置额外的片头识别、字幕转写、翻译、独立播放历史、手势、预加载与剪辑脚本。ModernGlass 需要配套兼容的缩略图脚本，目前使用 Material OSC 和 `thumbfast`。
 
 ## 终端与开发工具
 
@@ -141,7 +140,7 @@ Ghostty 和 Zed 各自声明终端字体回退顺序，当前均为 Monaspace Ne
 | Python | 运行 Python 脚本 |
 | socat | 连接和转发套接字或其他数据流 |
 | nvtop | 在终端查看 GPU 负载 |
-| ddcutil | 通过 DDC/CI 调整外接显示器，仅台式机 |
+| ddcutil | 通过 DDC/CI 调整外接显示器 |
 | libva-utils | 检查 VA-API 硬件加速能力 |
 | Mesa demos | 验证 OpenGL 等图形功能 |
 | pciutils | 列出和检查 PCI 设备 |
@@ -173,9 +172,9 @@ Tix 使用 nixpkgs 原始包和默认配置。OmniDiff 是 `git difftool` 的默
 | Herdr | nixpkgs 提供桌面应用 `herdr-app`、会话运行时 `hc` 和 TUI `herdr`。TUI 使用 `terminal` 主题，桌面应用使用自身默认外观，TUI 和 `hc` 均使用 Nushell。iOS 可经 SSH 接入 `herdr-core`。 |
 | Codex | 编程 Agent。Home Manager 生成配置并启用 Herdr 会话钩子。 |
 | Claude Code | 编程 Agent。Home Manager 启用 `claude-code`。账号凭据由用户管理。 |
-| Pi | 可扩展的终端编程 Agent。使用 `system` 主题，默认为 OpenRouter 的 `openrouter/free`，通过 Bun 安装声明的 npm 扩展，加载 Herdr 会话扩展。账号凭据由用户管理。 |
+| Pi | 可扩展的终端编程 Agent。使用 `system` 主题，默认为 OpenRouter 的 `openrouter/free`，通过 Bun 安装声明的 npm 扩展。账号凭据由用户管理。 |
 | Chrome DevTools MCP | 将浏览器调试接口提供给 Agent。当前用作 Kitesurf 桥接器。 |
-| Kitesurf | 为 Agent 提供浏览器自动化。Codex 使用 `chrome-devtools-mcp` 连接 `wss://kitesurf.dev/devtools/browser`，可用 `/mcp` 查看。CLI 可用 `kitesurf --playground --mode=ansi https://example.com` 试用。Pi 可通过 `.pi/mcp.json` 或 `~/.pi/agent/mcp.json` 接入同一个桥接器。 |
+| Kitesurf | 为 Agent 提供浏览器自动化。Codex、Claude Code 和 Pi 共用 Home Manager 声明的 MCP 服务，Pi 由 MCP Adapter 读取 `~/.config/mcp/mcp.json`。 |
 | Vibex | 上游 Flake 提供的 Agent 工作台。 |
 | Gas City | 编排和管理多个 Agent。安装 `pkgs.gascity`，命令为 `gc`。 |
 | Delta | 提供代码审阅和 Agent 协作工作台。`pkgs.zed-delta` 提供 CLI 和桌面入口。 |
@@ -186,14 +185,18 @@ Herdr 开启 Agent 恢复、pane 历史和 Kitty 图片协议。退出客户端�
 
 | 扩展 | 用途 |
 | --- | --- |
-| `billion-context` | 管理长会话上下文 |
-| `pi-total-recall` | 检索并复用以往会话内容 |
-| `pi-lens` | 辅助 Pi 查看会话与上下文 |
-| `@tintinweb/pi-subagents` | 调用子 Agent 执行任务 |
-| `pi-web-access` | 搜索和读取网页 |
-| `pi-doc-review` | 审阅文档 |
-| `@juicesharp/rpiv-todo` | 管理待办事项 |
-| `pi-md-render` | 渲染 Markdown |
+| `billion-context` | 长会话上下文管理 |
+| `pi-observational-memory` | 将会话内容整理为可延续的记忆 |
+| `pi-lens` | 提供语言服务、诊断和代码反馈 |
+| `pi-subagents@0.90.0` | 调用子 Agent，配置位于 `~/.pi/agent/pi-subagents/config.json`。[nicobailon/pi-subagents](https://github.com/nicobailon/pi-subagents) |
+| `pi-web-access@0.48.0` | 搜索和获取网页资料。[nicobailon/pi-web-access](https://github.com/nicobailon/pi-web-access) |
+| `@juicesharp/rpiv-todo` | 管理会话待办 |
+| `pi-mcp-adapter` | 加载 MCP 服务并提供 `/mcp-adapter` |
+| `@narumitw/pi-starship` | 使用 Starship 渲染 Pi 状态栏 |
+| `pi-agent-browser-native` | 使用 `agent-browser` 操作独立浏览器会话，配置位于 `~/.pi/config/pi-agent-browser-native/config.json` |
+| `pi-control-surfbird-for-kitesurf` | 使用 Kitesurf 的 Surfbird 浏览器会话，配置位于 `~/.pi/agent/surfbird.json` |
+
+[Pi 模块](../apps/pi.nix)声明扩展清单和核心设置。可用 `pi list` 查看启用及固定版本的包，仓库来源可在 `~/.pi/agent/npm/node_modules/pi-subagents/package.json` 的 `repository` 核对。扩展各自读取上游支持的配置文件。Pi Starship 的覆盖文件是 `~/.pi/agent/pi-starship.toml`。CometAPI 模型目录由用户维护在 `~/.pi/agent/models.json`，凭据由 Pi 的登录流程管理。支持推理的模型逐项声明 `reasoning: true`，Pi 默认从 `medium` 开始。 [Pi 模型配置](https://docs.pi.dev/latest/models)
 
 ## 系统与网络工具
 
@@ -223,14 +226,9 @@ Herdr 开启 Agent 恢复、pane 历史和 Kitty 图片协议。退出客户端�
 
 ### 功耗管理
 
-| 平台或硬件 | CPU 工具 | GPU 工具 | 风扇工具 | 当前取舍 |
-| --- | --- | --- | --- | --- |
-| Linux 通用 | Watt | LACT | CoolerControl | 两台机器都启用 Watt 和 CoolerControl，`power-profiles-daemon` 关闭。Watt 自带 `net.hadess.PowerProfiles` 的 D-Bus 接口，Noctalia 的功耗档位入口仍可用。LACT 只在台式机启用，笔记本的 Lunar Lake 集显没有可调项。 |
-| AMD | ZenSMU | LACT | — | ZenSMU 用于 Ryzen SMU 遥测和细调。台式机日常 CPU 策略由 Watt 管理，RX 9070 XT 启用 AMD OverDrive 以向 LACT 提供调节接口。 |
-| Intel | Linux XTU | Intel Arc Pro Fan Control 或 LACT | — | Linux XTU 是面向 Core Ultra 200S（Arrow Lake-S）的社区工具。笔记本的 Lunar Lake 集显不做单独调节。Arc Pro Fan Control 面向特定 Arc Pro Battlemage 显卡，LACT 功能取决于显卡和驱动。 |
-| NVIDIA | — | PenguinBurner 或 LACT | — | PenguinBurner 提供 NVIDIA 调校与按游戏套用配置。LACT 可用控制项随显卡与驱动变化。 |
+Watt 管理 CPU 功耗，`power-profiles-daemon` 已关闭。当前锁定的 Watt 1.4.0 提供 `net.hadess.PowerProfiles`。Noctalia 控制中心和 `noctalia msg power-set` 依赖 `org.freedesktop.UPower.PowerProfiles`，因此当前组合下无法通过 Noctalia 切换省电、平衡和性能档位。[Noctalia 功耗档位](https://docs.noctalia.dev/noctalia/v5.6.0/ipc/system-controls/#power-profile)
 
-配置保留默认频率、电压、功耗限制和风扇曲线。厂商专用工具作为选型参考。 CoolerControl 用于受支持的机箱和 CPU 散热风扇，两台机器都启用。RX 9070 XT 的风扇保持固件默认；如用 LACT 调节这张卡，将 CoolerControl 中对应风扇设为 `Unmanaged`。[CoolerControl GPU 文档](https://docs.coolercontrol.org/devices/gpus)
+RX 9070 XT 启用 AMD OverDrive，LACT 可读取和调整显卡功耗设置。CoolerControl 管理受支持的机箱和 CPU 风扇，显卡风扇使用固件默认曲线。[CoolerControl GPU 文档](https://docs.coolercontrol.org/devices/gpus)
 
 ## 软件取舍
 

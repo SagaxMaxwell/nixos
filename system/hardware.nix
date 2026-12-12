@@ -26,6 +26,7 @@
     "systemd.swap=0"
   ];
   services = {
+    fwupd.enable = true;
     hypercolor = {
       enable = true;
       autoStart = false;

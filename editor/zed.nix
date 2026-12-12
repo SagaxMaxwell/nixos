@@ -183,4 +183,18 @@ in
       };
     };
   };
+
+  xdg.mimeApps = {
+    associations.added = {
+      "text/x-nix" = [ "dev.zed.Zed.desktop" ];
+      "text/plain" = [ "dev.zed.Zed.desktop" ];
+      "text/markdown" = [ "dev.zed.Zed.desktop" ];
+    };
+
+    defaultApplications = {
+      "text/x-nix" = [ "dev.zed.Zed.desktop" ];
+      "text/plain" = [ "dev.zed.Zed.desktop" ];
+      "text/markdown" = [ "dev.zed.Zed.desktop" ];
+    };
+  };
 }

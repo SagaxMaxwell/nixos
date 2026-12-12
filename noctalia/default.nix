@@ -5,6 +5,7 @@
     ./luciole.nix
     ./greeter.nix
     ./plugins.nix
+    ./ringboard.nix
   ];
 
   services = {
@@ -12,12 +13,17 @@
     gvfs.enable = true;
   };
 
-  xdg.portal.config.umbriel = {
-    default = [
-      "umbriel"
-      "gtk"
-    ];
-    "org.freedesktop.impl.portal.Secret" = [ "gnome-keyring" ];
+  xdg.portal = {
+    enable = true;
+    config.common.default = [ "gtk" ];
+
+    config.umbriel = {
+      default = [
+        "umbriel"
+        "gtk"
+      ];
+      "org.freedesktop.impl.portal.Secret" = [ "gnome-keyring" ];
+    };
   };
 
   home-manager.users.maxwell.qt = {

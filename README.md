@@ -1,6 +1,6 @@
 # NixOS 配置
 
-这套配置提供 `nixosConfigurations.maxwells-nixos`（`x86_64-linux`），运行 NixOS unstable、CachyOS 内核、Umbriel 和 Noctalia。同一份配置部署在两台机器上：AMD Ryzen + RX 9070 XT 台式机，以及 Intel Lunar Lake + Arc 集显的笔记本。硬件、显卡和显示输出相关的模块按机器分别设置，其余配置共用。
+这套配置提供 `nixosConfigurations.maxwells-nixos`（`x86_64-linux`），使用 NixOS unstable、CachyOS 内核、Umbriel 和 Noctalia。
 
 ## 文档
 
@@ -16,20 +16,25 @@
 
 | 路径 | 用途 |
 | --- | --- |
-| [`flake.nix`](flake.nix) | Flake 输入、软件源、检查项、系统配置与安装镜像 |
-| [`configuration.nix`](configuration.nix) | 系统模块导入 |
-| [`system/base.nix`](system/base.nix) | 硬件配置、Disko、持久化与 `stateVersion` |
-| [`system/nix.nix`](system/nix.nix) | Lix、GC、远程缓存、nixpkgs 与 `nix-ld` |
-| [`system/boot.nix`](system/boot.nix) | systemd-boot 与临时目录 |
-| [`system/kernel.nix`](system/kernel.nix) | CachyOS 内核 |
-| [`system/locale.nix`](system/locale.nix) | 时区与区域设置 |
-| [`system/network.nix`](system/network.nix) | 主机名、NetworkManager 与 nftables |
-| [`system/shell.nix`](system/shell.nix) | Nushell |
-| [`system/users.nix`](system/users.nix) | 用户账号、run0 与 sudo |
-| [`hardware-configuration.nix`](hardware-configuration.nix) | 当前主机的 initrd 驱动和硬件探测结果 |
-| [`home.nix`](home.nix) | maxwell 的 Home Manager 入口 |
-| [`system/`](system/) | 字体、输入、硬件、服务、监控、游戏、虚拟化和 sing-box |
-| [`system/sing-box.nix`](system/sing-box.nix) | sing-box 开机启动，从私有 airport 仓库读取配置 |
-| [`apps/`](apps/) | 桌面、终端、开发和 Agent 应用 |
-| [`editor/`](editor/) | Fresh、Zed、格式化器和语言服务 |
-| [`noctalia/`](noctalia/) | Umbriel、Noctalia、Luciole、Greeter 和插件 |
+| [`flake.nix`](flake.nix) / [`flake.lock`](flake.lock) | 本机和安装镜像输出、检查项、Flake 输入及版本锁定 |
+| [`overlays.nix`](overlays.nix) | 软件包来源与打包配置 |
+| [`configuration.nix`](configuration.nix) / [`home.nix`](home.nix) | NixOS 系统模块和 Home Manager 用户模块的入口 |
+| [`hardware-configuration.nix`](hardware-configuration.nix) | 本机硬件探测结果和 initrd 驱动 |
+| [`system/base.nix`](system/base.nix) / [`system/disk.nix`](system/disk.nix) / [`system/persistence.nix`](system/persistence.nix) | 系统兼容基线、Disko 布局、EYD 持久化和账号密码哈希文件 |
+| [`system/boot.nix`](system/boot.nix) / [`system/kernel.nix`](system/kernel.nix) | systemd-boot、开机清理临时目录和 CachyOS 内核 |
+| [`system/nix.nix`](system/nix.nix) | Lix、Store 清理、二进制缓存和 nix-ld |
+| [`system/network.nix`](system/network.nix) / [`system/sing-box.nix`](system/sing-box.nix) | 主机名、网络与 DNS、OpenSSH、NetBird 和 sing-box |
+| [`system/hardware.nix`](system/hardware.nix) / [`system/monitoring.nix`](system/monitoring.nix) | GPU、功耗、固件刷新、Scrutiny、InfluxDB 和日志 |
+| [`system/audio.nix`](system/audio.nix) / [`system/flatpak.nix`](system/flatpak.nix) | PipeWire 与实时调度、Flatpak 软件源和应用 |
+| [`system/locale.nix`](system/locale.nix) / [`system/input.nix`](system/input.nix) | 时区与区域设置、Fcitx5 和 Rime |
+| [`system/fonts.nix`](system/fonts.nix) / [`system/54-font-families.conf`](system/54-font-families.conf) | 系统字体与 Fontconfig 字体回退 |
+| [`system/shell.nix`](system/shell.nix) / [`system/users.nix`](system/users.nix) | 默认登录 Shell、用户账号和 run0 |
+| [`system/gaming.nix`](system/gaming.nix) / [`system/virtualisation.nix`](system/virtualisation.nix) | Steam、Gaming Mode 和虚拟化 |
+| [`apps/desktop.nix`](apps/desktop.nix) / [`apps/terminal.nix`](apps/terminal.nix) | 通用桌面应用、图片及文档关联、Ghostty 和终端工具 |
+| [`apps/zen.nix`](apps/zen.nix) / [`apps/mpv.nix`](apps/mpv.nix) / [`apps/tabularis.nix`](apps/tabularis.nix) | Zen 浏览器、mpv 与视频关联、Tabularis 外观 |
+| [`apps/development.nix`](apps/development.nix) / [`apps/git.nix`](apps/git.nix) | 开发工具、Bun 和 Git 设置 |
+| [`apps/pi.nix`](apps/pi.nix) / [`apps/agents.nix`](apps/agents.nix) / [`apps/herdr.nix`](apps/herdr.nix) | Pi 与扩展、Codex、Claude Code、Gas City、共享 MCP 和 Herdr 会话集成 |
+| [`editor/fresh.nix`](editor/fresh.nix) / [`editor/zed.nix`](editor/zed.nix) | 编辑器、主题、语言工具和 Zed 文本关联 |
+| [`noctalia/default.nix`](noctalia/default.nix) / [`noctalia/umbriel.nix`](noctalia/umbriel.nix) | 桌面模块入口、门户、Umbriel 布局、输出和会话自启 |
+| [`noctalia/shell.nix`](noctalia/shell.nix) / [`noctalia/plugins.nix`](noctalia/plugins.nix) | Noctalia 外观、状态栏、锁屏和插件 |
+| [`noctalia/greeter.nix`](noctalia/greeter.nix) / [`noctalia/luciole.nix`](noctalia/luciole.nix) / [`noctalia/ringboard.nix`](noctalia/ringboard.nix) | 登录界面、文件管理与选择器、剪贴板服务 |
