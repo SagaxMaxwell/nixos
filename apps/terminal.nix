@@ -18,6 +18,7 @@ let
 in
 {
   home.packages = [
+    pkgs.cleansys
     pkgs.nix-output-monitor
     pkgs.nix-tree
     pkgs.broot

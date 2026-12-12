@@ -35,6 +35,14 @@
       url = "github:paulmiro/decky-store-proxy";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    cleansys = {
+      url = "git+https://github.com/sorinirimies/cleansys";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    material-osc = {
+      url = "git+https://github.com/brahmkshatriya/material-osc";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     multiverse.url = "github:fzakaria/nixpkgs-multiverse";
     llm-agents.url = "github:numtide/llm-agents.nix";
     vibex = {
@@ -54,7 +62,10 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     omnidiff.url = "github:ivankovic/omnidiff/v0.7.0";
-    anytype-nixpkgs.url = "github:NixOS/nixpkgs/67821ab60ed48c577c4b6e53be700e9d5458b639";
+    open-pdf-studio = {
+      url = "github:OpenAEC-Foundation/open-pdf-studio";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     delta = {
       url = "github:zed-industries/delta-nix";
       inputs.nixpkgs.follows = "nixpkgs";

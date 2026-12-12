@@ -29,11 +29,8 @@ final: _: {
           --set-rpath ${final.lib.makeLibraryPath [ final.musl ]} "$out/bin/lapse"
       '';
 
-  material-osc = final.fetchzip {
-    url = "https://github.com/brahmkshatriya/material-osc/releases/download/0.0.15/material-osc.zip";
-    hash = "sha256-/9VhLMj3XY7vSH2NPQgi1XNXJvMEN4Uh/IzxjJeYY64=";
-    stripRoot = false;
-  };
+  inherit (inputs.cleansys.packages.${system}) cleansys;
+  inherit (inputs.material-osc.packages.${system}) material-osc;
   opengrep = final.stdenvNoCC.mkDerivation (finalAttrs: {
     pname = "opengrep";
     version = "2.1.0";
@@ -48,14 +45,6 @@ final: _: {
   });
   inherit (inputs.vibex.packages.${system}) vibex;
 
-  inherit
-    (import inputs.anytype-nixpkgs {
-      inherit system;
-      inherit (final) config;
-    })
-    anytype
-    ;
-
   # steamix resolves the binary with lib.getExe, which warns without mainProgram.
   decky-loader = inputs.jovian.checks.${system}.decky-loader.overrideAttrs (old: {
     meta = old.meta // {
@@ -64,5 +53,6 @@ final: _: {
   });
   luciole = inputs.luciole.packages.${system}.default;
   inherit (inputs.omnidiff.packages.${system}) omnidiff;
+  inherit (inputs.open-pdf-studio.packages.${system}) open-pdf-studio;
   zed-delta = inputs.delta.packages.${system}.delta;
 }

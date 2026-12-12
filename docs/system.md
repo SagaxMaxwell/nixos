@@ -23,7 +23,7 @@ Home Manager 声明 XDG 用户目录，激活时补建缺失的目录，例如 `
 | 输入法与字体 | Fcitx5 + Rime Ice。词库更新后若未生效，在 Fcitx5 中选择「重新部署」。[`system/fonts.nix`](../system/fonts.nix) 管理字体、回退和 Fontconfig |
 | 硬件与虚拟化 | 使用 AMDGPU initrd/OpenCL 和 `ddcutil`，启用 HyperColor、libva-utils、Mesa demos、nvtop、pciutils 和 Vulkan 工具。Podman、containerd、buildkit、cloud-hypervisor 和 gVisor |
 
-CPU 功耗策略由 Watt 管理，GPU 功耗由 LACT 管理，机箱和 CPU 散热风扇由 CoolerControl 管理。工具适用范围见 [应用清单](apps.md#功耗管理)。
+CPU 功耗策略由 system76-power 管理，GPU 功耗由 LACT 管理，机箱和 CPU 散热风扇由 CoolerControl 管理。工具适用范围见 [应用清单](apps.md#功耗管理)。
 
 ### 根目录与持久化
 
@@ -90,7 +90,8 @@ NetBird 开启 DNS、IPv6、客户端和服务端路由，按需连接关闭。�
 | `llm-agents`、`mcp-servers-nix`、`multiverse` | 提供 `pi`、`agent-browser`、`gascity`、`kitesurf`、`chrome-devtools-mcp`、`mvs` |
 | `luciole`、`omnidiff`、`vibex` | overlay 提供同名包 |
 | `delta`、`zen-browser` | 提供 `zed-delta` 和 Zen Beta 的 Home Manager 模块 |
-| 官方发行包，固定哈希 | Material OSC、LAPSE 2.6.0 |
+| 官方发行包，固定哈希 | LAPSE 2.6.0 |
+| 官方 Flake | CleanSys、Material OSC、Open PDF Studio |
 | Flake 锁定的上游源码 | JumpSkip 和 ArtCNN |
 | OpenGrep | overlay 使用 [官方 v2.1.0 Linux 二进制](https://github.com/opengrep/opengrep/releases/tag/v2.1.0)，校验 SHA-256 |
 | nix-flatpak | 安装 Kitab Reader 1.11.0、ibisOffice 0.8.9 和 Flectar Mail 0.1.0-alpha.7 的官方 bundle，均固定 SHA-256 |

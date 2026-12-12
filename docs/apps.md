@@ -12,10 +12,10 @@
 | ibisOffice | 编辑文档、表格和演示文稿 | 默认打开 DOCX、XLSX 和 PPTX。 |
 | Flectar Mail | 收发与管理邮件 | 通过 Flatpak 安装。 |
 | Loupe | 查看图片 | 默认打开常见图片格式。 |
-| PdfCraft | 编辑和批注 PDF | — |
+| Open PDF Studio | 编辑和批注 PDF | 使用官方 Flake。 |
 | Luciole | 浏览和管理文件 | 终端文件管理使用 Yazi。 |
 | Tabularis | 连接数据库、浏览数据和执行 SQL | Home Manager 生成 `$XDG_CONFIG_HOME/tabularis/config.json` 并启用 `followSystemTheme`。 |
-| Anytype | 管理笔记和个人知识库 | 账户与同步在应用内管理，软件包使用独立锁定的 nixpkgs 输入。 |
+| Anytype | 管理笔记和个人知识库 | 账户与同步在应用内管理，软件包来自主 nixpkgs。 |
 | Mission Center | 查看进程和系统资源占用 | — |
 | Blender | 三维建模、动画和渲染 | 启用 ROCm，Cycles 设备在应用内选择 HIP。 |
 | Steam | 购买、管理与运行游戏 | 集成 GameMode、Gamescope 和 MangoHud。 |
@@ -80,7 +80,7 @@ mpv 是已声明视频格式的默认应用。使用 `hwdec = "auto"`、`vo = "g
 
 JumpSkip 按章节和在线时间戳跳过片头、回顾与片尾。切换后重启 mpv，必要时检查 `mpv/scripts/jumpskip.lua` 是否已部署到 XDG 配置目录。用 `mpv --profile=artcnn 文件` 启用 ArtCNN。
 
-Material OSC 使用固定 SHA-256 的官方发行包，由 Nix 管理更新。inotify-tools 为 Material OSC 提供配置热重载。JumpSkip 和 ArtCNN 使用 Flake 锁定的上游原文件。
+Material OSC 使用官方 Flake，通过 `programs.mpv.scripts` 加载。inotify-tools 为 Material OSC 提供配置热重载。JumpSkip 和 ArtCNN 使用 Flake 锁定的上游原文件。
 
 运行 `lapse video.mkv subtitle.srt` 对齐字幕，原字幕默认备份为 `.bak`。
 
@@ -115,9 +115,10 @@ Ghostty 和 Zed 各自声明终端字体回退顺序，当前均为 Monaspace Ne
 | nix-output-monitor | 显示 Nix 构建进度 |
 | nix-tree | 浏览 Nix 闭包依赖和大小 |
 | mvs | 查找和选取 nixpkgs 中的历史软件包版本 |
+| CleanSys | 扫描并按需清理缓存和构建产物 |
 | Git | 管理版本历史和代码变更 |
 | gh | 在终端操作 GitHub |
-| OmniDiff | 按内容比较文件并提供 Git diff 视图 | macOS 构建需 `pkg-config` 与 Oniguruma，见[问题 01](issues.md) |
+| OmniDiff | 按内容比较文件并提供 Git diff 视图 | 使用官方 Flake |
 | Rustup | 安装和切换 Rust 工具链 |
 | Bun | 运行 JavaScript 和管理 npm 依赖 |
 | uv | 管理 Python 项目、虚拟环境和包 |
@@ -226,7 +227,7 @@ Herdr 开启 Agent 恢复、pane 历史和 Kitty 图片协议。退出客户端�
 
 ### 功耗管理
 
-Watt 管理 CPU 功耗，`power-profiles-daemon` 已关闭。当前锁定的 Watt 1.4.0 提供 `net.hadess.PowerProfiles`。Noctalia 控制中心和 `noctalia msg power-set` 依赖 `org.freedesktop.UPower.PowerProfiles`，因此当前组合下无法通过 Noctalia 切换省电、平衡和性能档位。[Noctalia 功耗档位](https://docs.noctalia.dev/noctalia/v5.6.0/ipc/system-controls/#power-profile)
+system76-power 管理 CPU 功耗，通过 `org.freedesktop.UPower.PowerProfiles` 接入 Noctalia 的省电、平衡和性能档位。`power-profiles-daemon` 已关闭。 [Noctalia 功耗档位](https://docs.noctalia.dev/noctalia/v5.6.0/ipc/system-controls/#power-profile)
 
 RX 9070 XT 启用 AMD OverDrive，LACT 可读取和调整显卡功耗设置。CoolerControl 管理受支持的机箱和 CPU 风扇，显卡风扇使用固件默认曲线。[CoolerControl GPU 文档](https://docs.coolercontrol.org/devices/gpus)
 
@@ -234,10 +235,10 @@ RX 9070 XT 启用 AMD OverDrive，LACT 可读取和调整显卡功耗设置。Co
 
 | 项目 | 取舍 |
 | --- | --- |
+| Watt / system76-power | 当前用 system76-power。Watt 1.4.0 缺少 Noctalia 所需的 D-Bus 接口，兼容修复已提交，等待合入。 [Watt PR #138](https://github.com/NotAShelf/watt/pull/138) |
 | EYD、Preservation | 采用 EYD 的原生 initrd 模块自动清理 Bcachefs 根目录。Preservation 管理指定路径的持久化，自动清理根卷需要另配重置机制 |
-| Open PDF Studio v3 | 仍在开发，当前采用 PdfCraft |
+| Open PDF Studio v3 | 目标是使用 v3。v3 仍在开发，当前用官方 Flake 提供的 Open PDF Studio。 [v3 上游仓库](https://github.com/OpenAEC-Foundation/open-pdf-studio-v3) |
 | Hyperjump JSON Language Server | 当前锁定的 nixpkgs 暂无可用包，当前采用 VS Code JSON Language Server |
-| CleanSys | 当前 nixpkgs 未收录。Darwin 使用 Mole，NixOS 暂无对应工具 |
 | all-smi | 没有 nixpkgs 包，不自行打包，当前采用 nvtop |
 | Glanvu | 暂无 nixpkgs 包，当前采用 Loupe |
 | BetterOffice | 目前只有 SDK，没有桌面应用，暂不安装 |
@@ -246,6 +247,6 @@ RX 9070 XT 启用 AMD OverDrive，LACT 可读取和调整显卡功耗设置。Co
 | 字体 | 方正可变悠黑的授权和可固定 Nix 来源尚未确认，当前采用 思源黑体 VF → Chiron Hei HK VF；西文使用 Roboto Flex → Google Sans Flex → Inter |
 | Hickory DNS | 当前由 NetworkManager 与 systemd-resolved 管理系统 DNS，代理流量按 sing-box 的 DNS 规则处理 |
 | Meta oomd / MetaOOM | 没有可用 Nix 包，当前采用 systemd-oomd + zram-generator |
-| Cassotis、Rime 万象及独立语法模型 | 没有稳定 nixpkgs 来源；固定快照、模型和校验值需要额外维护，当前采用 Fcitx5 + Rime Ice |
-| Spacedrive 2.x | nixpkgs 没有所需版本；独立封装的目录浏览和索引兼容性不足，当前采用 Luciole；终端保留 Yazi |
+| Cassotis、Rime 万象及独立语法模型 | `rime-wanxiang` 已入库，仍需独立语法模型。当前采用 Fcitx5 + Rime Ice，等待可复现的模型来源 |
+| Spacedrive 2.x | nixpkgs 提供 0.4.3，2.x 尚未达到可替换当前目录浏览和索引用途的版本。继续使用 Luciole 和 Yazi |
 | 系统基础组件 | 沿用 glibc、应用默认分配器、systemd、journald 和 udev，保持桌面、Steam 和系统服务兼容 |

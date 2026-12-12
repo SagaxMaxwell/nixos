@@ -7,7 +7,7 @@
     (pkgs.blender.override { rocmSupport = true; })
     pkgs.loupe
     pkgs.mission-center
-    pkgs.pdfcraft
+    pkgs.open-pdf-studio
   ];
 
   xdg.mimeApps = {

@@ -8,6 +8,7 @@
       overdrive.enable = true;
     };
     i2c.enable = true;
+    system76.power-daemon.enable = true;
   };
 
   home-manager.users.maxwell.home.packages = [
@@ -33,7 +34,6 @@
     };
     lact.enable = true;
     power-profiles-daemon.enable = false;
-    watt.enable = true;
   };
 
   systemd.user.services.hypercolor = {

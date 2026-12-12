@@ -1,13 +1,7 @@
 { lib, pkgs, ... }:
 
 {
-  xdg.configFile = {
-    "mpv/fonts/material-osc_google_sans_flex.ttf".source =
-      pkgs.material-osc + "/fonts/material-osc_google_sans_flex.ttf";
-    "mpv/fonts/material-osc_icons.otf".source = pkgs.material-osc + "/fonts/material-osc_icons.otf";
-    "mpv/scripts/material-osc.lua".source = pkgs.material-osc + "/scripts/material-osc.lua";
-    "mpv/scripts/jumpskip.lua".source = pkgs.mpv-jumpskip-src + "/jumpskip.lua";
-  };
+  xdg.configFile."mpv/scripts/jumpskip.lua".source = pkgs.mpv-jumpskip-src + "/jumpskip.lua";
 
   programs.mpv = {
     enable = true;
@@ -45,6 +39,7 @@
       };
     };
     scripts = [
+      pkgs.material-osc
       pkgs.mpvScripts.mpris
       pkgs.mpvScripts.skipsilence
       pkgs.mpvScripts.thumbfast
