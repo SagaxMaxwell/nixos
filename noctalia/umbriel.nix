@@ -6,8 +6,7 @@
 {
   programs.umbriel.enable = true;
 
-  # Umbriel owns every autostart entry. The XDG generator would start desktop
-  # files before the compositor publishes its display sockets. See issues.md 12.
+  # Let Umbriel start desktop apps after the display sockets are ready.
   xdg.autostart.enable = lib.mkForce false;
 
   home-manager.users.maxwell =

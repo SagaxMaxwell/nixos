@@ -7,13 +7,13 @@
 | 编号 | 问题 | 当前状态 | 待验证 |
 | --- | --- | --- | --- |
 | 06 | Steam · 艾尔登法环 | 中文候选和大屏姓名框仍待定位 | 分别复测输入法候选窗和姓名框 |
-| 08 | sing-box 私有配置读取 | `system/sing-box.nix` 用 `builtins.fetchurl` 取 GitHub 私有仓库里的 `airport-linux.json`。未认证请求返回 404，只有固定输出路径已在 store 时才能求值 | 改用可认证的 Flake 输入或本地声明后，在干净环境复测首次构建 |
+| 08 | sing-box 私有配置读取 | `system/sing-box.nix` 固定 `airport-linux.json` 的提交和哈希。构建前用已认证的 `gh` 将文件导入 store | 在干净环境验证可认证的输入或运行时配置文件。 [维护步骤](maintenance.md#私有配置下载失败) |
 | 09 | NetBird · iPhone 出口 | 此前 iPhone 选 NixOS 为出口时，Safari 域名查询曾经失败，其他流量仍可能可用 | 用当前 NetBird 和 sing-box 配置复测出口 DNS 与转发 |
 | 10 | OpenGrep 2.1.0 的源码 Flake 在纯求值时报 `opam-nix` Git 依赖没有明确的提交 SHA。 | 暂用同版本的 [官方 Linux x86_64 发布文件](https://github.com/opengrep/opengrep/releases/tag/v2.1.0)，由 overlay 校验 SHA-256 并安装。 | 已复测上游主分支，纯求值仍失败。通过构建和运行验证后改用上游 Flake。 |
 | 11 | 旧根卷重置流程曾出现 Bcachefs `EBUSY` 和子卷删除阻塞 | 已改用 EYD 移动根卷文件，停用旧的子卷删除脚本。删除调用栈与 [上游 #1041](https://github.com/koverstreet/bcachefs-tools/issues/1041) 一致，见 [PR #724](https://github.com/koverstreet/bcachefs-tools/pull/724) | 实机验证挂载后清理根目录及状态保留。早先 `EBUSY` 与删除阻塞的因果关系仍未确认 |
 | 12 | fcitx5 · 开机后无法切换输入法。`systemd-xdg-autostart-generator` 在 `WAYLAND_DISPLAY` 发布前执行 XDG 条目，报 `Failed to open wayland connection`，生成的单元没有 `Restart`，整个会话不再重试 | 关闭 XDG 自启动，桌面程序统一由 Umbriel `general.autostart` 启动 | 真实重启后确认 Wayland 输入法协议可用 |
 | 13 | Ringboard · 开机时监听器报 `Could not find wayland compositor`。上游模块用 `BindsTo` 和 `WantedBy=graphical-session.target`，该目标先于合成器满足，默认 `RestartSec=100ms` 会在 5 次内撞上 `start-limit-hit` | 改绑 `umbriel-session.target`，清空 `bindsTo` 和指向 `graphical-session.target` 的排序，移除放宽重试的覆盖 | 真实重启后确认监听器一次启动成功，不再依赖重试 |
-| 14 | Umbriel `general.autostart` 接受命令名，不接受 `.desktop` 路径。此前按路径配置的 Steam 自启动一直未生效，且没有任何报错 | `noctalia/umbriel.nix` 改用命令名。反转录后 `umbriel` 日志显示 `launch requested for 'steam' ... on WAYLAND_DISPLAY=wayland-0` | 上游支持路径或对无效条目报错后，按新写法调整 |
+| 14 | Umbriel `general.autostart` 接受命令名，Steam 使用 `.desktop` 路径时未启动 | `noctalia/umbriel.nix` 使用命令名，日志已确认 Umbriel 在 Wayland 显示就绪后启动 Steam | 上游支持 `.desktop` 路径后可复核 |
 | 15 | 图形会话排序异常：`graphical-session.target` 比 `umbriel.service` 先激活约 761 ms。HyperColor 的 `Wants=graphical-session.target` 与 Ringboard 的 `WantedBy`、`BindsTo` 反向拉起该目标，绕过了 Umbriel 的 `Before=` 排序 | 所有会话单元改绑 `umbriel-session.target`，并从 HyperColor 的 `wants` 中移除 `graphical-session.target` | 重启后用 `systemctl --user show -p ActiveEnterTimestampMonotonic` 核对 `umbriel.service` 先于目标就绪 |
 
 ## 上游覆盖清单

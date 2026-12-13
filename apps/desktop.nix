@@ -8,6 +8,7 @@
     pkgs.loupe
     pkgs.mission-center
     pkgs.open-pdf-studio
+    pkgs.wl-clipboard-rs
   ];
 
   xdg.mimeApps = {

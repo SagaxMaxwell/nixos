@@ -118,7 +118,7 @@ Ghostty 和 Zed 各自声明终端字体回退顺序，当前均为 Monaspace Ne
 | CleanSys | 扫描并按需清理缓存和构建产物 |
 | Git | 管理版本历史和代码变更 |
 | gh | 在终端操作 GitHub |
-| OmniDiff | 按内容比较文件并提供 Git diff 视图 | 使用官方 Flake |
+| OmniDiff | 通过官方 Flake 安装，按内容比较文件并提供 Git diff 视图 |
 | Rustup | 安装和切换 Rust 工具链 |
 | Bun | 运行 JavaScript 和管理 npm 依赖 |
 | uv | 管理 Python 项目、虚拟环境和包 |
@@ -165,6 +165,8 @@ Nix、纯文本和 Markdown 默认用 Zed 打开。Fresh 是 `EDITOR`、`VISUAL`
 | JS、TS 和 Web 文件 | Zed 的 JS、JSX、TS、TSX 使用 Oxc 扩展 | Oxfmt，具体文件类型见 [Fresh](../editor/fresh.nix) 和 [Zed](../editor/zed.nix) |
 
 Tix 使用 nixpkgs 原始包和默认配置。OmniDiff 是 `git difftool` 的默认工具。Git 启用 `rerere`、`fetch.prune`、`zdiff3` 和 `push.autoSetupRemote`。
+
+Home Manager 安装 `gh`，由 `programs.gh.gitCredentialHelper` 为 GitHub 和 Gist 的 HTTPS 连接配置凭据助手。首次登录运行 `gh auth login`。若提示是否由 `gh` 配置 Git，选择跳过。Wayland 会话通过 `wl-clipboard-rs` 的 `wl-copy` 复制设备代码。 [Git 模块](../apps/git.nix)
 
 ## AI 与会话工具
 

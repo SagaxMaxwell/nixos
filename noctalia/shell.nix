@@ -49,8 +49,6 @@
             fingerprint = true;
           };
 
-          wallpaper.transition_on_startup = true;
-
           idle.behavior = {
             lock = {
               enabled = true;
@@ -69,11 +67,14 @@
             };
           };
 
-          wallpaper.automation = {
-            enabled = true;
-            interval_seconds = 900;
-            order = "random";
-            recursive = true;
+          wallpaper = {
+            transition_on_startup = true;
+            automation = {
+              enabled = true;
+              interval_seconds = 900;
+              order = "random";
+              recursive = true;
+            };
           };
 
           bar.default = {

@@ -30,9 +30,9 @@
 | [`system/fonts.nix`](system/fonts.nix) / [`system/54-font-families.conf`](system/54-font-families.conf) | 系统字体与 Fontconfig 字体回退 |
 | [`system/shell.nix`](system/shell.nix) / [`system/users.nix`](system/users.nix) | 默认登录 Shell、用户账号和 run0 |
 | [`system/gaming.nix`](system/gaming.nix) / [`system/virtualisation.nix`](system/virtualisation.nix) | Steam、Gaming Mode 和虚拟化 |
-| [`apps/desktop.nix`](apps/desktop.nix) / [`apps/terminal.nix`](apps/terminal.nix) | 通用桌面应用、图片及文档关联、Ghostty 和终端工具 |
+| [`apps/desktop.nix`](apps/desktop.nix) / [`apps/terminal.nix`](apps/terminal.nix) | 通用桌面应用、图片及文档关联、Wayland 剪贴板工具、Ghostty 和终端工具 |
 | [`apps/zen.nix`](apps/zen.nix) / [`apps/mpv.nix`](apps/mpv.nix) / [`apps/tabularis.nix`](apps/tabularis.nix) | Zen 浏览器、mpv 与视频关联、Tabularis 外观 |
-| [`apps/development.nix`](apps/development.nix) / [`apps/git.nix`](apps/git.nix) | 开发工具、Bun 和 Git 设置 |
+| [`apps/development.nix`](apps/development.nix) / [`apps/git.nix`](apps/git.nix) | 开发工具、Bun、Git 和 GitHub CLI 凭据助手 |
 | [`apps/pi.nix`](apps/pi.nix) / [`apps/agents.nix`](apps/agents.nix) / [`apps/herdr.nix`](apps/herdr.nix) | Pi 与扩展、Codex、Claude Code、Gas City、共享 MCP 和 Herdr 会话集成 |
 | [`editor/fresh.nix`](editor/fresh.nix) / [`editor/zed.nix`](editor/zed.nix) | 编辑器、主题、语言工具和 Zed 文本关联 |
 | [`noctalia/default.nix`](noctalia/default.nix) / [`noctalia/umbriel.nix`](noctalia/umbriel.nix) | 桌面模块入口、门户、Umbriel 布局、输出和会话自启 |

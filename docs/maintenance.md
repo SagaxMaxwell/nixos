@@ -175,13 +175,16 @@
 
 ### 私有配置下载失败
 
-- 若安装或构建报错无法读取私有 `airport-linux.json`，在报错的机器上运行以下命令，再重试安装或构建。已登录 GitHub 可跳过 `gh auth login`。GitHub 凭据由 `gh` 管理。
+- 若安装或构建报错无法读取私有 `airport-linux.json`，在报错的机器上运行以下命令，再重试安装或构建。已登录 GitHub 可跳过 `gh auth login`。已启用 Home Manager 的系统通过声明式凭据助手使用 GitHub HTTPS。 [GitHub CLI 配置](apps.md#终端与开发工具)
 
   ```sh
   nix shell nixpkgs#gh --command bash
   gh auth login
   airport_dir=$(mktemp -d)
-  gh api -H 'Accept: application/vnd.github.raw+json' 'repos/SagaxMaxwell/airport/contents/airport-linux.json?ref=main' > "$airport_dir/airport-linux.json"
+  airport_rev='740244c9255375a8019ce08d9cd116b50462db2e'
+  gh api -H 'Accept: application/vnd.github.raw+json' \
+    "repos/SagaxMaxwell/airport/contents/airport-linux.json?ref=$airport_rev" \
+    > "$airport_dir/airport-linux.json"
   nix hash file "$airport_dir/airport-linux.json"
   ```
 

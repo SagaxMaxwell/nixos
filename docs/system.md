@@ -14,7 +14,7 @@ Home Manager 声明 XDG 用户目录，激活时补建缺失的目录，例如 `
 | --- | --- |
 | 主机名称 | 显示名称为 `Maxwell's NixOS`，网络主机名为 `maxwells-nixos` |
 | Nix | Lix，启用 `nix-command`、`flakes`、`pipe-operator`、`auto-allocate-uids`、`cgroups` 和 `daemon-trust-override`。启用 `nix-ld`、XDG 基础目录、HTTP/2 和 HTTP/3。下载重试 10 次，首次连接超时 5 秒，最长连接超时 60 秒，停滞 300 秒后重试，构建失败后继续其余任务 |
-| Store 清理 | 每周清理超过 30 天的旧内容，随机延迟最多 1 小时，每周优化 store |
+| Store 与缓存 | 每周清理超过 30 天的旧内容，随机延迟最多 1 小时，每周优化 store。Nix daemon 通过 `system/nix.nix` 配置 Lantian、nix-community 和 Numtide 缓存并校验签名 |
 | 启动 | CachyOS 内核，`systemd-boot` 保留最多 10 代，开机清理临时目录 |
 | 磁盘 | Disko 创建 Bcachefs，四个子卷共用全文件系统 `zstd:1` 策略，每月 scrub。UEFI 启动分区为 FAT32 |
 | 内存 | 交换空间为内存一半的 zram，压缩算法为 `zstd`，启用 systemd-oomd |
