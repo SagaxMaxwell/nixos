@@ -27,18 +27,18 @@
 
 ## 自启动
 
-自启动按依赖关系分成四类，逐类归位。只用 Umbriel 原生支持的入口，不叠加多套机制。
+Darwin 的图形登录项使用 Home Manager 的 `launchd.agents`。NixOS 的 Umbriel 会话按下表选择入口，每个应用只声明一套自启动机制。
 
 | 类别 | 入口 | 当前对象 |
 | --- | --- | --- |
 | 桌面应用与托盘 | Umbriel `general.autostart` | Ghostty、Zen、Fcitx5、Steam、NetBird 托盘 |
 | 会话后台服务 | `systemd.user.services`，绑定 `umbriel-session.target` | Noctalia、Ringboard 监听器、HyperColor |
-| 普通用户服务 | `systemd.user.services`，绑定 `default.target` | Ringboard 服务端、同步与下载任务 |
+| 普通用户服务 | `systemd.user.services`，绑定 `default.target` | Ringboard 服务端 |
 | 系统服务 | NixOS 原生服务模块或 `systemd.services` | NetBird 守护进程、sing-box、containerd |
 
-- 桌面应用写进 `general.autostart` 的命令名，参数按 shell 语法直接写。关闭 `xdg.autostart` 生成器，不用 `xdg.autostart.entries`，不用应用自身的自启动字段，也不从包内桌面文件里取启动项。
+- 桌面应用的命令与参数按 shell 语法写入 `general.autostart`。关闭 `xdg.autostart` 生成器，不用 `xdg.autostart.entries`，不用应用自身的自启动字段，也不从包内桌面文件里取启动项。
 - 会话服务同时声明 `wantedBy`、`after` 和 `partOf`，三者都指向 `umbriel-session.target`。Umbriel 先发布显示变量，再通过 `Type=notify` 上报就绪，之后才带起这些单元。
-- 不要写 `after = [ "graphical-session.target" ]`，也不要用 `wants`、`wantedBy` 或 `bindsTo` 指向它。该目标先于合成器满足，指向它的单元会在显示环境就绪前运行，见[问题 12](issues.md)和[问题 13](issues.md)。
+- 不要写 `after = [ "graphical-session.target" ]`，也不要用 `wants`、`wantedBy` 或 `bindsTo` 指向它。该目标先于合成器满足，指向它的单元会在显示环境就绪前运行。
 - 需要重启策略、就绪通知或 `systemctl --user` 管理的进程才写成服务；能由 Umbriel 直接拉起的程序不额外包一层服务。
 - 上游模块把某项配置当作自启动处理时，用它的原生开关关掉，自己再按上面的类别声明。
 - 修改会话配置后重新登录或重启，用 `journalctl --user -b` 核对启动顺序和显示环境。
@@ -51,7 +51,7 @@
 ## Markdown 文档
 
 - 标题、正文、表头和说明用中文。软件名、命令、字段和报错保留原文。
-- 按使用场景组织，合并重复内容，其他位置用链接引用。描述简短，长段落按主题拆分，比较用表格，步骤用列表。
+- 按使用场景组织，合并重复内容，其他位置用链接引用。应用清单记录用法与选型，问题记录保留故障、限制、复核方式和临时处理的解除条件。比较用表格，步骤用列表。
 - 新增、迁移或删除配置文件时，同步更新 README 的仓库结构和相关文档链接。已失效的配置说明一并清理。
 
 ## 验证与部署

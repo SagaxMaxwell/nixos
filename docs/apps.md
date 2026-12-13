@@ -2,7 +2,7 @@
 
 [返回 README](../README.md)
 
-记录本仓库声明的应用、命令行工具及主要服务，以及涉及配置取舍的系统应用。
+记录仓库声明的应用、工具和配置取舍。
 
 ## 桌面应用与日常工具
 
@@ -36,24 +36,13 @@
 | Bitwarden CLI | 供 Noctalia 集成访问 Bitwarden 密码库 | — |
 | Slurp | 在 Wayland 上选择屏幕区域 | — |
 
-Noctalia 的插件提供录屏、Bongo Cat、翻译、计时、Wallhaven、视频壁纸、颜文字、便签、Bitwarden、世界时钟、壁纸景深、Umbriel 集成和歌词显示。启用项以 [插件配置](../noctalia/plugins.nix) 为准。
+Noctalia 的启用项和运行时见[插件配置](../noctalia/plugins.nix)。
 
 ### Steam 与 Decky 插件
 
-Steamix 提供可在登录界面选择的 Steam Gaming Mode，Steam 和 Decky 插件均使用 `maxwell`。进入 Gaming Mode 后，在 Decky 的 **Settings → General → Store Channel → Custom** 填入 `http://127.0.0.1:8737/plugins`。代理只在本机监听，额外来源只登记 Store Proxy 自己的仓库。
+Steamix 提供可在登录界面选择的 Steam Gaming Mode，Steam 和 Decky 插件均使用 `maxwell`。Decky Loader 来自 Jovian，overlay 补充 `meta.mainProgram` 供 Steamix 定位入口。上游声明主程序后可移除覆盖。进入 Gaming Mode 后，在 Decky 的 **Settings → General → Store Channel → Custom** 填入 `http://127.0.0.1:8737/plugins`。代理只在本机监听，额外来源只登记 Store Proxy 自己的仓库。 [Steamix](https://github.com/arunoruto/steamix) · [Decky Store Proxy](https://github.com/paulmiro/decky-store-proxy)
 
-| 分类 | 工具 | 用途或状态 |
-| --- | --- | --- |
-| 基础配置 | [Steamix](https://github.com/arunoruto/steamix) | 已配置。提供 Gaming Mode 会话，Decky Loader 由 Jovian 软件包提供，以支持自定义商店。 |
-| 基础配置 | [Decky Store Proxy](https://github.com/paulmiro/decky-store-proxy) | 已配置本机商店代理。可选的 Store Proxy 面板插件用于手动刷新索引。 |
-| General · 通用 | [DeckyHub](https://github.com/mazillka/deckyhub-plugin) | 查找、安装和跟踪插件更新。仅记录。 |
-| General · 通用 | [New Suspend Mode](https://github.com/hileydson/New-Suspend-Mode) | 用游戏进程暂停等方式提供替代挂起行为。仅记录，需按设备和游戏验证。 |
-| General · 通用 | [DeepPause](https://www.reddit.com/r/SteamDeck/comments/1wpx4iv/deep_pause_quick_resume/) | 预览阶段项目，尝试暂停游戏进程并将待恢复数据转移到磁盘。仅记录，尚未确认公开安装包。 |
-| General · 通用 | [Boiler S2-S4 Switcher](https://github.com/FlightDan/SteamOS-S2-S4-switcher) | 切换 SteamOS 的睡眠或休眠行为。仅记录。 |
-| Graphics · 通用图形增强 | [MAKO](https://github.com/eugeniosegala/MAKO) | 补帧、缩放和着色器控制。仅记录。 |
-| Graphics · 通用图形增强 | [Decky MultiFrameGen](https://github.com/MWGIH/DeckyMultiFrameGen) | 按游戏管理多个补帧后端。仅记录。 |
-| Graphics · 通用图形增强 | [Decky FrameGen Hub](https://github.com/davnozdu/Decky-FrameGen-Hub) | 整合补帧和超分辨率后端，功能取决于硬件。仅记录。 |
-| Hardware · 跨设备硬件 | [Led Lights](https://github.com/mops1k/decky-led-lights) | 调整受支持设备的 LED 灯效。仅记录。 |
+[MAKO](https://github.com/eugeniosegala/MAKO) 等可选插件在 Decky 中安装，仓库管理加载器和商店代理。
 
 ## Zen Beta
 
@@ -137,7 +126,7 @@ Ghostty 和 Zed 各自声明终端字体回退顺序，当前均为 Monaspace Ne
 | lsr | 列出目录内容 |
 | Impression | 将系统映像写入可移动磁盘 |
 | Ventoy | 制作可启动多个系统映像的 U 盘 |
-| OpenGrep | 通过规则扫描源码中的安全问题 |
+| OpenGrep | 通过规则扫描源码，安装方式见 [构建限制](issues.md#待验证与限制) |
 | Python | 运行 Python 脚本 |
 | socat | 连接和转发套接字或其他数据流 |
 | nvtop | 在终端查看 GPU 负载 |
@@ -164,17 +153,17 @@ Nix、纯文本和 Markdown 默认用 Zed 打开。Fresh 是 `EDITOR`、`VISUAL`
 | TOML | Tombi | Tombi |
 | JS、TS 和 Web 文件 | Zed 的 JS、JSX、TS、TSX 使用 Oxc 扩展 | Oxfmt，具体文件类型见 [Fresh](../editor/fresh.nix) 和 [Zed](../editor/zed.nix) |
 
-Tix 使用 nixpkgs 原始包和默认配置。OmniDiff 是 `git difftool` 的默认工具。Git 启用 `rerere`、`fetch.prune`、`zdiff3` 和 `push.autoSetupRemote`。
+Git 通过 OmniDiff 执行 `git difftool`。Git 启用 `rerere`、`fetch.prune`、`zdiff3` 和 `push.autoSetupRemote`。
 
-Home Manager 安装 `gh`，由 `programs.gh.gitCredentialHelper` 为 GitHub 和 Gist 的 HTTPS 连接配置凭据助手。首次登录运行 `gh auth login`。若提示是否由 `gh` 配置 Git，选择跳过。Wayland 会话通过 `wl-clipboard-rs` 的 `wl-copy` 复制设备代码。 [Git 模块](../apps/git.nix)
+Home Manager 安装 `gh`，由 `programs.gh.gitCredentialHelper` 为 GitHub 和 Gist 的 HTTPS 连接配置凭据助手。首次登录运行 `gh auth login`。若提示是否由 `gh` 配置 Git，选择跳过。Wayland 会话通过 `wl-clipboard-rs` 的 `wl-copy` 复制设备代码。[Git 模块](../apps/git.nix)
 
 ## AI 与会话工具
 
 | 工具 | 配置与使用 |
 | --- | --- |
-| Herdr | nixpkgs 提供桌面应用 `herdr-app`、会话运行时 `hc` 和 TUI `herdr`。TUI 使用 `terminal` 主题，桌面应用使用自身默认外观，TUI 和 `hc` 均使用 Nushell。iOS 可经 SSH 接入 `herdr-core`。 |
+| Herdr | 安装桌面端、TUI 和会话运行时 `herdr-core`（`hc`）。TUI 使用 `terminal` 主题，TUI 与运行时均使用 Nushell。 |
 | Codex | 编程 Agent。Home Manager 生成配置并启用 Herdr 会话钩子。 |
-| Claude Code | 编程 Agent。Home Manager 启用 `claude-code`。账号凭据由用户管理。 |
+| Claude Code | 编程 Agent。Home Manager 同步 MCP 配置，账号凭据由用户管理。 |
 | Pi | 可扩展的终端编程 Agent。使用 `system` 主题，默认为 OpenRouter 的 `openrouter/free`，通过 Bun 安装声明的 npm 扩展。账号凭据由用户管理。 |
 | Chrome DevTools MCP | 将浏览器调试接口提供给 Agent。当前用作 Kitesurf 桥接器。 |
 | Kitesurf | 为 Agent 提供浏览器自动化。Codex、Claude Code 和 Pi 共用 Home Manager 声明的 MCP 服务，Pi 由 MCP Adapter 读取 `~/.config/mcp/mcp.json`。 |
@@ -199,7 +188,7 @@ Herdr 开启 Agent 恢复、pane 历史和 Kitty 图片协议。退出客户端�
 | `pi-agent-browser-native` | 使用 `agent-browser` 操作独立浏览器会话，配置位于 `~/.pi/config/pi-agent-browser-native/config.json` |
 | `pi-control-surfbird-for-kitesurf` | 使用 Kitesurf 的 Surfbird 浏览器会话，配置位于 `~/.pi/agent/surfbird.json` |
 
-[Pi 模块](../apps/pi.nix)声明扩展清单和核心设置。可用 `pi list` 查看启用及固定版本的包，仓库来源可在 `~/.pi/agent/npm/node_modules/pi-subagents/package.json` 的 `repository` 核对。扩展各自读取上游支持的配置文件。Pi Starship 的覆盖文件是 `~/.pi/agent/pi-starship.toml`。CometAPI 模型目录由用户维护在 `~/.pi/agent/models.json`，凭据由 Pi 的登录流程管理。支持推理的模型逐项声明 `reasoning: true`，Pi 默认从 `medium` 开始。 [Pi 模型配置](https://docs.pi.dev/latest/models)
+[Pi 模块](../apps/pi.nix)声明扩展清单和核心设置。可用 `pi list` 查看启用及固定版本的包，仓库来源可在 `~/.pi/agent/npm/node_modules/pi-subagents/package.json` 的 `repository` 核对。扩展各自读取独立配置。激活时把仓库的信任声明合并到 Pi 的 `trust.json`，保留用户已有的其他条目。Pi Starship 的覆盖文件是 `~/.pi/agent/pi-starship.toml`。CometAPI 模型目录由用户维护在 `~/.pi/agent/models.json`，凭据由 Pi 的登录流程管理。支持推理的模型逐项声明 `reasoning: true`，Pi 默认从 `medium` 开始。[Pi 模型配置](https://docs.pi.dev/latest/models)
 
 ## 系统与网络工具
 
@@ -237,6 +226,7 @@ RX 9070 XT 启用 AMD OverDrive，LACT 可读取和调整显卡功耗设置。Co
 
 | 项目 | 取舍 |
 | --- | --- |
+| Irlume | Flake 已锁定并导入官方 NixOS 模块。服务保持关闭，见 [密钥环限制](issues.md#待验证与限制)。 |
 | Watt / system76-power | 当前用 system76-power。Watt 1.4.0 缺少 Noctalia 所需的 D-Bus 接口，兼容修复已提交，等待合入。 [Watt PR #138](https://github.com/NotAShelf/watt/pull/138) |
 | EYD、Preservation | 采用 EYD 的原生 initrd 模块自动清理 Bcachefs 根目录。Preservation 管理指定路径的持久化，自动清理根卷需要另配重置机制 |
 | Open PDF Studio v3 | 目标是使用 v3。v3 仍在开发，当前用官方 Flake 提供的 Open PDF Studio。 [v3 上游仓库](https://github.com/OpenAEC-Foundation/open-pdf-studio-v3) |
@@ -250,5 +240,5 @@ RX 9070 XT 启用 AMD OverDrive，LACT 可读取和调整显卡功耗设置。Co
 | Hickory DNS | 当前由 NetworkManager 与 systemd-resolved 管理系统 DNS，代理流量按 sing-box 的 DNS 规则处理 |
 | Meta oomd / MetaOOM | 没有可用 Nix 包，当前采用 systemd-oomd + zram-generator |
 | Cassotis、Rime 万象及独立语法模型 | `rime-wanxiang` 已入库，仍需独立语法模型。当前采用 Fcitx5 + Rime Ice，等待可复现的模型来源 |
-| Spacedrive 2.x | nixpkgs 提供 0.4.3，2.x 尚未达到可替换当前目录浏览和索引用途的版本。继续使用 Luciole 和 Yazi |
+| Spacedrive 2.x | 当前用 Luciole 和 Yazi，待验证 2.x 的目录浏览和索引 |
 | 系统基础组件 | 沿用 glibc、应用默认分配器、systemd、journald 和 udev，保持桌面、Steam 和系统服务兼容 |

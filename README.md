@@ -25,6 +25,7 @@
 | [`system/nix.nix`](system/nix.nix) | Lix、Store 清理、二进制缓存和 nix-ld |
 | [`system/network.nix`](system/network.nix) / [`system/sing-box.nix`](system/sing-box.nix) | 主机名、网络与 DNS、OpenSSH、NetBird 和 sing-box |
 | [`system/hardware.nix`](system/hardware.nix) / [`system/monitoring.nix`](system/monitoring.nix) | GPU、功耗、固件刷新、Scrutiny、InfluxDB 和日志 |
+| [`system/memory.nix`](system/memory.nix) | zram、交换空间策略和 systemd-oomd |
 | [`system/audio.nix`](system/audio.nix) / [`system/flatpak.nix`](system/flatpak.nix) | PipeWire 与实时调度、Flatpak 软件源和应用 |
 | [`system/locale.nix`](system/locale.nix) / [`system/input.nix`](system/input.nix) | 时区与区域设置、Fcitx5 和 Rime |
 | [`system/fonts.nix`](system/fonts.nix) / [`system/54-font-families.conf`](system/54-font-families.conf) | 系统字体与 Fontconfig 字体回退 |

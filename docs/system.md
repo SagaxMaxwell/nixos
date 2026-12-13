@@ -17,10 +17,10 @@ Home Manager 声明 XDG 用户目录，激活时补建缺失的目录，例如 `
 | Store 与缓存 | 每周清理超过 30 天的旧内容，随机延迟最多 1 小时，每周优化 store。Nix daemon 通过 `system/nix.nix` 配置 Lantian、nix-community 和 Numtide 缓存并校验签名 |
 | 启动 | CachyOS 内核，`systemd-boot` 保留最多 10 代，开机清理临时目录 |
 | 磁盘 | Disko 创建 Bcachefs，四个子卷共用全文件系统 `zstd:1` 策略，每月 scrub。UEFI 启动分区为 FAT32 |
-| 内存 | 交换空间为内存一半的 zram，压缩算法为 `zstd`，启用 systemd-oomd |
+| 内存 | [内存模块](../system/memory.nix)启用 zram 和 systemd-oomd，沿用 nixpkgs 的 50% 内存和 `zstd` 默认值 |
 | 启动压缩 | 系统和安装镜像的 initrd 使用 nixpkgs 默认 Zstd，安装镜像的 SquashFS 使用默认 Zstd 19 级 |
 | 系统服务 | PipeWire、GVFS、GNOME Keyring、fwupd、rtkit、nftables 和 run0。fwupd 随原生定时器刷新固件数据库。journald 持久化，最多 1 GiB，保留 30 天 |
-| 输入法与字体 | Fcitx5 + Rime Ice。词库更新后若未生效，在 Fcitx5 中选择「重新部署」。[`system/fonts.nix`](../system/fonts.nix) 管理字体、回退和 Fontconfig |
+| 输入法与字体 | Fcitx5 + Rime Ice。词库更新后若未生效，在 Fcitx5 中选择「重新部署」。[`system/fonts.nix`](../system/fonts.nix) 管理字体、回退和 Fontconfig。Google Sans Flex 来自 nixpkgs，自建字体按提交或发行版取源并校验哈希 |
 | 硬件与虚拟化 | 使用 AMDGPU initrd/OpenCL 和 `ddcutil`，启用 HyperColor、libva-utils、Mesa demos、nvtop、pciutils 和 Vulkan 工具。Podman、containerd、buildkit、cloud-hypervisor 和 gVisor |
 
 CPU 功耗策略由 system76-power 管理，GPU 功耗由 LACT 管理，机箱和 CPU 散热风扇由 CoolerControl 管理。工具适用范围见 [应用清单](apps.md#功耗管理)。
@@ -41,7 +41,7 @@ CPU 功耗策略由 system76-power 管理，GPU 功耗由 LACT 管理，机箱�
 
 ### Umbriel 与 Noctalia
 
-Umbriel 使用 Wayland，并统一管理会话自启动。桌面应用和托盘写进 `general.autostart`，由 Umbriel 发布显示变量并上报就绪后拉起，XDG 自启动生成器已关闭。需要重启策略或就绪通知的会话服务（Noctalia、Ringboard 监听器、HyperColor）写成用户服务，绑定 `umbriel-session.target`。Ringboard 服务端随 systemd 用户的 `default.target` 启动。Wayland 监听器在 Umbriel 会话就绪后直接启动。分类规则见[规范](nix-style.md#自启动)。
+Umbriel 使用 Wayland，并统一管理会话自启动。桌面应用和托盘写进 `general.autostart`，由 Umbriel 发布显示变量并上报就绪后拉起，XDG 自启动生成器已关闭。需要重启策略或就绪通知的会话服务（Noctalia、Ringboard 监听器、HyperColor）写成用户服务，绑定 `umbriel-session.target`。Ringboard 服务端随 systemd 用户的 `default.target` 启动。分类规则见[规范](nix-style.md#自启动)，故障与复核方法见[图形会话启动](issues.md#图形会话启动)。
 
 | 项目 | 设置 |
 | --- | --- |
@@ -52,7 +52,7 @@ Umbriel 使用 Wayland，并统一管理会话自启动。桌面应用和托盘�
 | Dock | 右侧、智能隐藏、不占位 |
 | 主题与透明度 | 壁纸取色，自动切换主题，深色使用纯黑，面板使用玻璃效果，背景不透明度 0.8 |
 | 闲置 | 15 分钟锁屏，20 分钟熄屏，25 分钟锁定并挂起 |
-| 壁纸 | 启动过渡动画；图片每 15 分钟随机轮换并递归读取目录 |
+| 壁纸 | 启动时播放过渡动画，图片每 15 分钟随机轮换并递归读取目录 |
 | 小组件 | 桌面与锁屏小组件均关闭。激活时清除 Noctalia 已保存的这两类小组件设置 |
 | Luciole | Umbriel 的文件选择器，也是目录和回收站的默认应用。浏览器和选择器均开启预览，缩略图策略为 `local` |
 
@@ -88,12 +88,12 @@ NetBird 开启 DNS、IPv6、客户端和服务端路由，按需连接关闭。�
 | `nix-cachyos-kernel`、`umbriel` | 使用上游 overlays |
 | Steamix、Jovian、Decky Store Proxy | Steamix 提供 Gaming Mode 模块与 overlay，Jovian 提供 Decky Loader 3.3.1，Decky Store Proxy 提供本机代理模块 |
 | `llm-agents`、`mcp-servers-nix`、`multiverse` | 提供 `pi`、`agent-browser`、`gascity`、`kitesurf`、`chrome-devtools-mcp`、`mvs` |
+| `irlume` | 导入官方 NixOS 模块，启用状态和密钥环限制见[软件取舍](apps.md#软件取舍) |
 | `luciole`、`omnidiff`、`vibex` | overlay 提供同名包 |
 | `delta`、`zen-browser` | 提供 `zed-delta` 和 Zen Beta 的 Home Manager 模块 |
-| 官方发行包，固定哈希 | LAPSE 2.6.0 |
+| 官方发行包，固定哈希 | [LAPSE](../overlays.nix) 使用 musl 发布二进制，安装时设置 ELF 加载器和库路径。nixpkgs 提供软件包后改用 |
 | 官方 Flake | CleanSys、Material OSC、Open PDF Studio |
 | Flake 锁定的上游源码 | JumpSkip 和 ArtCNN |
-| OpenGrep | overlay 使用 [官方 v2.1.0 Linux 二进制](https://github.com/opengrep/opengrep/releases/tag/v2.1.0)，校验 SHA-256 |
 | nix-flatpak | 安装 Kitab Reader 1.11.0、ibisOffice 0.8.9 和 Flectar Mail 0.1.0-alpha.7 的官方 bundle，均固定 SHA-256 |
 
 Flatpak 配置了 Flathub Stable、Flathub Beta 和 GNOME Nightly，每周自动更新并清理闲置运行时。

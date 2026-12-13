@@ -133,10 +133,12 @@
 - **构建成功后切换**。
 
   ```sh
-  nixos-rebuild switch --flake path:.#maxwells-nixos --elevate=run0
+  nixos-rebuild switch --flake path:.#maxwells-nixos --elevate run0
   ```
 
-  用 `path:.` 而不是 `git+file:.`：激活走 `run0`，root 的 `PATH` 里没有 `git`，Lix 取 HEAD 时以 exit code 254 失败。`path:` 不走 Git，也不需要先把改动提交。若必须用 `git+file:`，先给 root 的 `PATH` 加上 `git` 所在目录。
+  `--elevate run0` 指定提权方式。`path:.` 直接读取工作区，也会纳入尚未被 Git 跟踪的新模块。使用 `.#maxwells-nixos` 时，先用 `git add --intent-to-add` 标记新增模块。
+
+- **首次切换备份**。首次切换时，Home Manager 把冲突的本地文件备份为 `*.hm-backup`。仅存在于备份里的设置需要按需补入 Nix。此仓库启用了 `overwriteBackup`，同名旧备份会被覆盖。
 
 ## 备用镜像
 
@@ -152,8 +154,6 @@
   ```sh
   nix build path:.#installer
   ```
-
-- **首次切换备份**。首次切换时，Home Manager 把冲突的本地文件备份为 `*.hm-backup`。仅存在于备份里的设置需要按需补入 Nix。此仓库启用了 `overwriteBackup`，同名旧备份会被覆盖。
 
 ## 排查
 

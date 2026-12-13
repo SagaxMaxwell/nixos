@@ -13,6 +13,10 @@
       url = "github:hyperb1iss/hypercolor";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    irlume = {
+      url = "github:archledger/irlume";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     nix-flatpak.url = "github:gmodena/nix-flatpak";
     steamix = {
       url = "github:arunoruto/steamix";
@@ -88,6 +92,7 @@
           inputs.disko.nixosModules.disko
           inputs.eyd.nixosModules.default
           inputs.hypercolor.nixosModules.default
+          inputs.irlume.nixosModules.irlume
           inputs.home-manager.nixosModules.home-manager
           inputs.nix-flatpak.nixosModules.nix-flatpak
           inputs.steamix.nixosModules.default

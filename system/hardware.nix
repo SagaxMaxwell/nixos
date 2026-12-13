@@ -21,11 +21,6 @@
     pkgs.vulkan-validation-layers
   ];
 
-  # Use zram only.
-  boot.kernelParams = [
-    "zswap.enabled=0"
-    "systemd.swap=0"
-  ];
   services = {
     fwupd.enable = true;
     hypercolor = {
@@ -46,8 +41,5 @@
     wantedBy = [ "umbriel-session.target" ];
   };
 
-  zramSwap.enable = true;
-
   programs.coolercontrol.enable = true;
-  systemd.oomd.enableUserSlices = true;
 }

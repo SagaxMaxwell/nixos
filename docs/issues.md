@@ -2,31 +2,23 @@
 
 [返回 README](../README.md)
 
-默认跟进上游最新版。因故障临时固定提交或版本时，记录原因、固定值和解除条件。常规 Flake 锁文件及发行包校验值由配置维护。
+## 待验证与限制
 
-| 编号 | 问题 | 当前状态 | 待验证 |
-| --- | --- | --- | --- |
-| 06 | Steam · 艾尔登法环 | 中文候选和大屏姓名框仍待定位 | 分别复测输入法候选窗和姓名框 |
-| 08 | sing-box 私有配置读取 | `system/sing-box.nix` 固定 `airport-linux.json` 的提交和哈希。构建前用已认证的 `gh` 将文件导入 store | 在干净环境验证可认证的输入或运行时配置文件。 [维护步骤](maintenance.md#私有配置下载失败) |
-| 09 | NetBird · iPhone 出口 | 此前 iPhone 选 NixOS 为出口时，Safari 域名查询曾经失败，其他流量仍可能可用 | 用当前 NetBird 和 sing-box 配置复测出口 DNS 与转发 |
-| 10 | OpenGrep 2.1.0 的源码 Flake 在纯求值时报 `opam-nix` Git 依赖没有明确的提交 SHA。 | 暂用同版本的 [官方 Linux x86_64 发布文件](https://github.com/opengrep/opengrep/releases/tag/v2.1.0)，由 overlay 校验 SHA-256 并安装。 | 已复测上游主分支，纯求值仍失败。通过构建和运行验证后改用上游 Flake。 |
-| 11 | 旧根卷重置流程曾出现 Bcachefs `EBUSY` 和子卷删除阻塞 | 已改用 EYD 移动根卷文件，停用旧的子卷删除脚本。删除调用栈与 [上游 #1041](https://github.com/koverstreet/bcachefs-tools/issues/1041) 一致，见 [PR #724](https://github.com/koverstreet/bcachefs-tools/pull/724) | 实机验证挂载后清理根目录及状态保留。早先 `EBUSY` 与删除阻塞的因果关系仍未确认 |
-| 12 | fcitx5 · 开机后无法切换输入法。`systemd-xdg-autostart-generator` 在 `WAYLAND_DISPLAY` 发布前执行 XDG 条目，报 `Failed to open wayland connection`，生成的单元没有 `Restart`，整个会话不再重试 | 关闭 XDG 自启动，桌面程序统一由 Umbriel `general.autostart` 启动 | 真实重启后确认 Wayland 输入法协议可用 |
-| 13 | Ringboard · 开机时监听器报 `Could not find wayland compositor`。上游模块用 `BindsTo` 和 `WantedBy=graphical-session.target`，该目标先于合成器满足，默认 `RestartSec=100ms` 会在 5 次内撞上 `start-limit-hit` | 改绑 `umbriel-session.target`，清空 `bindsTo` 和指向 `graphical-session.target` 的排序，移除放宽重试的覆盖 | 真实重启后确认监听器一次启动成功，不再依赖重试 |
-| 14 | Umbriel `general.autostart` 接受命令名，Steam 使用 `.desktop` 路径时未启动 | `noctalia/umbriel.nix` 使用命令名，日志已确认 Umbriel 在 Wayland 显示就绪后启动 Steam | 上游支持 `.desktop` 路径后可复核 |
-| 15 | 图形会话排序异常：`graphical-session.target` 比 `umbriel.service` 先激活约 761 ms。HyperColor 的 `Wants=graphical-session.target` 与 Ringboard 的 `WantedBy`、`BindsTo` 反向拉起该目标，绕过了 Umbriel 的 `Before=` 排序 | 所有会话单元改绑 `umbriel-session.target`，并从 HyperColor 的 `wants` 中移除 `graphical-session.target` | 重启后用 `systemctl --user show -p ActiveEnterTimestampMonotonic` 核对 `umbriel.service` 先于目标就绪 |
+| 问题 | 当前状态与复核 |
+| --- | --- |
+| Steam · 艾尔登法环 | 中文候选窗和大屏模式姓名框分别复测。 |
+| sing-box 私有配置 | 匿名构建读取私有配置可能返回 HTTP 404。需要时按[维护步骤](maintenance.md#私有配置下载失败)导入固定哈希的文件。 |
+| NetBird · iPhone 出口 | iPhone 选 NixOS 为出口时，Safari 曾出现 DNS 查询失败。用当前 NetBird 和 sing-box 配置复测 DNS 与转发。 |
+| OpenGrep | 源码 Flake 曾因 `opam-nix` 的 Git 依赖缺少明确提交而无法纯求值，当前安装固定哈希的官方 Linux 二进制。源码通过纯求值、构建和运行验证后再切换。[打包配置](../overlays.nix) · [OpenGrep v2.1.0](https://github.com/opengrep/opengrep/releases/tag/v2.1.0) |
+| Irlume | 官方模块缺少指纹登录后的 GNOME Keyring 令牌交接，服务保持关闭。上游接通会话规则后，复测 `greetd` 冷登录。[上游 NixOS 指南](https://github.com/archledger/irlume/blob/55b972e35d23fc942459209c31594c65a78889fb/docs/user/NIXOS.md#keyring-unlock) · [PR #849](https://github.com/archledger/irlume/pull/849) |
 
-## 上游覆盖清单
+## 图形会话启动
 
-规范禁止源码补丁。下表列出配置层对上游决定的覆盖、作用，以及解除条件。这类覆盖通过 NixOS 和 Home Manager 的模块选项完成，属于官方提供的组合机制，不是 `patches`、`postPatch` 或 `sed` 改写。上游声明的包参数不计入：`fcitx5-rime` 的 `rimeDataPkgs`、`google-fonts` 的 `fonts`、`cascadia-code` 的 `useVariableFont`、`blender` 的 `rocmSupport`。
+| 现象 | 当前配置与复核 |
+| --- | --- |
+| Fcitx5 在 Wayland 显示变量发布前启动，无法切换输入法 | [Umbriel 模块](../noctalia/umbriel.nix)关闭 XDG 自启动生成器，将桌面应用交给 `general.autostart`。Steam 用 `steam` 命令启动，已有日志确认时序。冷启动后复核输入法切换。 |
+| Ringboard 在合成器就绪前重试，HyperColor 和 Ringboard 过早拉起 `graphical-session.target` | [Ringboard](../noctalia/ringboard.nix) 和 [HyperColor](../system/hardware.nix) 改用 `umbriel-session.target`。Ringboard 服务端随 `default.target` 启动，监听器直接运行。冷启动后检查用户服务日志。上游提供会话目标和直接启动选项后复核这些覆盖。 |
 
-| 位置 | 类型 | 作用 | 解除条件 |
-| --- | --- | --- | --- |
-| `overlays.nix` · `opengrep` | `stdenvNoCC.mkDerivation` 安装发布二进制 | 源码 Flake 的 `opam-nix` 依赖没有固定 SHA，纯求值失败（见 10） | 源码可求值后改用 |
-| `overlays.nix` · `lapse` | 安装上游 musl 二进制，用 `patchelf` 设置 ELF 加载器和库路径 | nixpkgs 无此包 | 上游入库后改用 |
-| `overlays.nix` · `decky-loader` | 补齐 `meta.mainProgram` | 让 Steamix 用 `lib.getExe` 定位入口 | 上游声明主程序后移除 |
-| `noctalia/umbriel.nix` | `xdg.autostart.enable = lib.mkForce false` | 覆盖 nixpkgs 图形桌面模块的 `true`，会话自启动交给 Umbriel（见 12） | 保持，避免 XDG 生成器与 Umbriel 同时启动桌面程序 |
-| `system/hardware.nix` | 覆盖 HyperColor 单元的 `wants`、`after`、`wantedBy`、`partOf` | 去掉对 `graphical-session.target` 的反向拉起（见 15） | 上游模块提供会话目标选项后移除 |
-| [`noctalia/ringboard.nix`](../noctalia/ringboard.nix) | 覆盖用户服务的启动目标并设置 `ExecStart` | 服务端随 `default.target` 启动，Wayland 监听器随 `umbriel-session.target` 直接启动（见 13） | 上游模块提供启动目标和直接启动选项后移除 |
+## 持久化迁移
 
-Google Sans Flex 由 nixpkgs 的 `google-fonts` 提供。Amstelvar 固定在 `f44f670`，其余自建字体按发行版或快照取源，并校验哈希。
+旧根卷重置流程曾遇到 Bcachefs `EBUSY` 和子卷删除阻塞。现用 EYD 移动根卷文件，实机复核挂载和状态保留。两次故障的因果关系仍未确认。[Bcachefs #1041](https://github.com/koverstreet/bcachefs-tools/issues/1041) · [PR #724](https://github.com/koverstreet/bcachefs-tools/pull/724)

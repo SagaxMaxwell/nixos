@@ -13,6 +13,7 @@
     ./system/input.nix
     ./system/gaming.nix
     ./system/hardware.nix
+    ./system/memory.nix
     ./system/monitoring.nix
     ./system/audio.nix
     ./system/flatpak.nix
