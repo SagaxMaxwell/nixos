@@ -16,16 +16,16 @@
 
 | 路径 | 用途 |
 | --- | --- |
-| [`flake.nix`](flake.nix) / [`flake.lock`](flake.lock) | 本机和安装镜像输出、检查项、Flake 输入及版本锁定 |
+| [`flake.nix`](flake.nix) / [`flake.lock`](flake.lock) | 本机、`installer` 镜像与 `bcachefs-installer` 配置、检查项及输入锁定 |
 | [`overlays.nix`](overlays.nix) | 软件包来源与打包配置 |
 | [`configuration.nix`](configuration.nix) / [`home.nix`](home.nix) | NixOS 系统模块和 Home Manager 用户模块的入口 |
 | [`hardware-configuration.nix`](hardware-configuration.nix) | 本机硬件探测结果和 initrd 驱动 |
-| [`system/base.nix`](system/base.nix) / [`system/disk.nix`](system/disk.nix) / [`system/persistence.nix`](system/persistence.nix) | 系统兼容基线、Disko 布局、EYD 持久化和账号密码哈希文件 |
+| [`system/base.nix`](system/base.nix) / [`system/disk.nix`](system/disk.nix) / [`system/persistence.nix`](system/persistence.nix) | 系统兼容基线、Disko 布局与 NVMe 调度器、EYD 持久化和密码哈希路径 |
 | [`system/boot.nix`](system/boot.nix) / [`system/kernel.nix`](system/kernel.nix) | systemd-boot、开机清理临时目录和 CachyOS 内核 |
 | [`system/nix.nix`](system/nix.nix) | Determinate Nix、Store 清理、二进制缓存和 nix-ld |
 | [`system/network.nix`](system/network.nix) / [`system/sing-box.nix`](system/sing-box.nix) | 主机名、网络与 DNS、OpenSSH、NetBird 和 sing-box |
 | [`system/hardware.nix`](system/hardware.nix) / [`system/monitoring.nix`](system/monitoring.nix) | GPU、功耗、固件刷新、Scrutiny、InfluxDB 和日志 |
-| [`system/memory.nix`](system/memory.nix) | zram、交换空间策略和 systemd-oomd |
+| [`system/memory.nix`](system/memory.nix) | zram、THP、NUMA 平衡与 systemd-oomd |
 | [`system/audio.nix`](system/audio.nix) / [`system/flatpak.nix`](system/flatpak.nix) | PipeWire 与实时调度、Flatpak 软件源和应用 |
 | [`system/locale.nix`](system/locale.nix) / [`system/input.nix`](system/input.nix) | 时区与区域设置、Fcitx5 和 Rime |
 | [`system/fonts.nix`](system/fonts.nix) / [`system/54-font-families.conf`](system/54-font-families.conf) | 系统字体与 Fontconfig 字体回退 |

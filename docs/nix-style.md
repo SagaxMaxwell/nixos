@@ -29,12 +29,12 @@
 
 Darwin 的图形登录项使用 Home Manager 的 `launchd.agents`。NixOS 的 Umbriel 会话按下表选择入口，每个应用只声明一套自启动机制。
 
-| 类别 | 入口 | 当前对象 |
-| --- | --- | --- |
-| 桌面应用与托盘 | Umbriel `general.autostart` | Ghostty、Zen、Fcitx5、Steam、NetBird 托盘 |
-| 会话后台服务 | `systemd.user.services`，绑定 `umbriel-session.target` | Noctalia、Ringboard 监听器、HyperColor |
-| 普通用户服务 | `systemd.user.services`，绑定 `default.target` | Ringboard 服务端 |
-| 系统服务 | NixOS 原生服务模块或 `systemd.services` | NetBird 守护进程、sing-box、containerd |
+| 类别           | 入口                                                   | 当前对象                                  |
+| -------------- | ------------------------------------------------------ | ----------------------------------------- |
+| 桌面应用与托盘 | Umbriel `general.autostart`                            | Ghostty、Zen、Fcitx5、Steam、NetBird 托盘 |
+| 会话后台服务   | `systemd.user.services`，绑定 `umbriel-session.target` | Noctalia、Ringboard 监听器、HyperColor    |
+| 普通用户服务   | `systemd.user.services`，绑定 `default.target`         | Ringboard 服务端                          |
+| 系统服务       | NixOS 原生服务模块或 `systemd.services`                | NetBird 守护进程、sing-box、containerd    |
 
 - 桌面应用的命令与参数按 shell 语法写入 `general.autostart`。关闭 `xdg.autostart` 生成器，不用 `xdg.autostart.entries`，不用应用自身的自启动字段，也不从包内桌面文件里取启动项。
 - 会话服务同时声明 `wantedBy`、`after` 和 `partOf`，三者都指向 `umbriel-session.target`。Umbriel 先发布显示变量，再通过 `Type=notify` 上报就绪，之后才带起这些单元。

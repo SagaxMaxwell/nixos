@@ -4,7 +4,7 @@
 
 ## 安装
 
-安装使用本仓库构建的 [Determinate Nix 安装镜像](#安装镜像)。使用 Disko、Bcachefs 和 EYD，从 Live 直接安装完整系统。
+安装使用本仓库构建的 [Determinate Nix 安装镜像](#安装镜像)。使用 Disko、Bcachefs 和 EYD，从 Live 直接安装完整系统。安装镜像关闭 NixOS 的 Btrfs 文件系统支持。
 
 - **Live 控制台｜开启 SSH**。已经连上时跳过。
 
@@ -153,7 +153,9 @@ nix build path:.#installer
   uname -r
   systemctl status scx_loader
   cat /sys/devices/system/cpu/amd_pstate/status
-  sysctl net.ipv4.tcp_congestion_control net.core.default_qdisc kernel.numa_balancing
+  sysctl net.ipv4.tcp_congestion_control net.core.default_qdisc net.mptcp.enabled kernel.numa_balancing
+  cat /sys/kernel/mm/transparent_hugepage/hugepages-64kB/enabled
+  lsblk -d -o NAME,TRAN,SCHED
   ```
 
 - **Bcachefs 启动失败**。在 systemd-boot 选上一代可启动的系统，核对失败代际的内核和 initrd 日志。故障发生在挂载根卷前时，日志可能未保存。

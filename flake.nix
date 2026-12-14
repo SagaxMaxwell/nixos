@@ -128,7 +128,10 @@
           inputs.determinate.nixosModules.default
           {
             nixpkgs.hostPlatform = system;
-            boot.supportedFilesystems.bcachefs = true;
+            boot.supportedFilesystems = {
+              bcachefs = true;
+              btrfs = lib.mkForce false;
+            };
             nix.settings.extra-experimental-features = [ "pipe-operators" ];
             networking = {
               wireless.enable = lib.mkForce false;

@@ -10,7 +10,7 @@
 | sing-box 私有配置 | 匿名构建读取私有配置可能返回 HTTP 404。需要时按[维护步骤](maintenance.md#私有配置下载失败)导入固定哈希的文件。 |
 | NetBird · iPhone 出口 | iPhone 选 NixOS 为出口时，Safari 曾出现 DNS 查询失败。用当前 NetBird 和 sing-box 配置复测 DNS 与转发。 |
 | OpenGrep | 源码 Flake 曾因 `opam-nix` 的 Git 依赖缺少明确提交而无法纯求值，当前安装固定哈希的官方 Linux 二进制。源码通过纯求值、构建和运行验证后再切换。[打包配置](../overlays.nix) · [OpenGrep v2.1.0](https://github.com/opengrep/opengrep/releases/tag/v2.1.0) |
-| Irlume | 官方模块缺少指纹登录后的 GNOME Keyring 令牌交接，服务保持关闭。上游接通会话规则后，复测 `greetd` 冷登录。[上游 NixOS 指南](https://github.com/archledger/irlume/blob/55b972e35d23fc942459209c31594c65a78889fb/docs/user/NIXOS.md#keyring-unlock) · [PR #849](https://github.com/archledger/irlume/pull/849) |
+| Irlume | 锁定的 NixOS 模块仅支持封存登录密码，尚缺 GNOME Keyring 令牌所需的 PAM 会话规则。模块已导入，服务保持关闭。上游补齐后复测 `greetd` 指纹冷登录。[上游 NixOS 指南](https://github.com/archledger/irlume/blob/22eb07a0e6add3fbc1bb31b9522143b29b441919/docs/user/NIXOS.md#keyring-unlock) |
 
 ## 图形会话启动
 

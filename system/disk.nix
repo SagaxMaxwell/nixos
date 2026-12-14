@@ -4,6 +4,8 @@
 }:
 
 {
+  boot.supportedFilesystems.btrfs = false;
+
   disko = {
     checkScripts = true;
     devices = {
@@ -47,8 +49,14 @@
     };
   };
 
-  services.bcachefs.autoScrub = {
-    enable = true;
-    fileSystems = [ "/persist" ];
+  services = {
+    bcachefs.autoScrub = {
+      enable = true;
+      fileSystems = [ "/persist" ];
+    };
+
+    udev.extraRules = ''
+      ACTION=="add|change", SUBSYSTEM=="block", ENV{DEVTYPE}=="disk", KERNEL=="nvme*n*", TEST=="queue/scheduler", ATTR{queue/scheduler}="none"
+    '';
   };
 }

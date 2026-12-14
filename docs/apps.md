@@ -106,7 +106,7 @@ Ghostty 和 Zed 各自声明终端字体回退顺序，当前均为 Monaspace Ne
 | mvs | 查找和选取 nixpkgs 中的历史软件包版本 |
 | CleanSys | 扫描并按需清理缓存和构建产物 |
 | Git | 管理版本历史和代码变更 |
-| gh | 在终端操作 GitHub |
+| gh | 在终端操作 GitHub。Home Manager 的 `gitCredentialHelper` 管理 GitHub 与 Gist 的 HTTPS 凭据助手 |
 | OmniDiff | 通过官方 Flake 安装，按内容比较文件并提供 Git diff 视图 |
 | Rustup | 安装和切换 Rust 工具链 |
 | Bun | 运行 JavaScript 和管理 npm 依赖 |
@@ -126,7 +126,7 @@ Ghostty 和 Zed 各自声明终端字体回退顺序，当前均为 Monaspace Ne
 | lsr | 列出目录内容 |
 | Impression | 将系统映像写入可移动磁盘 |
 | Ventoy | 制作可启动多个系统映像的 U 盘 |
-| OpenGrep | 通过规则扫描源码，安装方式见 [构建限制](issues.md#待验证与限制) |
+| OpenGrep | 通过规则扫描源码，使用固定哈希的官方 Linux 二进制。见 [构建限制](issues.md#待验证与限制) |
 | Python | 运行 Python 脚本 |
 | socat | 连接和转发套接字或其他数据流 |
 | nvtop | 在终端查看 GPU 负载 |
@@ -228,10 +228,10 @@ RX 9070 XT 启用 AMD OverDrive，LACT 可读取和调整显卡功耗设置。Co
 | --- | --- |
 | Snix / Determinate Nix | 使用 Determinate Nix 管理 Nix CLI 和 daemon。Snix 仍在开发，暂不能接管 Flake 构建、系统切换和 daemon。 [Snix 项目状态](https://snix.dev/about/) |
 | Irlume | Flake 已锁定并导入官方 NixOS 模块。服务保持关闭，见 [密钥环限制](issues.md#待验证与限制)。 |
-| Watt / system76-power | 当前用 system76-power。Watt 1.4.0 缺少 Noctalia 所需的 D-Bus 接口，兼容修复已提交，等待合入。 [Watt PR #138](https://github.com/NotAShelf/watt/pull/138) |
+| Watt / system76-power | 当前用 system76-power。Watt 提供 Noctalia 所需 D-Bus 接口的 PR 仍待合入。 [Watt PR #138](https://github.com/NotAShelf/watt/pull/138) |
 | EYD、Preservation | 采用 EYD 的原生 initrd 模块自动清理 Bcachefs 根目录。Preservation 管理指定路径的持久化，自动清理根卷需要另配重置机制 |
 | Open PDF Studio v3 | 目标是使用 v3。v3 仍在开发，当前用官方 Flake 提供的 Open PDF Studio。 [v3 上游仓库](https://github.com/OpenAEC-Foundation/open-pdf-studio-v3) |
-| Hyperjump JSON Language Server | 当前锁定的 nixpkgs 暂无可用包，当前采用 VS Code JSON Language Server |
+| Hyperjump JSON Language Server | 使用 VS Code JSON Language Server，等待锁定的 nixpkgs 提供 Hyperjump |
 | all-smi | 没有 nixpkgs 包，不自行打包，当前采用 nvtop |
 | Glanvu | 暂无 nixpkgs 包，当前采用 Loupe |
 | BetterOffice | 目前只有 SDK，没有桌面应用，暂不安装 |
