@@ -4,7 +4,7 @@
 
 ## 安装
 
-安装默认使用可联网的 Live 环境。使用 Disko、Bcachefs 和 EYD，从 Live 直接安装完整系统。
+安装使用本仓库构建的 [Determinate Nix 安装镜像](#安装镜像)。使用 Disko、Bcachefs 和 EYD，从 Live 直接安装完整系统。
 
 - **Live 控制台｜开启 SSH**。已经连上时跳过。
 
@@ -21,16 +21,14 @@
   ssh 'nixos@<live-ip>'
   ```
 
-- **Live SSH｜进入 Lix**。以下安装命令在同一个 SSH 会话中执行。
+- **Live SSH｜准备安装**。以下安装命令在同一个 SSH 会话中执行。
 
   ```sh
-  export NIX_CONFIG="experimental-features = nix-command flakes pipe-operator"
   cd /home/nixos/nixos
   sudo modprobe bcachefs
-  nix shell nixpkgs#lix --command bash
   ```
 
-- **Lix Bash｜确认磁盘**。按型号和序列号认盘。下列命令以实操确认的 `/dev/nvme0n1` 为例。
+- **Live SSH｜确认磁盘**。按型号和序列号认盘。下列命令以实操确认的 `/dev/nvme0n1` 为例。
 
   ```sh
   lsblk -o PATH,TYPE,SIZE,MODEL,SERIAL,FSTYPE,MOUNTPOINTS
@@ -49,7 +47,7 @@
 - **分区**。确认备份与目标盘后执行，命令会清空整盘。已有可用文件系统时改用 `--mode mount`。仅修复数据分区时先核对状态并保留 EFI。
 
   ```sh
-  sudo env "NIX_CONFIG=$NIX_CONFIG" "$(command -v nix)" run path:/home/nixos/nixos#disko -- \
+  sudo "$(command -v nix)" run path:/home/nixos/nixos#disko -- \
     --mode destroy,format,mount \
     --argstr diskDevice /dev/nvme0n1 \
     /home/nixos/nixos/system/disk.nix
@@ -81,7 +79,6 @@
 
   ```sh
   sudo systemd-run --unit=nixos-install-full --remain-after-exit \
-    --setenv="NIX_CONFIG=$NIX_CONFIG" \
     --setenv="PATH=$(dirname "$(command -v nix)"):/run/current-system/sw/bin:/usr/bin:/bin" \
     "$(command -v nixos-install)" --root /mnt \
     --flake 'path:/home/nixos/nixos#maxwells-nixos' --no-root-passwd
@@ -140,22 +137,24 @@
 
 - **首次切换备份**。首次切换时，Home Manager 把冲突的本地文件备份为 `*.hm-backup`。仅存在于备份里的设置需要按需补入 Nix。此仓库启用了 `overwriteBackup`，同名旧备份会被覆盖。
 
-## 备用镜像
+## 安装镜像
 
-- Live 缺少 Bcachefs 驱动时，在 x86_64 Linux 构建机的仓库目录构建。用 `result/iso/` 下的 ISO 启动目标机。
+在装有 Determinate Nix 的 x86_64 Linux 构建机上执行。用 `result/iso/` 下的 ISO 启动目标机。
 
-  ```sh
-  export NIX_CONFIG="experimental-features = nix-command flakes pipe-operator"
-  nix shell nixpkgs#lix --command bash
-  ```
-
-- 在新开的 Lix Bash 中构建。
-
-  ```sh
-  nix build path:.#installer
-  ```
+```sh
+nix build path:.#installer
+```
 
 ## 排查
+
+- **内核切换后**。启动新代际，再检查调度器、功耗驱动和网络参数。
+
+  ```sh
+  uname -r
+  systemctl status scx_loader
+  cat /sys/devices/system/cpu/amd_pstate/status
+  sysctl net.ipv4.tcp_congestion_control net.core.default_qdisc kernel.numa_balancing
+  ```
 
 - **Bcachefs 启动失败**。在 systemd-boot 选上一代可启动的系统，核对失败代际的内核和 initrd 日志。故障发生在挂载根卷前时，日志可能未保存。
 
@@ -167,10 +166,10 @@
   nix log --store /mnt '<derivation>'
   ```
 
-- 需要重建同一产物时用 `nix build`。写入 `/mnt/nix/store` 需要权限，沿用安装时的环境变量。
+- 需要重建同一产物时用 `nix build`。写入 `/mnt/nix/store` 需要权限。
 
   ```sh
-  sudo env "NIX_CONFIG=$NIX_CONFIG" "$(command -v nix)" build --store /mnt '<derivation>^out' -L --no-link
+  sudo "$(command -v nix)" build --store /mnt '<derivation>^out' -L --no-link
   ```
 
 ### 私有配置下载失败

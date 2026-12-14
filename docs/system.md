@@ -13,9 +13,9 @@ Home Manager 声明 XDG 用户目录，激活时补建缺失的目录，例如 `
 | 范围 | 当前配置 |
 | --- | --- |
 | 主机名称 | 显示名称为 `Maxwell's NixOS`，网络主机名为 `maxwells-nixos` |
-| Nix | Lix，启用 `nix-command`、`flakes`、`pipe-operator`、`auto-allocate-uids`、`cgroups` 和 `daemon-trust-override`。启用 `nix-ld`、XDG 基础目录、HTTP/2 和 HTTP/3。下载重试 10 次，首次连接超时 5 秒，最长连接超时 60 秒，停滞 300 秒后重试，构建失败后继续其余任务 |
+| Nix | 桌面和安装镜像使用 Determinate Nix 官方 NixOS 模块。桌面启用 `pipe-operators`、`auto-allocate-uids` 和 `cgroups`。启用 `nix-ld`、XDG 基础目录、HTTP/2 和 HTTP/3。下载重试 10 次，连接超时 60 秒，停滞 300 秒后重试，构建失败后继续其余任务 |
 | Store 与缓存 | 每周清理超过 30 天的旧内容，随机延迟最多 1 小时，每周优化 store。Nix daemon 通过 `system/nix.nix` 配置 Lantian、nix-community 和 Numtide 缓存并校验签名 |
-| 启动 | CachyOS 内核，`systemd-boot` 保留最多 10 代，开机清理临时目录 |
+| 启动 | [CachyOS 内核](#内核)，`systemd-boot` 保留最多 10 代，开机清理临时目录 |
 | 磁盘 | Disko 创建 Bcachefs，四个子卷共用全文件系统 `zstd:1` 策略，每月 scrub。UEFI 启动分区为 FAT32 |
 | 内存 | [内存模块](../system/memory.nix)启用 zram 和 systemd-oomd，沿用 nixpkgs 的 50% 内存和 `zstd` 默认值 |
 | 启动压缩 | 系统和安装镜像的 initrd 使用 nixpkgs 默认 Zstd，安装镜像的 SquashFS 使用默认 Zstd 19 级 |
@@ -63,6 +63,16 @@ Noctalia Greeter 和锁屏均启用指纹认证。首次使用时运行 `run0 fp
 插件只启用 Noctalia 官方 Git 源并跟随官方更新。当前启用的插件与对应运行时见 [`noctalia/plugins.nix`](../noctalia/plugins.nix)，录屏使用 GPU 编码。
 
 Translator 可从启动器运行 `/tr`，Bitwarden 需要登录，深度壁纸需要模型。Video Wallpaper 支持 MOV、MP4、MKV、WebM 和 GIF。
+
+## 内核
+
+[内核模块](../system/kernel.nix)沿用锁定的 `nix-cachyos-kernel`，设置 Clang/LLD ThinLTO、`-O2`、KCFI、1000 Hz、动态抢占、`NO_HZ_FULL`、`scx_lavd`、BBRv3 和 AMD P-State EPP。[网络模块](../system/network.nix)保留 BBR 和 FQ 的运行时设置。桌面默认不隔离 CPU。
+
+MGLRU 默认开启。DAMON、DAMON_RECLAIM、DAMON_LRU_SORT 和 zram 多压缩保留编译支持，启动时不启用后台监控、回收、排序或二次压缩。关闭 KSM、KFENCE 和自动 NUMA 迁移，透明大页沿用 `madvise`。Bcachefs 写入保留 Zstd。
+
+其余能力沿用 CachyOS 和 nixpkgs 的基础配置，包括 PSI、SLUB、mTHP、Per-VMA Locking、io_uring、NVMe multipath、PCIe ASPM、XDP、MPTCP、WireGuard、kTLS、Landlock、BPF LSM、IOMMU 和 TPM。FineIBT 取决于 KCFI、内核 IBT 和硬件支持。NVMe 队列调度器和网卡卸载使用驱动默认值。
+
+锁定版本的 pahole 1.32 缺少 Rust 与 ThinLTO 共用所需的 BTF 支持。处理器使用通用目标，本机配置尚未采用 `znver5`、分布式 ThinLTO、AutoFDO 或 Propeller。Lockdown 加入 LSM 初始化顺序，Secure Boot 需另外配置签名与密钥注册。 [上游自定义选项](https://github.com/xddxdd/nix-cachyos-kernel/blob/6ee6809bdeb4bd0d6692c2f5cbb33f4846528edf/docs/customize.md)
 
 ## 网络与端口
 

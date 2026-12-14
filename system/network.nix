@@ -37,12 +37,9 @@
     };
   };
 
-  boot = {
-    kernelModules = [ "tcp_bbr" ];
-    kernel.sysctl = {
-      "net.ipv4.tcp_congestion_control" = "bbr";
-      "net.core.default_qdisc" = "fq";
-    };
+  boot.kernel.sysctl = {
+    "net.ipv4.tcp_congestion_control" = "bbr";
+    "net.core.default_qdisc" = "fq";
   };
 
   environment.etc."machine-info".text = ''PRETTY_HOSTNAME="Maxwell's NixOS"'';

@@ -214,7 +214,7 @@ Herdr 开启 Agent 恢复、pane 历史和 Kitty 图片协议。退出客户端�
 | Home Manager | 声明和管理用户应用与配置 |
 | Disko | 声明磁盘布局 |
 | EYD | 开机按清单保留根卷文件，将其余内容移到 `/oldroot`。见 [根目录与持久化](system.md#根目录与持久化) |
-| Lix、nix-ld | 分别管理 Nix 软件环境和运行需要通用动态链接器的程序 |
+| Determinate Nix、nix-ld | 分别管理 Nix 软件环境和运行需要通用动态链接器的程序 |
 
 ### 功耗管理
 
@@ -226,6 +226,7 @@ RX 9070 XT 启用 AMD OverDrive，LACT 可读取和调整显卡功耗设置。Co
 
 | 项目 | 取舍 |
 | --- | --- |
+| Snix / Determinate Nix | 使用 Determinate Nix 管理 Nix CLI 和 daemon。Snix 仍在开发，暂不能接管 Flake 构建、系统切换和 daemon。 [Snix 项目状态](https://snix.dev/about/) |
 | Irlume | Flake 已锁定并导入官方 NixOS 模块。服务保持关闭，见 [密钥环限制](issues.md#待验证与限制)。 |
 | Watt / system76-power | 当前用 system76-power。Watt 1.4.0 缺少 Noctalia 所需的 D-Bus 接口，兼容修复已提交，等待合入。 [Watt PR #138](https://github.com/NotAShelf/watt/pull/138) |
 | EYD、Preservation | 采用 EYD 的原生 initrd 模块自动清理 Bcachefs 根目录。Preservation 管理指定路径的持久化，自动清理根卷需要另配重置机制 |

@@ -1,28 +1,24 @@
 {
   lib,
-  pkgs,
   ...
 }:
 
 {
   nix = {
-    package = pkgs.lix;
     settings = {
       experimental-features = [
         "nix-command"
         "flakes"
-        "pipe-operator"
+        "pipe-operators"
         "auto-allocate-uids"
         "cgroups"
-        "daemon-trust-override"
       ];
       use-xdg-base-directories = true;
       http3 = true;
       http2 = true;
       http-connections = 50;
-      download-attempts = 10;
-      initial-connect-timeout = 5;
-      max-connect-timeout = 60;
+      filetransfer-retry-attempts = 10;
+      connect-timeout = 60;
       stalled-download-timeout = 300;
       keep-going = true;
       max-substitution-jobs = 32;

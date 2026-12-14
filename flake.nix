@@ -2,6 +2,7 @@
   description = "NixOS configuration";
 
   inputs = {
+    determinate.url = "https://flakehub.com/f/DeterminateSystems/determinate/*";
     nixpkgs.url = "github:nixos/nixpkgs?ref=nixos-unstable";
     disko = {
       url = "github:nix-community/disko";
@@ -89,6 +90,7 @@
       desktop = lib.nixosSystem {
         modules = [
           ./configuration.nix
+          inputs.determinate.nixosModules.default
           inputs.disko.nixosModules.disko
           inputs.eyd.nixosModules.default
           inputs.hypercolor.nixosModules.default
@@ -123,15 +125,16 @@
       installer = lib.nixosSystem {
         modules = [
           "${nixpkgs}/nixos/modules/installer/cd-dvd/installation-cd-minimal.nix"
-          ({ pkgs, ... }: {
+          inputs.determinate.nixosModules.default
+          {
             nixpkgs.hostPlatform = system;
             boot.supportedFilesystems.bcachefs = true;
+            nix.settings.extra-experimental-features = [ "pipe-operators" ];
             networking = {
               wireless.enable = lib.mkForce false;
               networkmanager.enable = true;
             };
-            nix.package = pkgs.lix;
-          })
+          }
         ];
       };
     in

@@ -22,7 +22,7 @@
 | [`hardware-configuration.nix`](hardware-configuration.nix) | 本机硬件探测结果和 initrd 驱动 |
 | [`system/base.nix`](system/base.nix) / [`system/disk.nix`](system/disk.nix) / [`system/persistence.nix`](system/persistence.nix) | 系统兼容基线、Disko 布局、EYD 持久化和账号密码哈希文件 |
 | [`system/boot.nix`](system/boot.nix) / [`system/kernel.nix`](system/kernel.nix) | systemd-boot、开机清理临时目录和 CachyOS 内核 |
-| [`system/nix.nix`](system/nix.nix) | Lix、Store 清理、二进制缓存和 nix-ld |
+| [`system/nix.nix`](system/nix.nix) | Determinate Nix、Store 清理、二进制缓存和 nix-ld |
 | [`system/network.nix`](system/network.nix) / [`system/sing-box.nix`](system/sing-box.nix) | 主机名、网络与 DNS、OpenSSH、NetBird 和 sing-box |
 | [`system/hardware.nix`](system/hardware.nix) / [`system/monitoring.nix`](system/monitoring.nix) | GPU、功耗、固件刷新、Scrutiny、InfluxDB 和日志 |
 | [`system/memory.nix`](system/memory.nix) | zram、交换空间策略和 systemd-oomd |

@@ -62,4 +62,4 @@ Darwin 的图形登录项使用 Home Manager 的 `launchd.agents`。NixOS 的 Um
 - 保留用户未提交的修改。
 - 发现适用的现代工具或写法时，提供出处与影响，由用户决定是否采用。
 
-参考 [Lix 运算符](https://docs.lix.systems/manual/lix/stable/language/operators.html) · [Nix fmt](https://nix.dev/manual/nix/2.27/command-ref/new-cli/nix3-fmt.html) · [Flakes](https://nix.dev/concepts/flakes.html)。
+参考 [Nix 管道运算符](https://nix.dev/manual/nix/stable/language/operators.html) · [Nix fmt](https://nix.dev/manual/nix/2.27/command-ref/new-cli/nix3-fmt.html) · [Flakes](https://nix.dev/concepts/flakes.html)。
