@@ -66,19 +66,22 @@ Translator 可从启动器运行 `/tr`，Bitwarden 需要登录，深度壁纸�
 
 ## 内核
 
-[内核模块](../system/kernel.nix)使用锁定的 `nix-cachyos-kernel`。`x86_64-v4` 是该版本为 9950X3D 提供的通用指令集目标。编译使用 Clang/LLD ThinLTO 和 `-O2`。 [上游选项](https://github.com/xddxdd/nix-cachyos-kernel/blob/6ee6809bdeb4bd0d6692c2f5cbb33f4846528edf/docs/customize.md)
+系统软件使用 Zen 5（`znver5`），调优为 `generic`。锁定的 CachyOS flake 内核继续使用 `x86_64-v4`、Clang/LLD ThinLTO 和 `-O2`。全系统采用专用目标会减少通用二进制缓存命中。 [内核模块](../system/kernel.nix) · [上游选项](https://github.com/xddxdd/nix-cachyos-kernel/blob/6ee6809bdeb4bd0d6692c2f5cbb33f4846528edf/docs/customize.md)
 
-| 范围 | 配置与默认策略 |
+| 范围 | 配置 |
 | --- | --- |
-| CPU 调度 | `sched_ext` 由 SCX Loader 启动 `scx_lavd`，保留 EEVDF。启用 `PREEMPT_DYNAMIC`、完整抢占、1000 Hz 和 `NO_HZ_FULL` 支持，启动时不隔离 CPU |
-| 内存 | Zstd、PSI、SLUB、mTHP、Per-VMA Locking、Large Folios 和 zram 多压缩沿用上游。64 KiB 匿名 mTHP 按 `madvise` 启用，2 MiB 页继承全局 `madvise`。MGLRU 默认开启。zram 使用 Zstd，默认不启动二次压缩 |
-| 内存后台任务 | KSM 和 KFENCE 在编译时关闭，自动 NUMA 平衡在运行时关闭，未启用内存分层迁移。DAMON、`DAMON_RECLAIM` 与 `DAMON_LRU_SORT` 保留编译支持，开机不启动 |
-| I/O 与存储 | io_uring、blk-mq、NVMe 多队列、PCIe ASPM 和原生 NVMe multipath 沿用上游。Bcachefs 使用 `zstd:1`。[磁盘模块](../system/disk.nix)对提供 scheduler 接口的 NVMe 整盘设置 `none`，multipath 虚拟设备沿用驱动行为 |
-| 网络 | 编译启用 BBRv3，[网络模块](../system/network.nix)选择 BBR 和 FQ。MPTCP 在运行时启用。XDP、AF_XDP、eBPF、WireGuard 和 kTLS 沿用上游。GRO/GSO/TSO 采用网卡驱动默认值 |
-| 安全 | 启用 KCFI。内核 IBT、用户态 Shadow Stack、KASLR、Stack Protector Strong、FORTIFY_SOURCE、Hardened Usercopy、Landlock、BPF LSM、AMD IOMMU 和 TPM 2.0 支持沿用上游。FineIBT 实际使用由内核和 CPU 能力决定。Lockdown 加入 LSM 初始化顺序 |
-| 电源 | 使用 `amd_pstate=active`，由 AMD P-State EPP 驱动提供策略控制 |
+| 调度 | SCX Loader 启动 `scx_lavd`，保留 EEVDF。启用动态抢占、完整抢占及 1000 Hz，编译支持 `NO_HZ_FULL`，开机不隔离 CPU |
+| 内存 | MGLRU 默认开启，64 KiB 匿名 mTHP 按 `madvise` 启用，2 MiB 页继承全局策略。关闭 KSM、KFENCE 和自动 NUMA 平衡。DAMON 及回收、排序保留编译支持，默认不运行 |
+| I/O 与网络 | NVMe 整盘采用 `none`，Btrfs 在桌面内核中禁用。网络启用 BBRv3、FQ 和 MPTCP |
+| 安全 | 启用 KCFI，初始化 Lockdown、Landlock 和 BPF LSM。FineIBT 与 Shadow Stack 取决于 CPU 能力，Secure Boot 仍需签名和密钥注册 |
 
-桌面内核不编译 Btrfs。编译优先保留 ThinLTO。锁定版本的 pahole 1.32 缺少 Rust 与 ThinLTO 共用所需的 BTF 支持，因此当前关闭 Rust for Linux。`znver5`、分布式 ThinLTO 和 Propeller 暂无当前 flake 的原生入口。AutoFDO 需要匹配本机构建的采样文件。Secure Boot 需配置签名和注册密钥。
+优先保留 ThinLTO。锁定工具链的 pahole 1.32 缺少与 Rust 共用所需的 BTF 支持，因此当前关闭 Rust for Linux。分布式 ThinLTO 与 Propeller 暂无 flake 原生入口，AutoFDO 需要匹配的采样文件。
+
+### CPU 与设备电源
+
+- 启用 AMD 微码和 AMD P-State Active（CPPC、EPP、Preferred Core）。编译支持 CPUFreq、CPUIdle、ACPI Idle 和 AMD 3D V-Cache Optimizer。X3D 驱动依赖固件，CCD 调度由 `scx_lavd` 决定。CPU 能耗由支持 AMD 的 `intel_rapl_msr` 提供。 [RAPL 驱动源码](https://github.com/CachyOS/linux/blob/cachyos-7.3.8-1/drivers/powercap/intel_rapl_msr.c)
+- PCIe ASPM 使用 `powersupersave`，NVMe APST 延迟上限为 100 ms，USB 自动挂起延时为 2 秒。AMDGPU DPM 已声明启用，Runtime PM 和 D3 由各设备驱动管理。
+- Precision Boost、C-State、PBO、Curve Optimizer 和功耗电流限制沿用 UEFI 策略。桌面档位由 system76-power 管理。 [功耗管理](apps.md#功耗管理)
 
 ## 网络与端口
 

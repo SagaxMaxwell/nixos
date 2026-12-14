@@ -1,6 +1,8 @@
 { lib, pkgs, ... }:
 
 {
+  boot.kernelParams = [ "amdgpu.dpm=1" ];
+
   hardware = {
     amdgpu = {
       initrd.enable = true;

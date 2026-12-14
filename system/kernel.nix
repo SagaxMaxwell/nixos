@@ -5,7 +5,7 @@
 }:
 
 let
-  inherit (lib.kernel) no yes;
+  inherit (lib.kernel) module no yes;
 
   kernel = pkgs.cachyosKernels.linux-cachyos-latest.override {
     processorOpt = "x86_64-v4";
@@ -20,6 +20,19 @@ let
     structuredExtraConfig = {
       CC_OPTIMIZE_FOR_PERFORMANCE = yes;
       CC_OPTIMIZE_FOR_PERFORMANCE_O3 = no;
+
+      X86_AMD_PSTATE = yes;
+      ACPI_CPPC_LIB = yes;
+      AMD_3D_VCACHE = yes;
+      CPU_FREQ = yes;
+      CPU_IDLE = yes;
+      ACPI_PROCESSOR_IDLE = yes;
+
+      # The RAPL MSR driver also supports AMD.
+      INTEL_RAPL = module;
+
+      PM = yes;
+      PCIEASPM = yes;
 
       CFI = yes;
       BTRFS_FS = lib.mkForce no;
@@ -37,7 +50,13 @@ in
 {
   boot = {
     kernelPackages = pkgs.linuxKernel.packagesFor kernel;
-    kernelParams = [ "amd_pstate=active" ];
+    kernelModules = [ "intel_rapl_msr" ];
+    kernelParams = [
+      "amd_pstate=active"
+      "pcie_aspm.policy=powersupersave"
+      "nvme_core.default_ps_max_latency_us=100000"
+      "usbcore.autosuspend=2"
+    ];
   };
 
   security.lsm = lib.mkBefore [ "lockdown" ];

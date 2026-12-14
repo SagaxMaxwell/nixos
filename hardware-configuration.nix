@@ -1,4 +1,4 @@
-{ lib, modulesPath, ... }:
+{ modulesPath, ... }:
 
 {
   imports = [
@@ -14,6 +14,10 @@
   ];
   boot.kernelModules = [ "kvm-amd" ];
 
-  nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
-  hardware.cpu.amd.updateMicrocode = lib.mkDefault true;
+  nixpkgs.hostPlatform = {
+    system = "x86_64-linux";
+    gcc.arch = "znver5";
+    gcc.tune = "generic";
+  };
+  hardware.cpu.amd.updateMicrocode = true;
 }
