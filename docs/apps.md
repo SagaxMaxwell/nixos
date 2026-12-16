@@ -106,7 +106,7 @@ Ghostty 和 Zed 各自声明终端字体回退顺序，当前均为 Monaspace Ne
 | mvs | 查找和选取 nixpkgs 中的历史软件包版本 |
 | CleanSys | 扫描并按需清理缓存和构建产物 |
 | Git | 管理版本历史和代码变更 |
-| gh | 在终端操作 GitHub。Home Manager 的 `gitCredentialHelper` 管理 GitHub 与 Gist 的 HTTPS 凭据助手 |
+| gh | 在终端操作 GitHub |
 | OmniDiff | 通过官方 Flake 安装，按内容比较文件并提供 Git diff 视图 |
 | Rustup | 安装和切换 Rust 工具链 |
 | Bun | 运行 JavaScript 和管理 npm 依赖 |
@@ -123,7 +123,6 @@ Ghostty 和 Zed 各自声明终端字体回退顺序，当前均为 Monaspace Ne
 | rust-analyzer | 提供 Rust 语言服务 |
 | rustfmt | 格式化 Rust 代码 |
 | Tombi | 校验、补全和格式化 TOML |
-| lsr | 列出目录内容 |
 | Impression | 将系统映像写入可移动磁盘 |
 | Ventoy | 制作可启动多个系统映像的 U 盘 |
 | OpenGrep | 通过规则扫描源码，使用固定哈希的官方 Linux 二进制。见 [构建限制](issues.md#待验证与限制) |
@@ -136,7 +135,6 @@ Ghostty 和 Zed 各自声明终端字体回退顺序，当前均为 Monaspace Ne
 | pciutils | 列出和检查 PCI 设备 |
 | Vulkan Tools | 查询和测试 Vulkan 设备 |
 | Vulkan Validation Layers | 检查 Vulkan API 调用 |
-| OpenRGB | 控制兼容设备的 RGB 灯效 |
 | HyperColor | 管理受支持设备的显示设置 |
 | libinput | 检查和调试输入设备 |
 

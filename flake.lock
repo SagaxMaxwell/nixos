@@ -69,11 +69,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797216741,
-        "narHash": "sha256-qrBfs1ENTu2A+j9P9P0L6WsNjVStIVWBtbUG7azRJpI=",
+        "lastModified": 1797428455,
+        "narHash": "sha256-49XGtdp4vZEgt20TxvIK6evJq9Hy6X1gQ//iQg4Zn2s=",
         "ref": "refs/heads/main",
-        "rev": "36038a86d1a7ed2bcc5a04dca1f906ea3ee11fb7",
-        "revCount": 551,
+        "rev": "37a26973243d8cf9f17cb55f6a1b2eb26499ed7b",
+        "revCount": 581,
         "type": "git",
         "url": "https://github.com/sorinirimies/cleansys"
       },
@@ -391,11 +391,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797138132,
-        "narHash": "sha256-Pxvay1c8AFqkWxksNkV3MF1vt8HlNSbP+hqBeVnub4U=",
+        "lastModified": 1797372053,
+        "narHash": "sha256-SnH10KmTFiuQ/Tih/PLlodIQgxmX3IPPQ4m3S61WWPA=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "e07373d2912055ee814b53067971ab098ac153d6",
+        "rev": "14c7e02fed7854dc7b5deb2c146e0baa529cbc77",
         "type": "github"
       },
       "original": {
@@ -412,11 +412,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796066311,
-        "narHash": "sha256-eJpMNE/0ncEv/deNrr8wxhF4E/LZqHeDFDOkumUoR8c=",
+        "lastModified": 1797319809,
+        "narHash": "sha256-T/W6s4fheYYbXMl5tEBDze285vLfC+EenwV7xyW8bRU=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "84b10ba48b25ae0e8a87867684e5f025f550db58",
+        "rev": "e2161c597c8ffcb518c28dd47bbd16db28a7cc9c",
         "type": "github"
       },
       "original": {
@@ -472,11 +472,11 @@
         "systems": "systems"
       },
       "locked": {
-        "lastModified": 1797237067,
-        "narHash": "sha256-dmCAOMO3WN0O1I0+2/avADdnbEGOLUbAqL8GPfSUIRY=",
+        "lastModified": 1797410861,
+        "narHash": "sha256-z5L7e0L8uBFjwwOPVola63B8d8/3dOP+PFb2bpu05ig=",
         "owner": "numtide",
         "repo": "llm-agents.nix",
-        "rev": "92ed3c3ffc6ce4331415c5167b7f84068b9a4d46",
+        "rev": "d29be2359f2fd867731ff6f36b03a982754f168c",
         "type": "github"
       },
       "original": {
@@ -512,11 +512,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796371990,
-        "narHash": "sha256-c/4pKdLMy6uUcxvwsCxAEM2sxktbEL0JrJES95YH+Ew=",
+        "lastModified": 1797331430,
+        "narHash": "sha256-f4wEk03AWk+Ub4eqzTR9gFSDedbvNahcQiQq1wvuozg=",
         "ref": "refs/heads/main",
-        "rev": "12e26c3378e12dfb616f3934c8950cd507847c2b",
-        "revCount": 82,
+        "rev": "679527a90694180cdad78d57d91b72ccd785b4e6",
+        "revCount": 88,
         "type": "git",
         "url": "https://github.com/brahmkshatriya/material-osc"
       },
@@ -532,11 +532,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797029163,
-        "narHash": "sha256-3dxeQtuTRfbTqWE3wlqvm8FVi31URREvUTb02rzsOrk=",
+        "lastModified": 1797409932,
+        "narHash": "sha256-GqYyAAx/YiB3R4bcxfLnicSUTvaZZxhkxKyDH7GGXSc=",
         "owner": "natsukium",
         "repo": "mcp-servers-nix",
-        "rev": "a80414d3d77e380ddb7200377f6754989c29bc19",
+        "rev": "67ffaa1e69ed8b2955f26493715ec8a5f1d5e128",
         "type": "github"
       },
       "original": {
@@ -563,11 +563,11 @@
     },
     "multiverse": {
       "locked": {
-        "lastModified": 1797154091,
-        "narHash": "sha256-AtwDryheUil6bXPiEJS+qEper58pOpk9i6pCN78WjIQ=",
+        "lastModified": 1797341177,
+        "narHash": "sha256-l05OzP5J2UttvxfRuq0oz+8L3DrPJVS+qRsfn73pNqU=",
         "owner": "fzakaria",
         "repo": "nixpkgs-multiverse",
-        "rev": "45533758712dafda536ce39b40a868b5f330fd8f",
+        "rev": "ce29c83286b622a95c76a2d7a39fa7cac4cc9014",
         "type": "github"
       },
       "original": {
@@ -1079,11 +1079,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797212259,
-        "narHash": "sha256-owhEoFWrLI15Dt1xsWtZ+iDBd4CzAY5841ZTpQO76M8=",
+        "lastModified": 1797404252,
+        "narHash": "sha256-MjWVhhPcmJ4XR01ZtWt2qhhk7b/wcNjwQWZZK71N4Xk=",
         "owner": "0xc000022070",
         "repo": "zen-browser-flake",
-        "rev": "ccce4d72ded1ed2fd1d471dc1f80eab6a89ee059",
+        "rev": "4e50f8583c504ec76f270d7ad481f6e63ada0b30",
         "type": "github"
       },
       "original": {

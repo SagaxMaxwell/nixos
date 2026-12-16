@@ -135,6 +135,8 @@
 
   `--elevate run0` 指定提权方式。`path:.` 直接读取工作区，也会纳入尚未被 Git 跟踪的新模块。使用 `.#maxwells-nixos` 时，先用 `git add --intent-to-add` 标记新增模块。
 
+- **配置检查**。在 x86_64 Linux 上运行 `nix flake check path:.`，检查 Disko 布局并验证 Umbriel、Noctalia 配置。使用 `nix fmt` 格式化 Nix 文件。
+
 - **首次切换备份**。首次切换时，Home Manager 把冲突的本地文件备份为 `*.hm-backup`。仅存在于备份里的设置需要按需补入 Nix。此仓库启用了 `overwriteBackup`，同名旧备份会被覆盖。
 
 ## Tribuchet
@@ -155,7 +157,7 @@ run0 install -m 0644 /persist/tribuchet/ca/local-worker.crt /persist/tribuchet/w
 run0 install -m 0600 /persist/tribuchet/ca/local-worker.key /persist/tribuchet/worker.key
 ```
 
-切换后用 `journalctl -b -u tribuchet-hub -u tribuchet-worker` 检查注册。其他 worker 通过 NetBird 接入，在该 worker 上将 `maxwells-nixos` 解析到本机 NetBird 地址，连接 `https://maxwells-nixos:7437`。每台 worker 单独签发证书，只分发 CA 证书和该 worker 自己的证书及私钥。 [上游接入文档](https://github.com/Mic92/tribuchet/tree/bec60936beecddf39bb9a77894e0a23a3abd8eaf#workers)
+切换后用 `journalctl -b -u tribuchet-hub -u tribuchet-worker` 检查注册。其他 worker 通过 NetBird 连接 `https://maxwells-nixos:7437`，在 worker 上将主机名解析到本机的 NetBird 地址。为每台 worker 单独签发证书，分发 CA 证书及该 worker 自己的证书和私钥。常规 `nixos-rebuild` 沿用默认 Nix 构建路径。[上游接入文档](https://github.com/Mic92/tribuchet/tree/bec60936beecddf39bb9a77894e0a23a3abd8eaf#workers)
 
 ## 安装镜像
 

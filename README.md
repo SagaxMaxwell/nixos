@@ -16,7 +16,7 @@
 
 | 路径 | 用途 |
 | --- | --- |
-| [`flake.nix`](flake.nix) / [`flake.lock`](flake.lock) | 本机、`installer` 镜像与 `bcachefs-installer` 配置、检查项及输入锁定 |
+| [`flake.nix`](flake.nix) / [`flake.lock`](flake.lock) | 本机、安装镜像、开发 Shell、格式化工具、配置检查和输入锁定 |
 | [`overlays.nix`](overlays.nix) | 软件包来源与打包配置 |
 | [`configuration.nix`](configuration.nix) / [`home.nix`](home.nix) | NixOS 系统模块和 Home Manager 用户模块的入口 |
 | [`hardware-configuration.nix`](hardware-configuration.nix) | 本机硬件探测结果和 initrd 驱动 |

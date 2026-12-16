@@ -9,7 +9,6 @@
 | Steam · 艾尔登法环 | 中文候选窗和大屏模式姓名框分别复测。 |
 | sing-box 私有配置 | 匿名构建读取私有配置可能返回 HTTP 404。需要时按[维护步骤](maintenance.md#私有配置下载失败)导入固定哈希的文件。 |
 | NetBird · iPhone 出口 | iPhone 选 NixOS 为出口时，Safari 曾出现 DNS 查询失败。用当前 NetBird 和 sing-box 配置复测 DNS 与转发。 |
-| Tribuchet · v4 构建 | 锁定版本的 worker 未上报 `gccarch-x86-64-v4`，系统构建沿用现有 Determinate Nix 路径。上游支持架构特性上报后，用要求 v4 的 derivation 验证，再接入系统构建。 [worker 能力声明](https://github.com/Mic92/tribuchet/blob/bec60936beecddf39bb9a77894e0a23a3abd8eaf/crates/tribuchet/src/worker/caps.rs) |
 | OpenGrep | 源码 Flake 曾因 `opam-nix` 的 Git 依赖缺少明确提交而无法纯求值，当前安装固定哈希的官方 Linux 二进制。源码通过纯求值、构建和运行验证后再切换。[打包配置](../overlays.nix) · [OpenGrep v2.1.0](https://github.com/opengrep/opengrep/releases/tag/v2.1.0) |
 
 ## 图形会话启动

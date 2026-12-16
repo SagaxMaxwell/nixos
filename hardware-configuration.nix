@@ -14,10 +14,6 @@
   ];
   boot.kernelModules = [ "kvm-amd" ];
 
-  nixpkgs.hostPlatform = {
-    system = "x86_64-linux";
-    gcc.arch = "x86-64-v4";
-    gcc.tune = "generic";
-  };
+  nixpkgs.hostPlatform = "x86_64-linux";
   hardware.cpu.amd.updateMicrocode = true;
 }

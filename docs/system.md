@@ -13,7 +13,7 @@ Home Manager 声明 XDG 用户目录，激活时补建缺失的目录，例如 `
 | 范围         | 当前配置                                                                                                                                                                                                                                   |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | 主机名称     | 显示名称为 `Maxwell's NixOS`，网络主机名为 `maxwells-nixos`                                                                                                                                                                                |
-| Nix          | 桌面和安装镜像使用 Determinate Nix 官方 NixOS 模块。桌面启用 `pipe-operators`、`auto-allocate-uids` 和 `cgroups`。启用 `nix-ld`、XDG 基础目录、HTTP/2 和 HTTP/3。下载重试 10 次，连接超时 60 秒，停滞 300 秒后重试，构建失败后继续其余任务 |
+| Nix          | 桌面和安装镜像使用 Determinate Nix。桌面启用管道运算符、自动分配构建 UID、cgroups、nix-ld、XDG 基础目录和 HTTP/2、HTTP/3。下载与并发参数见 [Nix 模块](../system/nix.nix) |
 | Store 与缓存 | 每周清理超过 30 天的旧内容，随机延迟最多 1 小时，每周优化 store。Nix daemon 通过 `system/nix.nix` 配置 Lantian、nix-community 和 Numtide 缓存并校验签名                                                                                    |
 | 启动         | [CachyOS 内核](#内核)，`systemd-boot` 保留最多 10 代，开机清理临时目录                                                                                                                                                                     |
 | 磁盘         | 本机数据分区统一使用 Bcachefs，四个系统挂载点使用子卷，采用 `zstd:1`，每月 scrub。桌面与安装镜像均关闭 Btrfs 文件系统支持。UEFI 启动分区为 FAT32                                                                                                                                               |
@@ -32,12 +32,12 @@ CPU 功耗策略由 system76-power 管理，GPU 功耗由 LACT 管理，机箱�
 | `/`        | EYD 在启动时将未列入保留清单的内容移到 `/oldroot` |
 | `/nix`     | 保留 Nix store、系统代际和数据库                  |
 | `/home`    | 保留完整用户目录，包括应用资料和个人文件          |
-| `/persist` | 保留登录密码哈希、Tribuchet 凭据及旧版持久化数据                  |
+| `/persist` | 保留登录密码哈希、Tribuchet 凭据及旧版持久化数据     |
 | `/boot`    | EFI 系统分区，保留引导文件                        |
 
 安装后可用 `cat /sys/fs/bcachefs/*/options/compression` 查看 Bcachefs 的写入压缩策略，用 `zramctl` 查看交换空间算法。
 
-机器 ID、SSH 主机密钥、网络设置、日志和容器状态由 [EYD 保留清单](../system/persistence.nix) 保留。密码哈希仍位于 `/persist/secrets/maxwell-password`。`retain = 0` 保留所有旧档，暂不自动删除 `/oldroot` 里的历史内容。
+网络设置、日志、容器状态和 `/etc/ssh` 见 [EYD 保留清单](../system/persistence.nix)。密码哈希位于 `/persist/secrets/maxwell-password`。`retain = 0` 保留 `/oldroot` 中的全部旧档。
 
 ### Umbriel 与 Noctalia
 
@@ -45,7 +45,7 @@ Umbriel 使用 Wayland，并统一管理会话自启动。桌面应用和托盘�
 
 | 项目         | 设置                                                                                                                                                   |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 快捷键       | 恢复 Umbriel 的完整起始键位。`Super+Enter` 启动 Ghostty，`Super` 打开启动器，`Super+Q` 关闭窗口，`Super+数字` 切换工作区，`Ctrl+Space` 切换 US 与 Rime |
+| 快捷键       | 继承 Umbriel 起始键位。`Super+Enter` 启动 Ghostty，`Super` 打开启动器，`Super+Q` 关闭窗口，`Super+数字` 切换工作区，`Ctrl+Space` 切换 US 与 Rime |
 | 布局         | `scrolling`，默认宽度比例 `0.7`，预设 `[0.5, 0.7, 0.9]`，窗口间距 `8px`，边框 `0px`，四侧外边距以 `-8` 抵消                                            |
 | 显示输出     | 台式机 Philips 32M2N8900X 使用 `3840x2160@240`、全屏 VRR、HDR、EDID 色彩配置和 sRGB SDR                                                                |
 | 状态栏       | 顶部、智能隐藏、不占位，开启接触阴影。控制中心在最右侧                                                                                                 |
@@ -65,7 +65,7 @@ Translator 可从启动器运行 `/tr`，Bitwarden 需要登录，深度壁纸�
 
 ## 内核
 
-系统软件和 CachyOS 内核都采用 x86-64-v4 目标。系统软件使用 `gcc.arch = "x86-64-v4"`，调优为 `generic`。内核使用 flake 的 `x86_64-v4` 预设、Clang/LLD ThinLTO 和 `-O2`。专用目标会减少通用二进制缓存命中，单包构建失败时按[架构降级](nix-style.md#构建架构降级)处理。 [内核模块](../system/kernel.nix) · [上游选项](https://github.com/xddxdd/nix-cachyos-kernel/blob/6ee6809bdeb4bd0d6692c2f5cbb33f4846528edf/docs/customize.md)
+系统软件沿用 Nixpkgs 默认编译目标。全局启用 x86-64-v3 或 v4 会降低二进制缓存命中率，重编代价过高，暂不配置。CachyOS 内核使用 Flake 的 `x86_64-v4` 预设、Clang/LLD ThinLTO 和 `-O2`。[内核模块](../system/kernel.nix) · [上游选项](https://github.com/xddxdd/nix-cachyos-kernel/blob/bd6bee82c917133a4992ed83e11306806a46a274/docs/customize.md)
 
 | 范围 | 配置 |
 | --- | --- |
@@ -106,7 +106,7 @@ NetBird 开启 DNS、IPv6、客户端和服务端路由，按需连接关闭。�
 | --- | --- |
 | `nix-cachyos-kernel`、`umbriel` | 使用上游 overlays |
 | `tribuchet` | 提供上游 NixOS 模块和命令行工具 |
-| Steamix、Jovian、Decky Store Proxy | Steamix 提供 Gaming Mode 模块与 overlay，Jovian 提供 Decky Loader 3.3.1，Decky Store Proxy 提供本机代理模块 |
+| Steamix、Jovian、Decky Store Proxy | Steamix 提供 Gaming Mode，Jovian 提供 Decky Loader，Decky Store Proxy 提供本机代理模块 |
 | `llm-agents`、`mcp-servers-nix`、`multiverse` | 提供 `pi`、`agent-browser`、`gascity`、`kitesurf`、`chrome-devtools-mcp`、`mvs` |
 | `luciole`、`omnidiff`、`vibex` | overlay 提供同名包 |
 | `delta`、`zen-browser` | 提供 `zed-delta` 和 Zen Beta 的 Home Manager 模块 |
