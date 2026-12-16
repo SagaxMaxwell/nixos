@@ -6,6 +6,7 @@
     ./system/locale.nix
     ./system/network.nix
     ./system/nix.nix
+    ./system/tribuchet.nix
     ./system/shell.nix
     ./system/users.nix
     ./system/fonts.nix

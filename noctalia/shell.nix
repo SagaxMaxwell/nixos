@@ -46,7 +46,7 @@
 
           lockscreen = {
             blurred_desktop = true;
-            fingerprint = true;
+            fingerprint = false;
           };
 
           idle.behavior = {

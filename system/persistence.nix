@@ -28,7 +28,6 @@
       "/var/lib/containerd"
       "/var/lib/containers"
       "/var/lib/flatpak"
-      "/var/lib/fprint"
       "/var/lib/fwupd"
       "/var/lib/iwd"
       "/var/lib/systemd/timers"

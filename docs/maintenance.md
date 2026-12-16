@@ -137,6 +137,26 @@
 
 - **首次切换备份**。首次切换时，Home Manager 把冲突的本地文件备份为 `*.hm-backup`。仅存在于备份里的设置需要按需补入 Nix。此仓库启用了 `overwriteBackup`，同名旧备份会被覆盖。
 
+## Tribuchet
+
+首次部署时，在上述系统构建完成后、切换前生成 mTLS 凭据。CA 私钥和工作节点私钥只保存在 `/persist/tribuchet`，已有凭据时跳过初始化。
+
+```sh
+tribuchet="$PWD/result/sw/bin/tribuchet"
+run0 install -d -m 0755 /persist/tribuchet
+run0 install -d -m 0700 /persist/tribuchet/ca
+run0 "$tribuchet" ca init --dir /persist/tribuchet/ca
+run0 "$tribuchet" ca issue maxwells-nixos --dir /persist/tribuchet/ca
+run0 install -m 0644 /persist/tribuchet/ca/maxwells-nixos.crt /persist/tribuchet/ca/hub.crt
+run0 install -m 0600 /persist/tribuchet/ca/maxwells-nixos.key /persist/tribuchet/ca/hub.key
+run0 "$tribuchet" ca issue local-worker --dir /persist/tribuchet/ca
+run0 install -m 0644 /persist/tribuchet/ca/ca.crt /persist/tribuchet/ca.crt
+run0 install -m 0644 /persist/tribuchet/ca/local-worker.crt /persist/tribuchet/worker.crt
+run0 install -m 0600 /persist/tribuchet/ca/local-worker.key /persist/tribuchet/worker.key
+```
+
+切换后用 `journalctl -b -u tribuchet-hub -u tribuchet-worker` 检查注册。其他 worker 通过 NetBird 接入，在该 worker 上将 `maxwells-nixos` 解析到本机 NetBird 地址，连接 `https://maxwells-nixos:7437`。每台 worker 单独签发证书，只分发 CA 证书和该 worker 自己的证书及私钥。 [上游接入文档](https://github.com/Mic92/tribuchet/tree/bec60936beecddf39bb9a77894e0a23a3abd8eaf#workers)
+
 ## 安装镜像
 
 在装有 Determinate Nix 的 x86_64 Linux 构建机上执行。用 `result/iso/` 下的 ISO 启动目标机。

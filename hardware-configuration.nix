@@ -16,7 +16,7 @@
 
   nixpkgs.hostPlatform = {
     system = "x86_64-linux";
-    gcc.arch = "znver5";
+    gcc.arch = "x86-64-v4";
     gcc.tune = "generic";
   };
   hardware.cpu.amd.updateMicrocode = true;

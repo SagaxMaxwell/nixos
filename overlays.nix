@@ -8,6 +8,19 @@ final: _: {
     pi
     ;
   inherit (inputs.mcp-servers-nix.packages.${system}) chrome-devtools-mcp;
+  tribuchet = inputs.tribuchet.packages.${system}.default;
+  gptme = final.writeShellApplication {
+    name = "gptme";
+    runtimeInputs = [ final.uv ];
+    text = ''
+      exec uv tool run \
+        --python ${final.lib.getExe final.python313} \
+        --no-python-downloads \
+        --from gptme==0.39.0 \
+        gptme "$@"
+    '';
+  };
+
   inherit (inputs.multiverse.packages.${system}) mvs;
   inherit (inputs) artcnn-src mpv-jumpskip-src;
 

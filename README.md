@@ -23,6 +23,7 @@
 | [`system/base.nix`](system/base.nix) / [`system/disk.nix`](system/disk.nix) / [`system/persistence.nix`](system/persistence.nix) | 系统兼容基线、Disko 布局与 NVMe 调度器、EYD 持久化和密码哈希路径 |
 | [`system/boot.nix`](system/boot.nix) / [`system/kernel.nix`](system/kernel.nix) | systemd-boot、开机清理临时目录和 CachyOS 内核 |
 | [`system/nix.nix`](system/nix.nix) | Determinate Nix、Store 清理、二进制缓存和 nix-ld |
+| [`system/tribuchet.nix`](system/tribuchet.nix) | Tribuchet hub、worker 和 NetBird 接入 |
 | [`system/network.nix`](system/network.nix) / [`system/sing-box.nix`](system/sing-box.nix) | 主机名、网络与 DNS、OpenSSH、NetBird 和 sing-box |
 | [`system/hardware.nix`](system/hardware.nix) / [`system/monitoring.nix`](system/monitoring.nix) | GPU、功耗、固件刷新、Scrutiny、InfluxDB 和日志 |
 | [`system/memory.nix`](system/memory.nix) | zram、THP、NUMA 平衡与 systemd-oomd |
@@ -34,7 +35,7 @@
 | [`apps/desktop.nix`](apps/desktop.nix) / [`apps/terminal.nix`](apps/terminal.nix) | 通用桌面应用、图片及文档关联、Wayland 剪贴板工具、Ghostty 和终端工具 |
 | [`apps/zen.nix`](apps/zen.nix) / [`apps/mpv.nix`](apps/mpv.nix) / [`apps/tabularis.nix`](apps/tabularis.nix) | Zen 浏览器、mpv 与视频关联、Tabularis 外观 |
 | [`apps/development.nix`](apps/development.nix) / [`apps/git.nix`](apps/git.nix) | 开发工具、Bun、Git 和 GitHub CLI 凭据助手 |
-| [`apps/pi.nix`](apps/pi.nix) / [`apps/agents.nix`](apps/agents.nix) / [`apps/herdr.nix`](apps/herdr.nix) | Pi 与扩展、Codex、Claude Code、Gas City、共享 MCP 和 Herdr 会话集成 |
+| [`apps/pi.nix`](apps/pi.nix) / [`apps/agents.nix`](apps/agents.nix) / [`apps/herdr.nix`](apps/herdr.nix) | Pi 与扩展、Codex、Claude Code、gptme、Gas City、共享 MCP 和 Herdr 会话集成 |
 | [`editor/fresh.nix`](editor/fresh.nix) / [`editor/zed.nix`](editor/zed.nix) | 编辑器、主题、语言工具和 Zed 文本关联 |
 | [`noctalia/default.nix`](noctalia/default.nix) / [`noctalia/umbriel.nix`](noctalia/umbriel.nix) | 桌面模块入口、门户、Umbriel 布局、输出和会话自启 |
 | [`noctalia/shell.nix`](noctalia/shell.nix) / [`noctalia/plugins.nix`](noctalia/plugins.nix) | Noctalia 外观、状态栏、锁屏和插件 |

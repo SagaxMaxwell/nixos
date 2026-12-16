@@ -164,6 +164,7 @@ Home Manager 安装 `gh`，由 `programs.gh.gitCredentialHelper` 为 GitHub 和 
 | Herdr | 安装桌面端、TUI 和会话运行时 `herdr-core`（`hc`）。TUI 使用 `terminal` 主题，TUI 与运行时均使用 Nushell。 |
 | Codex | 编程 Agent。Home Manager 生成配置并启用 Herdr 会话钩子。 |
 | Claude Code | 编程 Agent。Home Manager 同步 MCP 配置，账号凭据由用户管理。 |
+| gptme | 终端 Agent。通过 uv 运行固定版本，首次运行下载依赖，由用户选择模型并配置凭据。 |
 | Pi | 可扩展的终端编程 Agent。使用 `system` 主题，默认为 OpenRouter 的 `openrouter/free`，通过 Bun 安装声明的 npm 扩展。账号凭据由用户管理。 |
 | Chrome DevTools MCP | 将浏览器调试接口提供给 Agent。当前用作 Kitesurf 桥接器。 |
 | Kitesurf | 为 Agent 提供浏览器自动化。Codex、Claude Code 和 Pi 共用 Home Manager 声明的 MCP 服务，Pi 由 MCP Adapter 读取 `~/.config/mcp/mcp.json`。 |
@@ -226,8 +227,8 @@ RX 9070 XT 启用 AMD OverDrive，LACT 可读取和调整显卡功耗设置。Co
 
 | 项目 | 取舍 |
 | --- | --- |
+| nix-grpc-store / Tribuchet | nix-grpc-store 是对现有 Nix 架构的现代化升级。Tribuchet 探索下一代构建架构，当前选用。见 [部署步骤](maintenance.md#tribuchet)。 |
 | Snix / Determinate Nix | 使用 Determinate Nix 管理 Nix CLI 和 daemon。Snix 仍在开发，暂不能接管 Flake 构建、系统切换和 daemon。 [Snix 项目状态](https://snix.dev/about/) |
-| Irlume | Flake 已锁定并导入官方 NixOS 模块。服务保持关闭，见 [密钥环限制](issues.md#待验证与限制)。 |
 | Watt / system76-power | 当前用 system76-power。Watt 提供 Noctalia 所需 D-Bus 接口的 PR 仍待合入。 [Watt PR #138](https://github.com/NotAShelf/watt/pull/138) |
 | EYD、Preservation | 采用 EYD 的原生 initrd 模块自动清理 Bcachefs 根目录。Preservation 管理指定路径的持久化，自动清理根卷需要另配重置机制 |
 | Open PDF Studio v3 | 目标是使用 v3。v3 仍在开发，当前用官方 Flake 提供的 Open PDF Studio。 [v3 上游仓库](https://github.com/OpenAEC-Foundation/open-pdf-studio-v3) |

@@ -32,12 +32,12 @@ CPU 功耗策略由 system76-power 管理，GPU 功耗由 LACT 管理，机箱�
 | `/`        | EYD 在启动时将未列入保留清单的内容移到 `/oldroot` |
 | `/nix`     | 保留 Nix store、系统代际和数据库                  |
 | `/home`    | 保留完整用户目录，包括应用资料和个人文件          |
-| `/persist` | 保留登录密码哈希及旧版持久化数据                  |
+| `/persist` | 保留登录密码哈希、Tribuchet 凭据及旧版持久化数据                  |
 | `/boot`    | EFI 系统分区，保留引导文件                        |
 
 安装后可用 `cat /sys/fs/bcachefs/*/options/compression` 查看 Bcachefs 的写入压缩策略，用 `zramctl` 查看交换空间算法。
 
-机器 ID、SSH 主机密钥、网络设置、指纹模板、日志和容器状态由 [EYD 保留清单](../system/persistence.nix) 保留。密码哈希仍位于 `/persist/secrets/maxwell-password`。`retain = 0` 保留所有旧档，暂不自动删除 `/oldroot` 里的历史内容。
+机器 ID、SSH 主机密钥、网络设置、日志和容器状态由 [EYD 保留清单](../system/persistence.nix) 保留。密码哈希仍位于 `/persist/secrets/maxwell-password`。`retain = 0` 保留所有旧档，暂不自动删除 `/oldroot` 里的历史内容。
 
 ### Umbriel 与 Noctalia
 
@@ -51,6 +51,7 @@ Umbriel 使用 Wayland，并统一管理会话自启动。桌面应用和托盘�
 | 状态栏       | 顶部、智能隐藏、不占位，开启接触阴影。控制中心在最右侧                                                                                                 |
 | Dock         | 右侧、智能隐藏、不占位                                                                                                                                 |
 | 主题与透明度 | 壁纸取色，自动切换主题，深色使用纯黑，面板使用玻璃效果，背景不透明度 0.8                                                                               |
+| 登录与锁屏   | Noctalia Greeter 和锁屏使用密码                                                                                                                         |
 | 闲置         | 15 分钟锁屏，20 分钟熄屏，25 分钟锁定并挂起                                                                                                            |
 | 壁纸         | 启动时播放过渡动画，图片每 15 分钟随机轮换并递归读取目录                                                                                               |
 | 小组件       | 桌面与锁屏小组件均关闭。激活时清除 Noctalia 已保存的这两类小组件设置                                                                                   |
@@ -58,15 +59,13 @@ Umbriel 使用 Wayland，并统一管理会话自启动。桌面应用和托盘�
 
 [Umbriel 模块](../noctalia/umbriel.nix)通过原生 `include.files` 加载锁定版本的起始配置，并在同一份声明中覆盖本机的显示输出、布局、外观、自启动和 Ghostty 快捷键。
 
-Noctalia Greeter 和锁屏均启用指纹认证。首次使用时运行 `run0 fprintd-enroll maxwell` 录入指纹。
-
 插件只启用 Noctalia 官方 Git 源并跟随官方更新。当前启用的插件与对应运行时见 [`noctalia/plugins.nix`](../noctalia/plugins.nix)，录屏使用 GPU 编码。
 
 Translator 可从启动器运行 `/tr`，Bitwarden 需要登录，深度壁纸需要模型。Video Wallpaper 支持 MOV、MP4、MKV、WebM 和 GIF。
 
 ## 内核
 
-系统软件使用 Zen 5（`znver5`），调优为 `generic`。锁定的 CachyOS flake 内核继续使用 `x86_64-v4`、Clang/LLD ThinLTO 和 `-O2`。全系统采用专用目标会减少通用二进制缓存命中。 [内核模块](../system/kernel.nix) · [上游选项](https://github.com/xddxdd/nix-cachyos-kernel/blob/6ee6809bdeb4bd0d6692c2f5cbb33f4846528edf/docs/customize.md)
+系统软件和 CachyOS 内核都采用 x86-64-v4 目标。系统软件使用 `gcc.arch = "x86-64-v4"`，调优为 `generic`。内核使用 flake 的 `x86_64-v4` 预设、Clang/LLD ThinLTO 和 `-O2`。专用目标会减少通用二进制缓存命中，单包构建失败时按[架构降级](nix-style.md#构建架构降级)处理。 [内核模块](../system/kernel.nix) · [上游选项](https://github.com/xddxdd/nix-cachyos-kernel/blob/6ee6809bdeb4bd0d6692c2f5cbb33f4846528edf/docs/customize.md)
 
 | 范围 | 配置 |
 | --- | --- |
@@ -95,6 +94,7 @@ NetworkManager 使用 iwd，DNS 由 systemd-resolved 管理。系统启用 BBR/F
 | OpenSSH | 默认 `22/tcp`，由模块配置防火墙 |
 | sing-box | systemd 开机启动。读取私有 airport 仓库的 Linux 配置 |
 | NetBird | 后台由 systemd 开机启动，托盘由 Umbriel 会话自启动 |
+| Tribuchet | 本机运行 hub 和 worker，`7437/tcp` 仅在 NetBird 接口放行。worker 使用 mTLS。见[部署步骤](maintenance.md#tribuchet) |
 
 NetBird 开启 DNS、IPv6、客户端和服务端路由，按需连接关闭。内置 SSH 开启 JWT 验证、root、SFTP 和双向端口转发，访问权限及公网出口由管理后台分配。首次连接从托盘点击「连接」，认证页在 Zen 打开。NixOS 模块生成只读的 `50-nixos.json`，服务启动前将它合并到 NetBird 的可写运行配置中。
 
@@ -105,9 +105,9 @@ NetBird 开启 DNS、IPv6、客户端和服务端路由，按需连接关闭。�
 | 输入或来源 | 用途 |
 | --- | --- |
 | `nix-cachyos-kernel`、`umbriel` | 使用上游 overlays |
+| `tribuchet` | 提供上游 NixOS 模块和命令行工具 |
 | Steamix、Jovian、Decky Store Proxy | Steamix 提供 Gaming Mode 模块与 overlay，Jovian 提供 Decky Loader 3.3.1，Decky Store Proxy 提供本机代理模块 |
 | `llm-agents`、`mcp-servers-nix`、`multiverse` | 提供 `pi`、`agent-browser`、`gascity`、`kitesurf`、`chrome-devtools-mcp`、`mvs` |
-| `irlume` | 导入官方 NixOS 模块，密钥环限制见[问题记录](issues.md#待验证与限制) |
 | `luciole`、`omnidiff`、`vibex` | overlay 提供同名包 |
 | `delta`、`zen-browser` | 提供 `zed-delta` 和 Zen Beta 的 Home Manager 模块 |
 | 官方发行包，固定哈希 | [LAPSE](../overlays.nix) 使用 musl 发布二进制，安装时设置 ELF 加载器和库路径。nixpkgs 提供软件包后改用 |
