@@ -202,7 +202,7 @@ nix build path:.#installer
   nix shell nixpkgs#gh --command bash
   gh auth login
   airport_dir=$(mktemp -d)
-  airport_rev='740244c9255375a8019ce08d9cd116b50462db2e'
+  airport_rev='9fcdcc97b6447f823e231fa62c64a9eb5098c456'
   gh api -H 'Accept: application/vnd.github.raw+json' \
     "repos/SagaxMaxwell/airport/contents/airport-linux.json?ref=$airport_rev" \
     > "$airport_dir/airport-linux.json"
