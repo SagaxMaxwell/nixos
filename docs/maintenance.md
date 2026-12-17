@@ -197,23 +197,24 @@ nix build path:.#installer
 
 ### 私有配置下载失败
 
-- 若安装或构建报错无法读取私有 `airport-linux.json`，在报错的机器上运行以下命令，再重试安装或构建。已登录 GitHub 可跳过 `gh auth login`。已启用 Home Manager 的系统通过声明式凭据助手使用 GitHub HTTPS。 [GitHub CLI 配置](apps.md#终端与开发工具)
+- 在报错的机器上用 Bash 下载锁定的 `airport-linux.json`。缺少 `gh` 时运行 `nix shell nixpkgs#gh --command bash`，未登录时运行 `gh auth login`。从 [sing-box 模块](../system/sing-box.nix) 复制提交号。
 
   ```sh
-  nix shell nixpkgs#gh --command bash
-  gh auth login
   airport_dir=$(mktemp -d)
-  airport_rev='<sing-box 模块 URL 中的提交>'
+  airport_rev='<锁定的提交号>'
   gh api -H 'Accept: application/vnd.github.raw+json' \
     "repos/SagaxMaxwell/airport/contents/airport-linux.json?ref=$airport_rev" \
     > "$airport_dir/airport-linux.json"
   nix hash file "$airport_dir/airport-linux.json"
   ```
 
-- 文件哈希与 [sing-box 模块](../system/sing-box.nix) 一致后，将配置加入 Nix store，再移除临时文件。
+- 确认哈希与模块一致后，导入文件并登记垃圾回收根，再重试安装或构建。
 
   ```sh
-  nix-store --add-fixed sha256 "$airport_dir/airport-linux.json"
+  gc_roots="${XDG_STATE_HOME:-$HOME/.local/state}/nix-gcroots"
+  airport_store=$(nix-store --add-fixed sha256 "$airport_dir/airport-linux.json")
+  mkdir -p "$gc_roots"
+  nix-store --realise "$airport_store" --add-root "$gc_roots/airport-linux"
   rm "$airport_dir/airport-linux.json"
   rmdir "$airport_dir"
   ```
