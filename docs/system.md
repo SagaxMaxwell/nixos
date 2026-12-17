@@ -4,11 +4,11 @@
 
 ## 系统与桌面
 
-本机使用 AMD Ryzen 9 9950X3D 与 RX 9070 XT，配置输出为 `maxwells-nixos`。显卡由[硬件模块](../system/hardware.nix)设置，显示输出由 [Umbriel 模块](../noctalia/umbriel.nix)设置。
+本机使用 AMD Ryzen 9 9950X3D 与 RX 9070 XT，配置输出为 `maxwells-nixos`。显卡由[图形模块](../system/graphics.nix)设置，显示输出由 [Umbriel 模块](../desktop/umbriel.nix)设置。
 
 NixOS 管理系统服务和硬件，Home Manager 管理用户环境。两者的 `stateVersion` 均为 `26.11`，用于确定数据兼容行为。
 
-Home Manager 声明 XDG 用户目录，激活时补建缺失的目录，例如 `~/Downloads`，并用 `user-dirs.dirs` 标记位置。Fresh、Zed、Herdr、Codex、Pi 和 Tabularis 的设置文件由 Nix 生成，并以只读文件链接到 Nix store。持久修改写回对应模块。
+Home Manager 声明 XDG 用户目录，激活时补建缺失的目录，并写入 `user-dirs.dirs`。Fresh、Zed、Herdr、Codex 和 Pi 的声明式设置由 Nix 生成。Tabularis 的主题偏好合并到应用的可写配置。
 
 | 范围         | 当前配置                                                                                                                                                                                                                                   |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -48,7 +48,7 @@ Umbriel 使用 Wayland，并统一管理会话自启动。桌面应用和托盘�
 | 快捷键       | 继承 Umbriel 起始键位。`Super+Enter` 启动 Ghostty，`Super` 打开启动器，`Super+Q` 关闭窗口，`Super+数字` 切换工作区，`Ctrl+Space` 切换 US 与 Rime |
 | 布局         | `scrolling`，默认宽度比例 `0.7`，预设 `[0.5, 0.7, 0.9]`，窗口间距 `8px`，边框 `0px`，四侧外边距以 `-8` 抵消                                            |
 | 显示输出     | 台式机 Philips 32M2N8900X 使用 `3840x2160@240`、全屏 VRR、HDR、EDID 色彩配置和 sRGB SDR                                                                |
-| 状态栏       | 顶部、智能隐藏、不占位，开启接触阴影。控制中心在最右侧                                                                                                 |
+| 状态栏       | 顶部、智能隐藏、不占位，开启接触阴影。时钟居中，控制中心在最右侧。支持 `peek` 的组件悬停展开，托盘悬停显示图标。 [Noctalia Peek](https://docs.noctalia.dev/noctalia/v5.8.0/bar/widgets/#peek) |
 | Dock         | 右侧、智能隐藏、不占位                                                                                                                                 |
 | 主题与透明度 | 壁纸取色，自动切换主题，深色使用纯黑，面板使用玻璃效果，背景不透明度 0.8                                                                               |
 | 登录与锁屏   | Noctalia Greeter 和锁屏使用密码                                                                                                                         |
@@ -57,15 +57,17 @@ Umbriel 使用 Wayland，并统一管理会话自启动。桌面应用和托盘�
 | 小组件       | 桌面与锁屏小组件均关闭。激活时清除 Noctalia 已保存的这两类小组件设置                                                                                   |
 | Luciole      | Umbriel 的文件选择器，也是目录和回收站的默认应用。浏览器和选择器均开启预览，缩略图策略为 `local`                                                       |
 
-[Umbriel 模块](../noctalia/umbriel.nix)通过原生 `include.files` 加载锁定版本的起始配置，并在同一份声明中覆盖本机的显示输出、布局、外观、自启动和 Ghostty 快捷键。
+[Umbriel 模块](../desktop/umbriel.nix)通过原生 `include.files` 加载锁定版本的起始配置，并在同一份声明中覆盖本机的显示输出、布局、外观、自启动和 Ghostty 快捷键。
 
-插件只启用 Noctalia 官方 Git 源并跟随官方更新。当前启用的插件与对应运行时见 [`noctalia/plugins.nix`](../noctalia/plugins.nix)，录屏使用 GPU 编码。
+插件只启用 Noctalia 官方 Git 源并跟随官方更新。当前启用的插件与对应运行时见 [`desktop/plugins.nix`](../desktop/plugins.nix)，录屏使用 GPU 编码。
 
 Translator 可从启动器运行 `/tr`，Bitwarden 需要登录，深度壁纸需要模型。Video Wallpaper 支持 MOV、MP4、MKV、WebM 和 GIF。
 
 ## 内核
 
-系统软件沿用 Nixpkgs 默认编译目标。全局启用 x86-64-v3 或 v4 会降低二进制缓存命中率，重编代价过高，暂不配置。CachyOS 内核使用 Flake 的 `x86_64-v4` 预设、Clang/LLD ThinLTO 和 `-O2`。[内核模块](../system/kernel.nix) · [上游选项](https://github.com/xddxdd/nix-cachyos-kernel/blob/bd6bee82c917133a4992ed83e11306806a46a274/docs/customize.md)
+系统软件沿用 Nixpkgs 默认编译目标。全局启用 x86-64-v3 或 v4 会降低二进制缓存命中率，重编代价过高，暂不配置。CachyOS 内核为 Ryzen 9 9950X3D 使用 `x86_64-v4`、Clang/LLD、`-O2` 和 Distributed ThinLTO。 [内核模块](../system/kernel.nix) · [CachyOS 打包配置](../system/cachyos.nix)
+
+内核保留 IA32 兼容并安装 32 位图形库。少数程序依赖 32 位组件或本身是 32 位应用，例如 Steam 启动程序。x32 ABI 关闭。 [图形兼容配置](../system/graphics-tools.nix)
 
 | 范围 | 配置 |
 | --- | --- |
@@ -74,7 +76,7 @@ Translator 可从启动器运行 `/tr`，Bitwarden 需要登录，深度壁纸�
 | I/O 与网络 | NVMe 整盘采用 `none`，Btrfs 在桌面内核中禁用。网络启用 BBRv3、FQ 和 MPTCP |
 | 安全 | 启用 KCFI，初始化 Lockdown、Landlock 和 BPF LSM。FineIBT 与 Shadow Stack 取决于 CPU 能力，Secure Boot 仍需签名和密钥注册 |
 
-优先保留 ThinLTO。锁定工具链的 pahole 1.32 缺少与 Rust 共用所需的 BTF 支持，因此当前关闭 Rust for Linux。分布式 ThinLTO 与 Propeller 暂无 flake 原生入口，AutoFDO 需要匹配的采样文件。
+锁定工具链的 pahole 1.32 缺少 Rust 与 LTO 共用所需的 BTF 支持，因此当前关闭 Rust for Linux。Propeller 暂无 Flake 原生入口，AutoFDO 需要匹配的采样文件。
 
 ### CPU 与设备电源
 
@@ -110,7 +112,7 @@ NetBird 开启 DNS、IPv6、客户端和服务端路由，按需连接关闭。�
 | `llm-agents`、`mcp-servers-nix`、`multiverse` | 提供 `pi`、`agent-browser`、`gascity`、`kitesurf`、`chrome-devtools-mcp`、`mvs` |
 | `luciole`、`omnidiff`、`vibex` | overlay 提供同名包 |
 | `delta`、`zen-browser` | 提供 `zed-delta` 和 Zen Beta 的 Home Manager 模块 |
-| 官方发行包，固定哈希 | [LAPSE](../overlays.nix) 使用 musl 发布二进制，安装时设置 ELF 加载器和库路径。nixpkgs 提供软件包后改用 |
+| 官方发行包，固定哈希 | [LAPSE](../overlays.nix) 通过 musl 加载器启动官方二进制。OpenGrep 使用官方 Linux 二进制 |
 | 官方 Flake | CleanSys、Material OSC、Open PDF Studio |
 | Flake 锁定的上游源码 | JumpSkip 和 ArtCNN |
 | nix-flatpak | 安装 Kitab Reader 1.11.0、ibisOffice 0.8.9 和 Flectar Mail 0.1.0-alpha.7 的官方 bundle，均固定 SHA-256 |

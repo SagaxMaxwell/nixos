@@ -3,6 +3,7 @@
     ./editor/fresh.nix
     ./editor/zed.nix
     ./apps/terminal.nix
+    ./apps/installation.nix
     ./apps/development.nix
     ./apps/git.nix
     ./apps/agents.nix

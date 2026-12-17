@@ -30,8 +30,6 @@ in
     pkgs.ripgrep
     pkgs.sendme
     pkgs.zstd
-    pkgs.impression
-    pkgs.ventoy
     pkgs.mvs
   ];
 
@@ -40,11 +38,6 @@ in
     nushell = {
       enable = true;
       loadSessionVariables = true;
-    };
-
-    devenv = {
-      enable = true;
-      enableNushellIntegration = true;
     };
 
     starship.enable = true;

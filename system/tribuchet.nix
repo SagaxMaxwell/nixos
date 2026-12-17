@@ -1,12 +1,13 @@
 {
   config,
+  lib,
   pkgs,
   ...
 }:
 
 let
   hub = config.services.tribuchet-hub;
-  netbird = config.services.netbird.clients.default;
+  worker = config.services.tribuchet-worker;
   tlsDir = "${hub.configDir}/ca";
   workerKey = "${hub.configDir}/worker.key";
 in
@@ -16,21 +17,19 @@ in
   services = {
     tribuchet-hub = {
       enable = true;
-      configDir = "/persist/tribuchet";
+      configDir = lib.mkDefault "/persist/tribuchet";
     };
 
     tribuchet-worker = {
       enable = true;
       keyFile = workerKey;
       settings = {
-        hub = "https://${config.networking.hostName}:${toString hub.port}";
-        ca-cert = "${hub.configDir}/ca.crt";
+        hub = lib.mkDefault "https://${config.networking.hostName}:${toString hub.port}";
+        ca-cert = lib.mkDefault "${hub.configDir}/ca.crt";
         cert = "${hub.configDir}/worker.crt";
       };
     };
   };
-
-  networking.firewall.interfaces.${netbird.interface}.allowedTCPPorts = [ hub.port ];
 
   systemd.services = {
     tribuchet-hub.unitConfig.ConditionPathExists = [
@@ -39,7 +38,7 @@ in
       "${tlsDir}/hub.key"
     ];
     tribuchet-worker.unitConfig.ConditionPathExists = [
-      "${hub.configDir}/ca.crt"
+      worker.settings.ca-cert
       "${hub.configDir}/worker.crt"
       workerKey
     ];

@@ -3,7 +3,6 @@
 {
   home.packages = [
     pkgs.anytype
-    pkgs.curl
     (pkgs.blender.override { rocmSupport = true; })
     pkgs.loupe
     pkgs.mission-center

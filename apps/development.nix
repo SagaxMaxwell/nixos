@@ -14,5 +14,11 @@
     pkgs.zed-delta
   ];
 
-  programs.bun.enable = true;
+  programs = {
+    bun.enable = true;
+    devenv = {
+      enable = true;
+      enableNushellIntegration = true;
+    };
+  };
 }

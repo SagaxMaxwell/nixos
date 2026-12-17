@@ -108,6 +108,25 @@
             ];
           };
 
+          widget = {
+            media.peek = true;
+            tray = {
+              drawer = false;
+              peek = true;
+            };
+            network.peek = true;
+            weather.peek = true;
+            bluetooth.peek = true;
+            volume.peek = true;
+            brightness.peek = true;
+            battery = {
+              display_mode = "glyph";
+              peek = true;
+            };
+            sysmon.peek = true;
+            keyboard_layout.peek = true;
+          };
+
           dock = {
             enabled = true;
             position = "right";

@@ -14,7 +14,7 @@
 | Loupe | 查看图片 | 默认打开常见图片格式。 |
 | Open PDF Studio | 编辑和批注 PDF | 使用官方 Flake。 |
 | Luciole | 浏览和管理文件 | 终端文件管理使用 Yazi。 |
-| Tabularis | 连接数据库、浏览数据和执行 SQL | Home Manager 生成 `$XDG_CONFIG_HOME/tabularis/config.json` 并启用 `followSystemTheme`。 |
+| Tabularis | 连接数据库、浏览数据和执行 SQL | Home Manager 将系统主题偏好合并到可写的 `$XDG_CONFIG_HOME/tabularis/config.json`，应用自行保存会话。 |
 | Anytype | 管理笔记和个人知识库 | 账户与同步在应用内管理，软件包来自主 nixpkgs。 |
 | Mission Center | 查看进程和系统资源占用 | — |
 | Blender | 三维建模、动画和渲染 | 启用 ROCm，Cycles 设备在应用内选择 HIP。 |
@@ -36,7 +36,7 @@
 | Bitwarden CLI | 供 Noctalia 集成访问 Bitwarden 密码库 | — |
 | Slurp | 在 Wayland 上选择屏幕区域 | — |
 
-Noctalia 的启用项和运行时见[插件配置](../noctalia/plugins.nix)。
+Noctalia 的启用项和运行时见[插件配置](../desktop/plugins.nix)。
 
 ### Steam 与 Decky 插件
 
@@ -69,7 +69,7 @@ mpv 是已声明视频格式的默认应用。使用 `hwdec = "auto"`、`vo = "g
 
 JumpSkip 按章节和在线时间戳跳过片头、回顾与片尾。切换后重启 mpv，必要时检查 `mpv/scripts/jumpskip.lua` 是否已部署到 XDG 配置目录。用 `mpv --profile=artcnn 文件` 启用 ArtCNN。
 
-Material OSC 使用官方 Flake，通过 `programs.mpv.scripts` 加载。inotify-tools 为 Material OSC 提供配置热重载。JumpSkip 和 ArtCNN 使用 Flake 锁定的上游原文件。
+Material OSC 使用官方 Flake，通过 `programs.mpv.scripts` 加载。inotify-tools 为 Material OSC 提供配置热重载。JumpSkip 和 ArtCNN 使用 Flake 锁定的上游原文件。 JumpSkip 通过 mpv 的运行时依赖调用 curl 查询时间戳。
 
 运行 `lapse video.mkv subtitle.srt` 对齐字幕，原字幕默认备份为 `.bak`。
 
@@ -97,7 +97,6 @@ Ghostty 和 Zed 各自声明终端字体回退顺序，当前均为 Monaspace Ne
 | fd | 搜索文件和目录 |
 | ripgrep | 搜索文件内容 |
 | Yazi | 在终端浏览和管理文件 |
-| curl | 发起 HTTP 请求，供 JumpSkip 查询时间戳 |
 | resterm | 在终端构造和测试 HTTP 请求 |
 | sendme | 通过点对点连接传输文件 |
 | zstd | 压缩和解压数据 |
@@ -162,7 +161,6 @@ Home Manager 安装 `gh`，由 `programs.gh.gitCredentialHelper` 为 GitHub 和 
 | Herdr | 安装桌面端、TUI 和会话运行时 `herdr-core`（`hc`）。TUI 使用 `terminal` 主题，TUI 与运行时均使用 Nushell。 |
 | Codex | 编程 Agent。Home Manager 生成配置并启用 Herdr 会话钩子。 |
 | Claude Code | 编程 Agent。Home Manager 同步 MCP 配置，账号凭据由用户管理。 |
-| gptme | 终端 Agent。通过 uv 运行固定版本，首次运行下载依赖，由用户选择模型并配置凭据。 |
 | Pi | 可扩展的终端编程 Agent。使用 `system` 主题，默认为 OpenRouter 的 `openrouter/free`，通过 Bun 安装声明的 npm 扩展。账号凭据由用户管理。 |
 | Chrome DevTools MCP | 将浏览器调试接口提供给 Agent。当前用作 Kitesurf 桥接器。 |
 | Kitesurf | 为 Agent 提供浏览器自动化。Codex、Claude Code 和 Pi 共用 Home Manager 声明的 MCP 服务，Pi 由 MCP Adapter 读取 `~/.config/mcp/mcp.json`。 |

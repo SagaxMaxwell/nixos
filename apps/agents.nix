@@ -10,7 +10,6 @@ let
 in
 {
   home.packages = [
-    pkgs.gptme
     pkgs.gascity
     pkgs.kitesurf
     pkgs.chrome-devtools-mcp

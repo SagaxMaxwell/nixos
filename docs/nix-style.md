@@ -29,12 +29,12 @@
 
 Darwin 的图形登录项使用 Home Manager 的 `launchd.agents`。NixOS 的 Umbriel 会话按下表选择入口，每个应用只声明一套自启动机制。
 
-| 类别           | 入口                                                   | 当前对象                                  |
-| -------------- | ------------------------------------------------------ | ----------------------------------------- |
-| 桌面应用与托盘 | Umbriel `general.autostart`                            | Ghostty、Zen、Fcitx5、Steam、NetBird 托盘 |
-| 会话后台服务   | `systemd.user.services`，绑定 `umbriel-session.target` | Noctalia、Ringboard 监听器、HyperColor    |
-| 普通用户服务   | `systemd.user.services`，绑定 `default.target`         | Ringboard 服务端                          |
-| 系统服务       | NixOS 原生服务模块或 `systemd.services`                | NetBird 守护进程、sing-box、containerd    |
+| 类别 | 入口 |
+| --- | --- |
+| 桌面应用与托盘 | Umbriel `general.autostart` |
+| 会话后台服务 | `systemd.user.services`，绑定 `umbriel-session.target` |
+| 普通用户服务 | `systemd.user.services`，绑定 `default.target` |
+| 系统服务 | NixOS 原生服务模块或 `systemd.services` |
 
 - 桌面应用的命令与参数按 shell 语法写入 `general.autostart`。关闭 `xdg.autostart` 生成器，不用 `xdg.autostart.entries`，不用应用自身的自启动字段，也不从包内桌面文件里取启动项。
 - 会话服务同时声明 `wantedBy`、`after` 和 `partOf`，三者都指向 `umbriel-session.target`。Umbriel 先发布显示变量，再通过 `Type=notify` 上报就绪，之后才带起这些单元。
@@ -51,7 +51,7 @@ Darwin 的图形登录项使用 Home Manager 的 `launchd.agents`。NixOS 的 Um
 ## Markdown 文档
 
 - 标题、正文、表头和说明用中文。软件名、命令、字段和报错保留原文。
-- 按使用场景组织，合并重复内容，其他位置用链接引用。应用清单记录用法与选型，问题记录保留故障、限制、复核方式和临时处理的解除条件。比较用表格，步骤用列表。
+- 按使用场景组织，合并重复内容，其他位置用链接引用。应用清单记录当前用法与选型，问题记录保留尚待修复或验证的故障、复核方式和临时措施的解除条件。比较用表格，步骤用列表。
 - 新增、迁移或删除配置文件时，同步更新 README 的仓库结构和相关文档链接。已失效的配置说明一并清理。
 
 ## 验证与部署
@@ -59,6 +59,7 @@ Darwin 的图形登录项使用 Home Manager 的 `launchd.agents`。NixOS 的 Um
 - 新增 Flake 输出优先沿用已有模块和文件，改动限于该输出所需范围。
 - 工具或用途变化时更新 `docs/apps.md` 和相关文档，核对调用、文件关联和自启。修复后检查同类及对应平台配置。
 - 用 `formatter.<system> = pkgs.nixfmt` 提供 `nix fmt`，用 `checks.<system>.<name>` 声明原生验证。按目标平台求值、构建并验证入口后再部署。
+- 输入升级后复核软件取舍、配置覆盖和已知问题。按锁定版本确认替代方案能完成现有用途，再迁移配置、清理旧定义并更新文档。
 - 保留用户未提交的修改。
 - 发现适用的现代工具或写法时，提供出处与影响，由用户决定是否采用。
 

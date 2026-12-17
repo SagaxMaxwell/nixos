@@ -15,8 +15,8 @@
 
 | 现象 | 当前配置与复核 |
 | --- | --- |
-| Fcitx5 在 Wayland 显示变量发布前启动，无法切换输入法 | [Umbriel 模块](../noctalia/umbriel.nix)关闭 XDG 自启动生成器，将桌面应用交给 `general.autostart`。Steam 用 `steam` 命令启动，已有日志确认时序。冷启动后复核输入法切换。 |
-| Ringboard 在合成器就绪前重试，HyperColor 和 Ringboard 过早拉起 `graphical-session.target` | [Ringboard](../noctalia/ringboard.nix) 和 [HyperColor](../system/hardware.nix) 改用 `umbriel-session.target`。Ringboard 服务端随 `default.target` 启动，监听器直接运行。冷启动后检查用户服务日志。上游提供会话目标和直接启动选项后复核这些覆盖。 |
+| Fcitx5 在 Wayland 显示变量发布前启动，无法切换输入法 | [Umbriel 模块](../desktop/umbriel.nix)关闭 XDG 自启动生成器，将桌面应用交给 `general.autostart`。Steam 用 `steam` 命令启动，已有日志确认时序。冷启动后复核输入法切换。 |
+| Ringboard 在合成器就绪前重试，HyperColor 和 Ringboard 过早拉起 `graphical-session.target` | [Ringboard](../desktop/ringboard.nix) 和 [HyperColor](../desktop/hypercolor.nix) 改用 `umbriel-session.target`。Ringboard 服务端随 `default.target` 启动，监听器直接运行。冷启动后检查用户服务日志。上游提供会话目标和直接启动选项后复核这些覆盖。 |
 
 ## 持久化迁移
 

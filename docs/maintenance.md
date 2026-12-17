@@ -59,11 +59,10 @@
   findmnt -R /mnt -o TARGET,FSTYPE
   ```
 
-- **硬件配置**。仓库已提交本机的 `hardware-configuration.nix`。换用其他硬件时重新生成，并用 `/mnt/etc/nixos/hardware-configuration.nix` 覆盖仓库中的同名文件。分区和挂载点由 Disko 声明，生成时跳过文件系统。
+- **硬件配置**。换用其他硬件时重新探测，按生成结果更新仓库的 `hardware-configuration.nix` 中的架构和 initrd 驱动。微码与 KVM 在 [CPU 模块](../system/cpu.nix)声明，分区和挂载点由 Disko 声明。
 
   ```sh
   nixos-generate-config --root /mnt --no-filesystems
-  cp /mnt/etc/nixos/hardware-configuration.nix /home/nixos/nixos/hardware-configuration.nix
   ```
 
 - **设置密码**。这里设置装好后 `maxwell` 的登录密码。
@@ -204,7 +203,7 @@ nix build path:.#installer
   nix shell nixpkgs#gh --command bash
   gh auth login
   airport_dir=$(mktemp -d)
-  airport_rev='9fcdcc97b6447f823e231fa62c64a9eb5098c456'
+  airport_rev='<sing-box 模块 URL 中的提交>'
   gh api -H 'Accept: application/vnd.github.raw+json' \
     "repos/SagaxMaxwell/airport/contents/airport-linux.json?ref=$airport_rev" \
     > "$airport_dir/airport-linux.json"

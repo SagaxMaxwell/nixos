@@ -5,6 +5,7 @@
     ./luciole.nix
     ./greeter.nix
     ./plugins.nix
+    ./hypercolor.nix
     ./ringboard.nix
   ];
 
