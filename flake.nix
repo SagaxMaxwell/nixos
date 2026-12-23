@@ -154,6 +154,7 @@
                 ./home.nix
                 (import ./apps/agent-skills.nix { inherit inputs; })
                 inputs.luciole.homeModules.default
+                inputs.nix-flatpak.homeManagerModules.nix-flatpak
                 "${inputs.umbriel}/nix/home-module.nix"
                 inputs.zen-browser.homeModules.beta
               ];
