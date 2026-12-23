@@ -187,7 +187,7 @@ Manager。外部模块也在 `flake.nix` 接入。
   | 官方发行包，固定哈希                          | [LAPSE](../overlays.nix) 通过 musl 加载器启动官方二进制。OpenGrep 使用官方 Linux 二进制                |
   | 官方 Flake                                    | CleanSys、Material OSC、Mitos、Open PDF Studio、OxSSH、DNSGlobe                                                         |
   | Flake 锁定的上游源码                          | JumpSkip 和 ArtCNN                                                                                     |
-  | nix-flatpak                                   | 系统级安装 Kitab Reader 1.11.0、ibisOffice 0.8.9 和 Flectar Mail 0.1.0-alpha.7，用户级安装 [Aurora](apps.md#aurora)，均固定官方 bundle 的 SHA-256 |
+  | nix-flatpak                                   | 安装 Kitab Reader 1.11.0、ibisOffice 0.8.9 和 Flectar Mail 0.1.0-alpha.7 的官方 bundle，均固定 SHA-256 |
 
-系统级 Flatpak 配置 Flathub Stable、Flathub Beta 和 GNOME Nightly，
-每周自动更新并清理闲置运行时。用户级 Flatpak 配置 Flathub Stable。
+Flatpak 配置了 Flathub Stable、Flathub Beta 和 GNOME
+Nightly，每周自动更新并清理闲置运行时。

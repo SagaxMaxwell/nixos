@@ -636,11 +636,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797764360,
-        "narHash": "sha256-r/u7831HyFMRDakTaYLGzUHTbw5KXSskX3wuYQOXldc=",
+        "lastModified": 1798032452,
+        "narHash": "sha256-PrPu8M/zSabtxr9niCl3pePfArikLC2QOQyDiP/00PI=",
         "ref": "refs/heads/main",
-        "rev": "1f51e15bfae56bc2976ba90bb9e3e5cbbe7045cd",
-        "revCount": 90,
+        "rev": "55dc1232783f0c53c8ade7335569bb9dea4deaa2",
+        "revCount": 92,
         "type": "git",
         "url": "https://github.com/brahmkshatriya/material-osc"
       },

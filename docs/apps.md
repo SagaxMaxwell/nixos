@@ -20,7 +20,6 @@
   | Mission Center      | 查看进程和系统资源占用                | —                                                                                                    |
   | Blender             | 三维建模、动画和渲染                  | 启用 ROCm，Cycles 设备在应用内选择 HIP。                                                             |
   | Steam               | 购买、管理与运行游戏                  | 集成 GameMode、Gamescope 和 MangoHud。                                                               |
-  | Aurora              | 浏览游戏库、下载并运行 Steam 游戏     | 通过 nix-flatpak 安装到 `maxwell` 的用户级 Flatpak。                                                 |
   | Epic Games Launcher | 管理与运行 Epic 游戏                  | 使用 nixpkgs 的 `x86_64-linux` 软件包。                                                              |
   | Faugus Launcher     | 使用 Wine 或 Proton 管理与运行游戏    | —                                                                                                    |
   | ProtonUp-rs         | 安装和管理兼容层版本                  | —                                                                                                    |
@@ -52,23 +51,6 @@ Proxy](https://github.com/paulmiro/decky-store-proxy)
 
 [MAKO](https://github.com/eugeniosegala/MAKO) 等可选插件在 Decky
 中安装，仓库管理加载器和商店代理。
-
-### Aurora
-
-[Flatpak 模块](../system/flatpak.nix)固定 Aurora `1.0.0-rc7` 的官方
-`x86_64` bundle 及其 SHA-256。Home Manager 激活时启动 nix-flatpak 的用户服务，
-由它安装 Aurora，并通过用户级 Flathub 获取 Freedesktop 运行时。
-[Aurora v1.0.0-rc7](https://github.com/mollie2999/Aurora/releases/tag/v1.0.0-rc7)
-
-登录 `maxwell` 后可从应用菜单打开 Aurora，或在终端查看安装结果并启动。
-
-```sh
-flatpak info --user io.github.mollie2999.Aurora
-flatpak run --user io.github.mollie2999.Aurora
-```
-
-安装失败时，用 `journalctl --user -u flatpak-managed-install.service -b` 查看日志，
-处理后运行 `systemctl --user start flatpak-managed-install.service` 重试。
 
 ### AMD 图像锐化
 
