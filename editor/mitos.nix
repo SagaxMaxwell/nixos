@@ -1,0 +1,146 @@
+{ lib, pkgs, ... }:
+
+let
+  toml = pkgs.formats.toml { };
+in
+{
+  home = {
+    packages = [ pkgs.mitos ];
+    sessionVariables = {
+      EDITOR = "ms";
+      VISUAL = "ms";
+    };
+  };
+
+  xdg.configFile = {
+    "mitos/config.toml".source = toml.generate "mitos-config.toml" {
+      theme = "base16_terminal";
+      editor = {
+        line-number = "relative";
+        icons = true;
+        restore-session = true;
+
+        cursor.shape = {
+          insert = "bar";
+          select = "underline";
+        };
+
+        indent-guides.render = true;
+        search.highlight = "persistent";
+        lsp.inlay-hints.enable = true;
+
+        diagnostics.inline = {
+          cursor-line = "hint";
+          other-lines = "error";
+        };
+
+        inline-blame.show = "cursor-line";
+        file-picker.hidden = false;
+        soft-wrap.enable = true;
+      };
+
+      terminal.true-color = true;
+    };
+
+    "mitos/languages.toml".source = toml.generate "mitos-languages.toml" {
+      language-server = {
+        tix = {
+          command = lib.getExe pkgs.tix;
+          args = [ "lsp" ];
+        };
+
+        panache = {
+          command = lib.getExe pkgs.panache;
+          args = [ "lsp" ];
+        };
+
+        ty.command = lib.getExe pkgs.ty;
+        ruff.command = lib.getExe pkgs.ruff;
+        rust-analyzer.command = lib.getExe pkgs.rust-analyzer;
+        tombi.command = lib.getExe pkgs.tombi;
+        vscode-json-language-server.command = lib.getExe pkgs.vscode-json-languageserver;
+        vscode-css-language-server.command = lib.getExe' pkgs.vscode-langservers-extracted "vscode-css-language-server";
+        vscode-html-language-server.command = lib.getExe' pkgs.vscode-langservers-extracted "vscode-html-language-server";
+        yaml-language-server.command = lib.getExe pkgs.yaml-language-server;
+        oxfmt-language-server.command = lib.getExe pkgs.oxfmt;
+        oxlint-language-server = {
+          command = lib.getExe pkgs.oxlint;
+          config.oxc_language_server.fixKind = "safe_fix";
+        };
+        vtsls.command = lib.getExe pkgs.vtsls;
+      };
+
+      language =
+        let
+          webLanguage = name: {
+            inherit name;
+            language-servers = [
+              {
+                name = "oxfmt-language-server";
+                only-features = [ "format" ];
+              }
+              "oxlint-language-server"
+              {
+                name = "vtsls";
+                except-features = [ "format" ];
+              }
+            ];
+            code-actions-on-save = [ "source.fixAll.oxc" ];
+          };
+
+          prettierLanguage = name: {
+            inherit name;
+            formatter = {
+              command = lib.getExe pkgs.prettier;
+              args = [
+                "--stdin-filepath"
+                "%{buffer_name}"
+              ];
+            };
+          };
+        in
+        [
+          {
+            name = "nix";
+            language-servers = [ "tix" ];
+            formatter = {
+              command = lib.getExe pkgs.nixfmt;
+              args = [ "-" ];
+            };
+          }
+          {
+            name = "python";
+            language-servers = [
+              {
+                name = "ruff";
+                except-features = [ "hover" ];
+              }
+              "ty"
+            ];
+            code-actions-on-save = [
+              "source.organizeImports"
+              "source.fixAll.ruff"
+            ];
+          }
+          {
+            name = "toml";
+            language-servers = [ "tombi" ];
+          }
+          {
+            name = "markdown";
+            language-servers = [ "panache" ];
+          }
+          (webLanguage "javascript")
+          (webLanguage "jsx")
+          (webLanguage "typescript")
+          (webLanguage "tsx")
+          (prettierLanguage "json")
+          (prettierLanguage "jsonc")
+          (prettierLanguage "html")
+          (prettierLanguage "css")
+          (prettierLanguage "scss")
+          (prettierLanguage "yaml")
+        ];
+    };
+  };
+}

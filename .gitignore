@@ -1,0 +1,7 @@
+/result
+/result-*
+.direnv/
+.env
+.env.*
+.envrc
+.DS_Store
