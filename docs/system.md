@@ -6,8 +6,7 @@
 
 本机使用 AMD Ryzen 9 9950X3D 与 RX 9070 XT，配置输出为
 `maxwells-nixos`。显卡由[图形模块](../system/graphics.nix)设置，[游戏锐化](apps.md#amd-图像锐化)
-按游戏启用。显示输出由
-[Umbriel 模块](../desktop/umbriel.nix)设置。
+按游戏启用。显示输出由 [Umbriel 模块](../desktop/umbriel.nix)设置。
 
 NixOS 管理系统服务和硬件，Home Manager 管理用户环境。两者的 `stateVersion` 均为
 `26.11`，用于确定数据兼容行为。
@@ -118,6 +117,9 @@ Umbriel 会话按进程的生命周期选择入口。
 使用 `x86_64-v4`、Clang/LLD、`-O2` 和 Distributed ThinLTO。
 [内核模块](../system/kernel.nix) · [CachyOS 打包配置](../system/cachyos.nix)
 
+锁定内核与 Bcachefs
+根卷的构建限制见[问题记录](issues.md#bcachefs-与-cachyos-内核)。
+
 内核保留 IA32 兼容并安装 32 位图形库。少数程序依赖 32 位组件或本身是 32
 位应用，例如 Steam 启动程序。x32 ABI 关闭。
 [图形兼容配置](../system/graphics-tools.nix)
@@ -151,9 +153,9 @@ NetworkManager 使用 iwd，DNS 由 systemd-resolved 管理。系统启用 BBR/F
 
   | 服务              | 监听或用途                                                                                                                             |
   | ----------------- | ------------------------------------------------------------------------------------------------------------------                     |
-  | Scrutiny          | `127.0.0.1:8082`，使用 InfluxDB 2 保存 SMART 监测数据                                                                                    |
+  | Scrutiny          | `127.0.0.1:8082`，使用 InfluxDB 2 保存 SMART 监测数据                                                                                  |
   | Decky Store Proxy | `127.0.0.1:8737/plugins`。Steam CEF 调试保留本机 `8080` 端口                                                                           |
-  | InfluxDB 2          | `127.0.0.1:8086`                                                                                                                       |
+  | InfluxDB 2        | `127.0.0.1:8086`                                                                                                                       |
   | OpenSSH           | 默认 `22/tcp`，由模块配置防火墙                                                                                                        |
   | sing-box          | systemd 开机启动。按提交和哈希读取私有 airport 仓库的 Linux 配置，内核由 Nixpkgs 提供。见[更新配置](maintenance.md#更新-sing-box-配置) |
   | NetBird           | 后台由 systemd 开机启动，托盘由 Umbriel 会话自启动                                                                                     |
@@ -167,8 +169,8 @@ Zen 打开。NixOS 模块生成只读的 `50-nixos.json`，服务启动前将它
 
 ### 远程解锁
 
-OpenSSH 登录后可用 Noctalia 的 logind 接口解锁同一账号已打开的 Wayland 会话。操作见
-[SSH 解锁桌面](maintenance.md#ssh-解锁桌面)。
+OpenSSH 登录后可用 Noctalia 的 logind 接口解锁同一账号已打开的 Wayland
+会话。操作见 [SSH 解锁桌面](maintenance.md#ssh-解锁桌面)。
 
 ## 软件来源
 
@@ -180,14 +182,15 @@ Manager。外部模块也在 `flake.nix` 接入。
   | --------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
   | `nix-cachyos-kernel`、`umbriel`               | 使用上游 overlays                                                                                      |
   | `tribuchet`                                   | 提供上游 NixOS 模块和命令行工具                                                                        |
-  | Steamix、Jovian、Decky Store Proxy            | Steamix 提供 Gaming Mode，Jovian 提供 Decky Loader，Decky Store Proxy 提供本机代理模块                 |
+  | Steamix、Decky Store Proxy                    | Steamix 提供 Gaming Mode 和 Decky Loader，Decky Store Proxy 提供本机代理模块                           |
   | `llm-agents`、`mcp-servers-nix`、`multiverse` | 提供 `pi`、`agent-browser`、`gascity`、`kitesurf`、`chrome-devtools-mcp`、`mvs`                        |
   | `luciole`、`omnidiff`、`vibex`                | overlay 提供同名包                                                                                     |
   | `delta`、`zen-browser`                        | 提供 `zed-delta` 和 Zen Beta 的 Home Manager 模块                                                      |
-  | 官方发行包，固定哈希                          | [LAPSE](../overlays.nix) 通过 musl 加载器启动官方二进制。OpenGrep 使用官方 Linux 二进制                |
-  | 官方 Flake                                    | CleanSys、Material OSC、Mitos、Open PDF Studio、OxSSH、DNSGlobe                                                         |
+  | 官方 Flake                                    | CleanSys、Material OSC、Mitos、Open PDF Studio、OxSSH、DNSGlobe                                        |
   | Flake 锁定的上游源码                          | JumpSkip 和 ArtCNN                                                                                     |
-  | nix-flatpak                                   | 安装 Kitab Reader 1.11.0、ibisOffice 0.8.9 和 Flectar Mail 0.1.0-alpha.7 的官方 bundle，均固定 SHA-256 |
+  | nix-flatpak                                   | 安装 Kitab Reader、ibisOffice 和 Flectar Mail 的官方 x86_64 bundle                                     |
 
 Flatpak 配置了 Flathub Stable、Flathub Beta 和 GNOME
 Nightly，每周自动更新并清理闲置运行时。
+
+更新官方 Flatpak bundle 见[维护手册](maintenance.md#更新官方-flatpak-bundle)。

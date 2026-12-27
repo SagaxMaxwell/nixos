@@ -9,7 +9,6 @@
     pkgs.ty
     pkgs.uv
     pkgs.rustup
-    pkgs.opengrep
     pkgs.omnidiff
     pkgs.rgx
     pkgs.zed-delta

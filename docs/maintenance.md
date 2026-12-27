@@ -7,6 +7,10 @@
 安装使用本仓库构建的 [Determinate Nix 安装镜像](#安装镜像)。使用 Disko、Bcachefs
 和 EYD，从 Live 直接安装完整系统。安装镜像关闭 NixOS 的 Btrfs 文件系统支持。
 
+开始分区前先确认目标系统能够求值。当前锁定组合的桌面配置受 [Bcachefs
+内核兼容性](issues.md#bcachefs-与-cachyos-内核)限制。安装镜像使用的内核
+以及镜像本身的求值结果见同一记录。
+
 - **Live 控制台｜开启 SSH**。已经连上时跳过。
 
   ```sh
@@ -144,8 +148,9 @@
   `--elevate run0` 指定提权方式。
 
 - **Flake 文件范围**。日常从 Git 工作区使用 `.#`，新增模块先用
-  `git add --intent-to-add <文件>` 让 Flake 识别。使用 `path:.#…` 时会读取整个目录，
-  先确认目录内没有明文凭据或私有配置。
+  `git add --intent-to-add <文件>` 让 Flake 识别。使用 `path:.#…`
+  时会读取整个目录， 先确认目录内没有明文凭据或私有配置。
+
 - **配置检查**。用 `nix flake check --no-build` 求值。在 `x86_64-linux` 上运行
   `nix flake check` 构建检查产物，包括 Disko 布局和 Umbriel、Noctalia 配置。
   使用 `nix fmt` 格式化 Nix 文件。
@@ -154,12 +159,29 @@
   `*.hm-backup`。仅存在于备份里的设置需要按需补入 Nix。此仓库启用了
   `overwriteBackup`，同名旧备份会被覆盖。
 
+## 检查公共配置
+
+修改公共配置时，与 Darwin 仓库中对应的文件逐项比较，并同步适用于两套系统的变更。
+两个仓库可以分别检出和求值。
+
+- 规范：`docs/nix-style.md`
+- Agent
+  与会话：`apps/agent-mcp.nix`、`apps/agent-skills.nix`、`apps/herdr.nix`、`apps/pi.nix`
+- 编辑器：`editor/fresh.nix`、`editor/mitos.nix`
+
+## 更新官方 Flatpak bundle
+
+Kitab Reader、ibisOffice 和 Flectar Mail 的官方 x86_64 bundle 文件名含版本号。
+在 `flake.nix` 手工换成新附件地址并保留 `file+` 前缀，再运行
+`nix flake update <输入名>`，刷新 `kitab-bundle`、`ibis-office-bundle` 或
+`flectar-mail-bundle`。 Nix 将内容哈希写入 `flake.lock`。
+
 ## 更新 sing-box 配置
 
 [sing-box 模块](../system/sing-box.nix) 同时固定 `airport-linux.json`
 的提交和文件哈希。更新时选定已验收的仓库提交，把实际文件的哈希一并填入模块。下载和计算哈希见
-[私有配置下载失败](#私有配置下载失败)。切换前用目标主机实际的 sing-box 核心校验，
-即使 JSON 通过了其 `$schema` 对应版本的检查。
+[私有配置下载失败](#私有配置下载失败)。切换前用目标主机实际的 sing-box
+核心校验， 即使 JSON 通过了其 `$schema` 对应版本的检查。
 
 配置版本与 sing-box 内核分别更新。构建后在目标主机复核 TUN、DNS 和
 HTTPS，再确认实际需要的代理或 API 监听。
@@ -209,8 +231,8 @@ oxssh 'maxwell@<NixOS-IP>' /run/current-system/sw/bin/unlock-screen
 ```
 
 [Noctalia 模块](../desktop/shell.nix)提供 `unlock-screen`。命令通过 logind
-选择该账号的 Wayland 图形会话，请求 Noctalia 解锁。
-使用 SSH 和 logind 的原有认证与权限。主机挂起时需先唤醒，图形会话需已登录。
+选择该账号的 Wayland 图形会话，请求 Noctalia 解锁。 使用 SSH 和 logind
+的原有认证与权限。主机挂起时需先唤醒，图形会话需已登录。
 [loginctl](https://www.freedesktop.org/software/systemd/man/latest/loginctl.html)
 
 ## 排查
@@ -249,8 +271,9 @@ oxssh 'maxwell@<NixOS-IP>' /run/current-system/sw/bin/unlock-screen
 
 ### 私有配置下载失败
 
-Nix 求值会读取锁定的私有 JSON。登录 `gh` 后可用它单独下载文件。Nix 自己的下载请求
-仍可能返回 `404`。下列步骤将匹配哈希的文件导入当前主机的 Nix store。
+Nix 求值会读取锁定的私有 JSON。登录 `gh` 后可用它单独下载文件。Nix
+自己的下载请求 仍可能返回 `404`。下列步骤将匹配哈希的文件导入当前主机的 Nix
+store。
 
 - 在报错的机器上用 Bash 下载锁定的 `airport-linux.json`。缺少 `gh` 时运行
   `nix shell nixpkgs#gh --command bash`，未登录时运行 `gh auth login`。从

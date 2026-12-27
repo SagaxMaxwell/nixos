@@ -20,7 +20,6 @@
       url = "github:arunoruto/steamix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    jovian.url = "github:Jovian-Experiments/Jovian-NixOS";
     decky-store-proxy = {
       url = "github:paulmiro/decky-store-proxy";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -32,6 +31,18 @@
     material-osc = {
       url = "git+https://github.com/brahmkshatriya/material-osc";
       inputs.nixpkgs.follows = "nixpkgs";
+    };
+    kitab-bundle = {
+      url = "file+https://github.com/t21dev/kitab/releases/download/v1.70.2/Kitab_1.70.2_x86_64.flatpak";
+      flake = false;
+    };
+    ibis-office-bundle = {
+      url = "file+https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-Linux-x86_64.flatpak";
+      flake = false;
+    };
+    flectar-mail-bundle = {
+      url = "file+https://github.com/flectar/mail/releases/download/v0.1.0-beta.2/flectar-mail-0.1.0-beta.2-linux-x64.flatpak";
+      flake = false;
     };
     multiverse.url = "github:fzakaria/nixpkgs-multiverse";
     llm-agents.url = "github:numtide/llm-agents.nix";
@@ -114,6 +125,7 @@
       system = "x86_64-linux";
 
       desktop = lib.nixosSystem {
+        specialArgs = { inherit inputs; };
         modules = [
           ./configuration.nix
           inputs.determinate.nixosModules.default

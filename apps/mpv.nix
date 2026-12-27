@@ -46,10 +46,7 @@
     ];
   };
 
-  home.packages = [
-    pkgs.lapse
-    pkgs.syncplay
-  ];
+  home.packages = [ pkgs.syncplay ];
 
   xdg.mimeApps.defaultApplications = {
     "video/mp4" = [ "mpv.desktop" ];

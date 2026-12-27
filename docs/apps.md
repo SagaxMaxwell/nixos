@@ -3,7 +3,8 @@
 [返回 README](../README.md)
 
 应用由 [Home Manager](../home.nix)、[NixOS](../configuration.nix) 和
-[Flatpak](../system/flatpak.nix) 声明。[软件取舍](#软件取舍)记录待评估的工具和平台限制。
+[Flatpak](../system/flatpak.nix)
+声明。[软件取舍](#软件取舍)记录待评估的工具和平台限制。
 
 ## 桌面应用与日常工具
 
@@ -41,10 +42,10 @@ Noctalia 的启用项和运行时见[插件配置](../desktop/plugins.nix)。
 
 ### Steam 与 Decky 插件
 
-Steamix 提供可在登录界面选择的 Steam Gaming Mode，Steam 和 Decky 插件均使用
-`maxwell`。Decky Loader 来自 Jovian，overlay 补充 `meta.mainProgram` 供 Steamix
-定位入口。上游声明主程序后可移除覆盖。进入 Gaming Mode 后，在 Decky 的
-**Settings → General → Store Channel → Custom** 填入
+Steamix 提供可在登录界面选择的 Steam Gaming Mode，并通过
+`steamix.decky-loader.enable` 启用自带的 Decky Loader。Steam 和 Decky 插件均使用
+`maxwell`。进入 Gaming Mode 后，在 Decky 的 **Settings → General → Store Channel
+→ Custom** 填入
 `http://127.0.0.1:8737/plugins`。代理只在本机监听，额外来源只登记 Store Proxy
 自己的仓库。 [Steamix](https://github.com/arunoruto/steamix) · [Decky Store
 Proxy](https://github.com/paulmiro/decky-store-proxy)
@@ -83,7 +84,6 @@ mpv 是已声明视频格式的默认应用。使用
   | 跳过赞助片段     | Material OSC 内置 SponsorBlock，自动跳过 YouTube 赞助片段 |
   | 片头、回顾与片尾 | JumpSkip                                                  |
   | 静音跳过与加速   | mpv-skipsilence（`pkgs.mpvScripts.skipsilence`）          |
-  | 字幕同步         | LAPSE 命令行，对齐字幕并校正帧率漂移和剪辑差异            |
   | 同步观影         | `syncplay`                                                |
   | 超分着色器       | ArtCNN C4F16                                              |
   | 桌面媒体控制     | `mpris`                                                   |
@@ -96,8 +96,6 @@ Material OSC 使用官方 Flake，通过 `programs.mpv.scripts` 加载。inotify
 Material OSC 提供配置热重载。JumpSkip 和 ArtCNN 使用 Flake 锁定的上游原文件。
 JumpSkip 通过 mpv 的运行时依赖调用 curl 查询时间戳。
 
-运行 `lapse video.mkv subtitle.srt` 对齐字幕，原字幕默认备份为 `.bak`。
-
 ## 终端与开发工具
 
 Ghostty 和 Zed 的内置终端默认使用 Nushell。Ghostty 与 Zed 使用浅色 GitHub Dark
@@ -108,70 +106,69 @@ Ghostty 和 Zed 各自声明终端字体回退顺序，当前均为 Monaspace Ne
 Code NF → Maple Mono NF → Maple Mono NF CN → Recursive → Sarasa Mono SC → Sarasa
 Term SC。
 
-  | 工具                         | 用途                                                                                     |
-  | ---                          | ---                                                                                      |
-  | Ghostty                      | 终端模拟器                                                                               |
-  | Nushell                      | 使用结构化数据和管道的 Shell                                                             |
-  | Bash                         | 执行 Shell 脚本与交互命令                                                                |
-  | Starship                     | 渲染跨 Shell 提示符                                                                      |
-  | devenv                       | 声明并进入开发环境                                                                       |
-  | Atuin                        | 检索与管理 Shell 历史                                                                    |
-  | bottom                       | 在终端查看系统资源与进程                                                                 |
-  | zoxide                       | 按访问历史快速切换目录                                                                   |
-  | zmx | 分离、恢复和保留终端会话 |
-  | Hunk | 在终端或浏览器中审查改动，保留独立的 Git Diff 审查入口 |
-  | Gitlogue | 在终端动画回放 Git 提交 |
-  | rgx | 在终端交互测试正则表达式 |
-  | OxSSH | SSH 客户端，可使用现有 OpenSSH 服务 |
-  | DNSGlobe | 在终端观察 DNS 记录在各地解析器的传播 |
-  | tealdeer                     | 在终端查看命令用法示例                                                                   |
-  | broot                        | 浏览和检索目录树                                                                         |
-  | mcat                         | 在终端预览文件                                                                           |
-  | ast-grep                     | 按语法树搜索和重写代码                                                                   |
-  | fd                           | 搜索文件和目录                                                                           |
-  | lsr                          | 用 Linux `io_uring` 列出目录内容                                                         |
-  | ripgrep                      | 搜索文件内容                                                                             |
-  | Yazi                         | 在终端浏览和管理文件                                                                     |
-  | resterm                      | 在终端构造和测试 HTTP 请求                                                               |
-  | sendme                       | 通过点对点连接传输文件                                                                   |
-  | zstd                         | 压缩和解压数据                                                                           |
-  | nix-output-monitor           | 显示 Nix 构建进度                                                                        |
-  | nix-tree                     | 浏览 Nix 闭包依赖和大小                                                                  |
-  | mvs                          | 查找和选取 nixpkgs 中的历史软件包版本                                                    |
-  | CleanSys                     | 扫描并按需清理缓存和构建产物                                                             |
-  | Git                          | 管理版本历史和代码变更                                                                   |
-  | gh                           | 在终端操作 GitHub                                                                        |
-  | OmniDiff                     | 通过官方 Flake 安装，按内容比较文件并提供 Git diff 视图                                  |
-  | Rustup                       | 安装和切换 Rust 工具链                                                                   |
-  | Bun                          | 运行 JavaScript 和管理 npm 依赖                                                          |
-  | uv                           | 管理 Python 项目、虚拟环境和包                                                           |
-  | Oxlint                       | 检查 JavaScript 和 TypeScript 代码                                                       |
-  | Oxfmt                        | 格式化 JavaScript、TypeScript 和受支持的配置文件                                         |
-  | Ruff                         | 检查并格式化 Python                                                                      |
-  | ty                           | 检查 Python 类型并提供语言服务                                                           |
-  | nixfmt                       | 格式化 Nix 代码                                                                          |
-  | Fresh                        | 在终端编辑代码和文本                                                                     |
-  | Mitos                        | 默认终端编辑器，命令为 `ms`                                                              |
-  | Zed                          | 在图形界面编辑代码并使用语言服务                                                         |
-  | Tix                          | 提供 Nix 语言服务                                                                        |
-  | VS Code JSON Language Server | 校验 JSON、JSONC 及其 schema                                                             |
-  | rust-analyzer                | 提供 Rust 语言服务                                                                       |
-  | rustfmt                      | 格式化 Rust 代码                                                                         |
-  | Tombi                        | 校验、补全和格式化 TOML                                                                  |
-  | Impression                   | 将系统映像写入可移动磁盘                                                                 |
-  | Ventoy                       | 制作可启动多个系统映像的 U 盘                                                            |
-  | OpenGrep                     | 通过规则扫描源码，使用固定哈希的官方 Linux 二进制。见 [构建限制](issues.md#待验证与限制) |
-  | Python                       | 运行 Python 脚本                                                                         |
-  | socat                        | 连接和转发套接字或其他数据流                                                             |
-  | nvtop                        | 在终端查看 GPU 负载                                                                      |
-  | ddcutil                      | 通过 DDC/CI 调整外接显示器                                                               |
-  | libva-utils                  | 检查 VA-API 硬件加速能力                                                                 |
-  | Mesa demos                   | 验证 OpenGL 等图形功能                                                                   |
-  | pciutils                     | 列出和检查 PCI 设备                                                                      |
-  | Vulkan Tools                 | 查询和测试 Vulkan 设备                                                                   |
-  | Vulkan Validation Layers     | 检查 Vulkan API 调用                                                                     |
-  | HyperColor                   | 管理受支持设备的显示设置                                                                 |
-  | libinput                     | 检查和调试输入设备                                                                       |
+  | 工具                         | 用途                                                    |
+  | ---                          | ---                                                     |
+  | Ghostty                      | 终端模拟器                                              |
+  | Nushell                      | 使用结构化数据和管道的 Shell                            |
+  | Bash                         | 执行 Shell 脚本与交互命令                               |
+  | Starship                     | 渲染跨 Shell 提示符                                     |
+  | devenv                       | 声明并进入开发环境                                      |
+  | Atuin                        | 检索与管理 Shell 历史                                   |
+  | bottom                       | 在终端查看系统资源与进程                                |
+  | zoxide                       | 按访问历史快速切换目录                                  |
+  | zmx                          | 分离、恢复和保留终端会话                                |
+  | Hunk                         | 在终端或浏览器中审查改动，保留独立的 Git Diff 审查入口  |
+  | Gitlogue                     | 在终端动画回放 Git 提交                                 |
+  | rgx                          | 在终端交互测试正则表达式                                |
+  | OxSSH                        | SSH 客户端，可使用现有 OpenSSH 服务                     |
+  | DNSGlobe                     | 在终端观察 DNS 记录在各地解析器的传播                   |
+  | tealdeer                     | 在终端查看命令用法示例                                  |
+  | broot                        | 浏览和检索目录树                                        |
+  | mcat                         | 在终端预览文件                                          |
+  | ast-grep                     | 按语法树搜索和重写代码                                  |
+  | fd                           | 搜索文件和目录                                          |
+  | lsr                          | 用 Linux `io_uring` 列出目录内容                        |
+  | ripgrep                      | 搜索文件内容                                            |
+  | Yazi                         | 在终端浏览和管理文件                                    |
+  | resterm                      | 在终端构造和测试 HTTP 请求                              |
+  | sendme                       | 通过点对点连接传输文件                                  |
+  | zstd                         | 压缩和解压数据                                          |
+  | nix-output-monitor           | 显示 Nix 构建进度                                       |
+  | nix-tree                     | 浏览 Nix 闭包依赖和大小                                 |
+  | mvs                          | 查找和选取 nixpkgs 中的历史软件包版本                   |
+  | CleanSys                     | 扫描并按需清理缓存和构建产物                            |
+  | Git                          | 管理版本历史和代码变更                                  |
+  | gh                           | 在终端操作 GitHub                                       |
+  | OmniDiff                     | 通过官方 Flake 安装，按内容比较文件并提供 Git diff 视图 |
+  | Rustup                       | 安装和切换 Rust 工具链                                  |
+  | Bun                          | 运行 JavaScript 和管理 npm 依赖                         |
+  | uv                           | 管理 Python 项目、虚拟环境和包                          |
+  | Oxlint                       | 检查 JavaScript 和 TypeScript 代码                      |
+  | Oxfmt                        | 格式化 JavaScript、TypeScript 和受支持的配置文件        |
+  | Ruff                         | 检查并格式化 Python                                     |
+  | ty                           | 检查 Python 类型并提供语言服务                          |
+  | nixfmt                       | 格式化 Nix 代码                                         |
+  | Fresh                        | 在终端编辑代码和文本                                    |
+  | Mitos                        | 默认终端编辑器，命令为 `ms`                             |
+  | Zed                          | 在图形界面编辑代码并使用语言服务                        |
+  | Tix                          | 提供 Nix 语言服务                                       |
+  | VS Code JSON Language Server | 校验 JSON、JSONC 及其 schema                            |
+  | rust-analyzer                | 提供 Rust 语言服务                                      |
+  | rustfmt                      | 格式化 Rust 代码                                        |
+  | Tombi                        | 校验、补全和格式化 TOML                                 |
+  | Impression                   | 将系统映像写入可移动磁盘                                |
+  | Ventoy                       | 制作可启动多个系统映像的 U 盘                           |
+  | Python                       | 运行 Python 脚本                                        |
+  | socat                        | 连接和转发套接字或其他数据流                            |
+  | nvtop                        | 在终端查看 GPU 负载                                     |
+  | ddcutil                      | 通过 DDC/CI 调整外接显示器                              |
+  | libva-utils                  | 检查 VA-API 硬件加速能力                                |
+  | Mesa demos                   | 验证 OpenGL 等图形功能                                  |
+  | pciutils                     | 列出和检查 PCI 设备                                     |
+  | Vulkan Tools                 | 查询和测试 Vulkan 设备                                  |
+  | Vulkan Validation Layers     | 检查 Vulkan API 调用                                    |
+  | HyperColor                   | 管理受支持设备的显示设置                                |
+  | libinput                     | 检查和调试输入设备                                      |
 
 zmx、Hunk、Gitlogue 和 rgx 使用 Nixpkgs 的包。OxSSH 和 DNSGlobe 来自上游 Flake。
 
@@ -208,41 +205,44 @@ Git，选择跳过。Wayland 会话通过 `wl-clipboard-rs` 的 `wl-copy`
 
 ## AI 与会话工具
 
-  | 工具                | 配置与使用                                                                                                                               |
-  | ---                 | ---                                                                                                                                      |
-  | Herdr               | 安装桌面端、TUI 和会话运行时 `herdr-core`（`hc`）。TUI 使用 `terminal` 主题，TUI 与运行时均使用 Nushell。                                |
-  | Codex               | 编程 Agent。Home Manager 生成配置并启用 Herdr 会话钩子。                                                                                 |
-  | Claude Code         | 编程 Agent。Home Manager 同步 MCP 配置，账号凭据由用户管理。                                                                             |
-  | Antigravity CLI | Google 的终端编程 Agent。首次运行 `agy` 按提示登录，`Ctrl+G` 调出 Mitos。 [CLI 设置](https://antigravity.google/docs/cli/using/) |
-  | Pi                  | 可扩展的终端编程 Agent。使用 `system` 主题，默认为 OpenRouter 的 `openrouter/free`，通过 Bun 安装声明的 npm 扩展。账号凭据由用户管理。   |
-  | Chrome DevTools MCP | 将浏览器调试接口提供给 Agent。当前用作 Kitesurf 桥接器。                                                                                 |
+  | 工具                | 配置与使用                                                                                                                                                |
+  | ---                 | ---                                                                                                                                                       |
+  | Herdr               | 安装桌面端、TUI 和会话运行时 `herdr-core`（`hc`）。TUI 使用 `terminal` 主题，TUI 与运行时均使用 Nushell。                                                 |
+  | Codex               | 编程 Agent。Home Manager 生成配置并启用 Herdr 会话钩子。                                                                                                  |
+  | Claude Code         | 编程 Agent。Home Manager 同步 MCP 配置，账号凭据由用户管理。                                                                                              |
+  | Antigravity CLI     | Google 的终端编程 Agent。首次运行 `agy` 按提示登录，`Ctrl+G` 调出 Mitos。 [CLI 设置](https://antigravity.google/docs/cli/using/)                          |
+  | Pi                  | 可扩展的终端编程 Agent。使用 `system` 主题，默认为 OpenRouter 的 `openrouter/free`，通过 Bun 安装声明的 npm 扩展。账号凭据由用户管理。                    |
+  | Chrome DevTools MCP | 将浏览器调试接口提供给 Agent。当前用作 Kitesurf 桥接器。                                                                                                  |
   | Kitesurf            | 为 Agent 提供浏览器自动化。Codex、Claude Code、Antigravity CLI 和 Pi 共用 Home Manager 声明的 MCP 服务，Pi 由 MCP Adapter 读取 `~/.config/mcp/mcp.json`。 |
-  | Vibex               | 上游 Flake 提供的 Agent 工作台。                                                                                                         |
-  | Gas City            | 编排和管理多个 Agent。安装 `pkgs.gascity`，命令为 `gc`。                                                                                 |
-  | Delta               | 提供代码审阅和 Agent 协作工作台。`pkgs.zed-delta` 提供 CLI 和桌面入口。                                                                  |
+  | Vibex               | 上游 Flake 提供的 Agent 工作台。                                                                                                                          |
+  | Gas City            | 编排和管理多个 Agent。安装 `pkgs.gascity`，命令为 `gc`。                                                                                                  |
+  | Delta               | 提供代码审阅和 Agent 协作工作台。`pkgs.zed-delta` 提供 CLI 和桌面入口。                                                                                   |
 
 Herdr 开启 Agent 恢复、pane 历史和 Kitty 图片协议。退出客户端（`Ctrl+B` 后按
 `Q`）保留后台进程。Herdr 服务重启后按已保存的会话引用接续对话，也可回放 pane 的
-屏幕历史。图片显示取决于 Agent 的终端识别。[Herdr 会话恢复](https://herdr.dev/docs/session-state/)
+屏幕历史。图片显示取决于 Agent 的终端识别。[Herdr
+会话恢复](https://herdr.dev/docs/session-state/)
 
 Home Manager 随 Herdr 安装 Codex 和 Claude Code 的会话钩子、Pi 的扩展，并把
-Antigravity CLI 的 `PreInvocation` 钩子合并到全局 `hooks.json`，保留其他命名钩子。
-切换配置后在 Herdr pane 里重新打开 Agent。Antigravity CLI 需发送第一条提示，
-Herdr 才会记录对话 ID。可在 `agy` 中用 `/hooks` 查看已加载的钩子。
-[Herdr 集成文档](https://herdr.dev/tui/docs/integrations/)
+Antigravity CLI 的 `PreInvocation` 钩子合并到全局
+`hooks.json`，保留其他命名钩子。 切换配置后在 Herdr pane 里重新打开
+Agent。Antigravity CLI 需发送第一条提示， Herdr 才会记录对话 ID。可在 `agy` 中用
+`/hooks` 查看已加载的钩子。 [Herdr
+集成文档](https://herdr.dev/tui/docs/integrations/)
 
 ### Agent 工具
 
-执行[系统切换](maintenance.md#后续构建)时，Home Manager 会注册用户级 skills 和 MCP 服务。
-在新电脑上完成切换后，新会话即可读取这些配置。
+执行[系统切换](maintenance.md#后续构建)时，Home Manager 会注册用户级 skills 和
+MCP 服务。 在新电脑上完成切换后，新会话即可读取这些配置。
 
-[Skills 模块](../apps/agent-skills.nix) 由 `flake.lock` 固定来源，并为 Codex、Claude Code、
-Antigravity CLI 和 Pi 链接 skills。清单包含 kusold、Agent Browser、Compound
-Engineering、iuliandita 和 Anthropic `plugin-dev`。
+[Skills 模块](../apps/agent-skills.nix) 由 `flake.lock` 固定来源，并为
+Codex、Claude Code、 Antigravity CLI 和 Pi 链接 skills。清单包含 kusold、Agent
+Browser、Compound Engineering、iuliandita 和 Anthropic `plugin-dev`。
 
-[MCP 模块](../apps/agent-mcp.nix) 通过 `programs.mcp.servers` 声明 Nia、MCP-NixOS、
-Parallel 和 GitHub MCP Server。Nia 与 GitHub 分别从客户端启动环境读取
-`NIA_API_KEY` 和 `GITHUB_MCP_TOKEN`。Parallel 可以匿名连接。
+[MCP 模块](../apps/agent-mcp.nix) 通过 `programs.mcp.servers` 声明
+Nia、MCP-NixOS、 Parallel 和 GitHub MCP Server。Nia 与 GitHub
+分别从客户端启动环境读取 `NIA_API_KEY` 和 `GITHUB_MCP_TOKEN`。Parallel
+可以匿名连接。
 
 ### Pi 扩展
 
@@ -284,9 +284,9 @@ Parallel 和 GitHub MCP Server。Nia 与 GitHub 分别从客户端启动环境�
   | fwupd                        | 管理设备固件更新                                                                                 |
   | run0                         | 以授权身份运行系统管理命令                                                                       |
   | Flatpak                      | 管理沙箱化桌面应用                                                                               |
-  | Scrutiny、InfluxDB 2           | 分别监控磁盘 SMART 健康和存储时序数据。见[监听地址](system.md#网络与端口)                                                            |
-  | Podman、containerd           | Podman 提供本机容器工作流，containerd 配置了 gVisor 的 `runsc` 运行时                                                                               |
-  | BuildKit                     | 提供 `buildctl` 和 `buildkitd`，需要时启动构建守护进程                                                                                     |
+  | Scrutiny、InfluxDB 2         | 分别监控磁盘 SMART 健康和存储时序数据。见[监听地址](system.md#网络与端口)                        |
+  | Podman、containerd           | Podman 提供本机容器工作流，containerd 配置了 gVisor 的 `runsc` 运行时                            |
+  | BuildKit                     | 提供 `buildctl` 和 `buildkitd`，需要时启动构建守护进程                                           |
   | gVisor                       | 为容器提供隔离运行时                                                                             |
   | Cloud Hypervisor             | 运行轻量虚拟机                                                                                   |
   | systemd-oomd、zram-generator | 分别处理内存压力和配置压缩内存交换空间                                                           |
@@ -307,59 +307,63 @@ RX 9070 XT 启用 AMD OverDrive，LACT 可读取和调整显卡功耗设置。Co
 
 ## 软件取舍
 
-  | 项目                              | 取舍                                                                                                                                            |
-  | ---                               | ---                                                                                                                                             |
-  | Ki / Helix 编辑范式               | 编辑上更偏好 Ki 的范式。由于支持 Ki 模式的应用很少，Zed 和 Nushell 统一使用各自内置的 Helix 模式。                                              |
-  | OMG                               | 目前没有 nixpkgs 包，也没有可用的 Flake，暂时使用 rustup。                                                                                      |
-  | d4s | Docker 和 Compose 的终端管理器。当前未找到可用的 Nixpkgs 包或 Flake，暂不安装。[上游](https://github.com/jr-k/d4s) |
-  | fsend | 点对点文件传输。当前未找到可用的 Nixpkgs 包或 Flake，暂不安装。[上游](https://github.com/polius/fsend) |
-  | Wakezilla | Wake-on-LAN 工具。当前未找到可用的 Nixpkgs 包或 Flake，暂不安装。包可用后只安装工具。[上游](https://github.com/guibeira/wakezilla) |
-  | Markraft | 轻量 Markdown 便签，上游仅发布 macOS 版本。[官网](https://markraft.app/) |
-  | Sidelight | 目前没有可用的 Flake，暂不安装。 |
-  | nix-grpc-store / Tribuchet        | nix-grpc-store 是对现有 Nix 架构的现代化升级。Tribuchet 探索下一代构建架构，当前选用。见 [部署步骤](maintenance.md#tribuchet)。                 |
-  | Snix / Determinate Nix            | 使用 Determinate Nix 管理 Nix CLI 和 daemon。Snix 仍在开发，暂不能接管 Flake 构建、系统切换和 daemon。 [Snix 项目状态](https://snix.dev/about/) |
-  | Watt / system76-power             | 当前用 system76-power。Watt 提供 Noctalia 所需 D-Bus 接口的 PR 仍待合入。 [Watt PR #138](https://github.com/NotAShelf/watt/pull/138)            |
-  | EYD、Preservation                 | 采用 EYD 的原生 initrd 模块自动清理 Bcachefs 根目录。Preservation 管理指定路径的持久化，自动清理根卷需要另配重置机制                            |
-  | Open PDF Studio v3                | 目标是使用 v3。v3 仍在开发，当前用官方 Flake 提供的 Open PDF Studio。 [v3 上游仓库](https://github.com/OpenAEC-Foundation/open-pdf-studio-v3)   |
-  | Hyperjump JSON Language Server    | 使用 VS Code JSON Language Server，等待锁定的 nixpkgs 提供 Hyperjump                                                                            |
-  | all-smi                           | 未找到可用的 Nixpkgs 包或 Flake，继续使用 nvtop。[all-smi](https://github.com/lablup/all-smi)                                                                                                     |
-  | OpenGrep | 官方源码 Flake 尚不能纯求值，继续使用固定哈希的 Linux 发行二进制。[问题记录](issues.md#待验证与限制) |
-  | Glanvu                            | 暂无 nixpkgs 包，当前采用 Loupe                                                                                                                 |
-  | BetterOffice                      | 目前只有 SDK，没有桌面应用，暂不安装                                                                                                            |
-  | Home Assistant + SMART Sniffer    | Home Assistant 已在 Nixpkgs，SMART Sniffer 集成与代理仍缺可用的 Nixpkgs 包或 Flake，继续使用 Scrutiny + InfluxDB 2。[SMART Sniffer](https://github.com/DAB-LABS/smart-sniffer)                                                                        |
-  | FluxDown                          | nixpkgs 与已知社区包均无可用版本，不自行打包，暂不安装                                                                                          |
-  | 字体                              | 方正可变悠黑的授权和可固定 Nix 来源尚未确认，当前采用 思源黑体 VF → Chiron Hei HK VF；西文使用 Roboto Flex → Google Sans Flex → Inter           |
-  | Hickory DNS                       | 当前由 NetworkManager 与 systemd-resolved 管理系统 DNS，代理流量按 sing-box 的 DNS 规则处理                                                     |
-  | Meta oomd / MetaOOM               | 没有可用 Nix 包，当前采用 systemd-oomd + zram-generator                                                                                         |
-  | Cassotis、Rime 万象及独立语法模型 | `rime-wanxiang` 已入库，仍需独立语法模型。当前采用 Fcitx5 + Rime Ice，等待可复现的模型来源                                                      |
-  | Spacedrive 2.x                    | 当前用 Luciole 和 Yazi，待验证 2.x 的目录浏览和索引                                                                                             |
-  | 系统基础组件                      | 沿用 glibc、应用默认分配器、systemd、journald 和 udev，保持桌面、Steam 和系统服务兼容                                                           |
-  | Lumi | 暂未找到 Nixpkgs 包、官方 Flake 或可直接引入的社区包，暂不安装。[Lumi](https://letlumi.com/) |
-  | Fono | 暂未找到 Nixpkgs 包、官方 Flake 或可直接引入的社区包，暂不安装。[Fono](https://fono.page/) |
-  | Screenpipe | 锁定的 Nixpkgs 中，`screen-pipe` 0.1.48 标记为 `broken`。暂未找到可引入的新版官方或社区 Flake，暂不安装。将来采用时默认手动启动。[Nixpkgs 包定义](https://github.com/NixOS/nixpkgs/blob/f68407657ad294471eb4b2e65d193df26edf729f/pkgs/by-name/sc/screen-pipe/package.nix) |
-  | AMD Radeon Image Sharpening | AMDGPU 与 Mesa RADV 提供 Linux 图形驱动，Vulkan 游戏的对比度自适应锐化由 [vkBasalt CAS](#amd-图像锐化) 提供。[AMD RIS](https://www.amd.com/en/products/software/adrenalin/radeon-image-sharpening.html) |
-  | NVIDIA RTX Video | 本机使用 AMD RX 9070 XT，RTX Video 需要 NVIDIA RTX GPU。视频超分可用已有的 [mpv ArtCNN](#mpv-与媒体播放)。[RTX Video SDK](https://developer.nvidia.com/rtx-video-sdk) |
+  | 项目                              | 取舍                                                                                                                                                                                                                                                                                     |
+  | ---                               | ---                                                                                                                                                                                                                                                                                      |
+  | Ki / Helix 编辑范式               | 编辑上更偏好 Ki 的范式。由于支持 Ki 模式的应用很少，Zed 和 Nushell 统一使用各自内置的 Helix 模式。                                                                                                                                                                                       |
+  | OMG                               | 目前没有 nixpkgs 包，也没有可用的 Flake，暂时使用 rustup。                                                                                                                                                                                                                               |
+  | d4s                               | Docker 和 Compose 的终端管理器。当前未找到可用的 Nixpkgs 包或 Flake，暂不安装。[上游](https://github.com/jr-k/d4s)                                                                                                                                                                       |
+  | fsend                             | 点对点文件传输。当前未找到可用的 Nixpkgs 包或 Flake，暂不安装。[上游](https://github.com/polius/fsend)                                                                                                                                                                                   |
+  | Wakezilla                         | Wake-on-LAN 工具。当前未找到可用的 Nixpkgs 包或 Flake，暂不安装。包可用后只安装工具。[上游](https://github.com/guibeira/wakezilla)                                                                                                                                                       |
+  | Markraft                          | 轻量 Markdown 便签，上游仅发布 macOS 版本。[官网](https://markraft.app/)                                                                                                                                                                                                                 |
+  | LAPSE                             | 上游未提供 Flake，锁定的 Nixpkgs 未收录，暂不安装。[上游](https://github.com/Schwponaco-org/lapse)                                                                                                                                                                                       |
+  | OpenGrep                          | 锁定的 Nixpkgs 未收录。官方 `v2.2.0` Flake 在 Apple Silicon 上求值失败。OPAM 引用了未固定提交的 Git 依赖，且锁定的 OPAM 源缺少所需的 `ocaml-base-compiler.5.5.1`，使用 `--impure` 仍无法完成依赖解算。暂不安装。[官方 Flake](https://github.com/opengrep/opengrep/blob/v2.2.0/flake.nix) |
+  | Sidelight                         | 目前没有可用的 Flake，暂不安装。                                                                                                                                                                                                                                                         |
+  | nix-grpc-store / Tribuchet        | nix-grpc-store 是对现有 Nix 架构的现代化升级。Tribuchet 探索下一代构建架构，当前选用。见 [部署步骤](maintenance.md#tribuchet)。                                                                                                                                                          |
+  | Snix / Determinate Nix            | 使用 Determinate Nix 管理 Nix CLI 和 daemon。Snix 仍在开发，暂不能接管 Flake 构建、系统切换和 daemon。 [Snix 项目状态](https://snix.dev/about/)                                                                                                                                          |
+  | Watt / system76-power             | 当前用 system76-power。Watt 提供 Noctalia 所需 D-Bus 接口的 PR 仍待合入。 [Watt PR #138](https://github.com/NotAShelf/watt/pull/138)                                                                                                                                                     |
+  | EYD、Preservation                 | 采用 EYD 的原生 initrd 模块自动清理 Bcachefs 根目录。Preservation 管理指定路径的持久化，自动清理根卷需要另配重置机制                                                                                                                                                                     |
+  | Open PDF Studio v3                | 目标是使用 v3。v3 仍在开发，当前用官方 Flake 提供的 Open PDF Studio。 [v3 上游仓库](https://github.com/OpenAEC-Foundation/open-pdf-studio-v3)                                                                                                                                            |
+  | Hyperjump JSON Language Server    | 使用 VS Code JSON Language Server，等待锁定的 nixpkgs 提供 Hyperjump                                                                                                                                                                                                                     |
+  | all-smi                           | 未找到可用的 Nixpkgs 包或 Flake，继续使用 nvtop。[all-smi](https://github.com/lablup/all-smi)                                                                                                                                                                                            |
+  | Glanvu                            | 暂无 nixpkgs 包，当前采用 Loupe                                                                                                                                                                                                                                                          |
+  | BetterOffice                      | 目前只有 SDK，没有桌面应用，暂不安装                                                                                                                                                                                                                                                     |
+  | Home Assistant + SMART Sniffer    | Home Assistant 已在 Nixpkgs，SMART Sniffer 集成与代理仍缺可用的 Nixpkgs 包或 Flake，继续使用 Scrutiny + InfluxDB 2。[SMART Sniffer](https://github.com/DAB-LABS/smart-sniffer)                                                                                                           |
+  | FluxDown                          | nixpkgs 与已知社区包均无可用版本，不自行打包，暂不安装                                                                                                                                                                                                                                   |
+  | 字体                              | 方正可变悠黑的授权和可固定 Nix 来源尚未确认，当前采用 思源黑体 VF → Chiron Hei HK VF；西文使用 Roboto Flex → Google Sans Flex → Inter                                                                                                                                                    |
+  | Hickory DNS                       | 当前由 NetworkManager 与 systemd-resolved 管理系统 DNS，代理流量按 sing-box 的 DNS 规则处理                                                                                                                                                                                              |
+  | Meta oomd / MetaOOM               | 没有可用 Nix 包，当前采用 systemd-oomd + zram-generator                                                                                                                                                                                                                                  |
+  | Cassotis、Rime 万象及独立语法模型 | `rime-wanxiang` 已入库，仍需独立语法模型。当前采用 Fcitx5 + Rime Ice，等待可复现的模型来源                                                                                                                                                                                               |
+  | Spacedrive 2.x                    | 当前用 Luciole 和 Yazi，待验证 2.x 的目录浏览和索引                                                                                                                                                                                                                                      |
+  | 系统基础组件                      | 沿用 glibc、应用默认分配器、systemd、journald 和 udev，保持桌面、Steam 和系统服务兼容                                                                                                                                                                                                    |
+  | Lumi                              | 暂未找到 Nixpkgs 包、官方 Flake 或可直接引入的社区包，暂不安装。[Lumi](https://letlumi.com/)                                                                                                                                                                                             |
+  | Fono                              | 暂未找到 Nixpkgs 包、官方 Flake 或可直接引入的社区包，暂不安装。[Fono](https://fono.page/)                                                                                                                                                                                               |
+  | Screenpipe                        | 锁定的 Nixpkgs 中，`screen-pipe` 0.1.48 标记为 `broken`。暂未找到可引入的新版官方或社区 Flake，暂不安装。将来采用时默认手动启动。[Nixpkgs 包定义](https://github.com/NixOS/nixpkgs/blob/f68407657ad294471eb4b2e65d193df26edf729f/pkgs/by-name/sc/screen-pipe/package.nix)                |
+  | AMD Radeon Image Sharpening       | AMDGPU 与 Mesa RADV 提供 Linux 图形驱动，Vulkan 游戏的对比度自适应锐化由 [vkBasalt CAS](#amd-图像锐化) 提供。[AMD RIS](https://www.amd.com/en/products/software/adrenalin/radeon-image-sharpening.html)                                                                                  |
+  | NVIDIA RTX Video                  | 本机使用 AMD RX 9070 XT，RTX Video 需要 NVIDIA RTX GPU。视频超分可用已有的 [mpv ArtCNN](#mpv-与媒体播放)。[RTX Video SDK](https://developer.nvidia.com/rtx-video-sdk)                                                                                                                    |
 
 ### SotF 校准与原生 PipeWire 音频图
 
 SotF Systemwide v0.7.23 已发布 Linux x86_64 和 ARM64 版本。x86_64 归档包含
-`10-sotf-virtual-sink.conf`、`sotf-daemon` 和 systemd 用户服务。选择
-**SotF Virtual** 作为输出后，daemon 通过 PipeWire 读取该 sink 的 monitor，应用
-SotF 插件图，再送到物理设备。目标主机上的延迟、设备切换和恢复行为仍待验证。
-目前选用 PipeWire 原生图承载日常处理，SotF 用于离线校准。
-[Systemwide 发布](https://github.com/pierreaubert/sotf-systemwide/releases/tag/v0.7.23)
-· [Linux 后端说明](https://github.com/pierreaubert/sotf-systemwide/tree/v0.7.23#platform-support)
+`10-sotf-virtual-sink.conf`、`sotf-daemon` 和 systemd 用户服务。选择 **SotF
+Virtual** 作为输出后，daemon 通过 PipeWire 读取该 sink 的 monitor，应用 SotF
+插件图，再送到物理设备。目标主机上的延迟、设备切换和恢复行为仍待验证。 目前选用
+PipeWire 原生图承载日常处理，SotF 用于离线校准。 [Systemwide
+发布](https://github.com/pierreaubert/sotf-systemwide/releases/tag/v0.7.23) ·
+[Linux
+后端说明](https://github.com/pierreaubert/sotf-systemwide/tree/v0.7.23#platform-support)
 
 - **输入**。外放时用 PipeWire 的 WebRTC AEC3，并从实际出声的播放节点取回声参考。
   耳机路径绕过 AEC。两条路径都可加载 HushMic 的 DPDFNet LADSPA 插件及模型，
   后接可选的 LSP Compressor 和 Limiter（LV2）。HushMic 应用及其后台服务可省略。
-  [PipeWire 回声消除](https://docs.pipewire.org/page_module_echo_cancel.html)
-  · [HushMic 插件](https://github.com/Fovty/HushMic/blob/v1.0.0/docs/usage.md#using-the-plugin-in-easyeffects)
+  [PipeWire 回声消除](https://docs.pipewire.org/page_module_echo_cancel.html) ·
+  [HushMic
+  插件](https://github.com/Fovty/HushMic/blob/v1.0.0/docs/usage.md#using-the-plugin-in-easyeffects)
 - **输出**。用 SotF RoomEQ 或 AutoEQ 离线生成校准结果。RoomEQ CLI 的
   `--export-format pipewire` 可生成 `filter-chain` 配置。FIR 卷积使用导出的
   脉冲响应 WAV，纳入声明时一并固定文件，并核对采样率和通道映射。日常图在校准后
-  接 LSP Limiter，需要空间音频时再加入 SOFA 节点。
-  [RoomEQ CLI](https://github.com/pierreaubert/sotf/blob/v0.7.23/site/src/content/docs/guides/roomeq-cli.md#export-formats)
-  · [PipeWire filter-chain](https://docs.pipewire.org/page_module_filter_chain.html)
+  接 LSP Limiter，需要空间音频时再加入 SOFA 节点。 [RoomEQ
+  CLI](https://github.com/pierreaubert/sotf/blob/v0.7.23/site/src/content/docs/guides/roomeq-cli.md#export-formats)
+  · [PipeWire
+  filter-chain](https://docs.pipewire.org/page_module_filter_chain.html)
 
 上述音频图为后续接入方案。仓库当前启用的是基础 PipeWire 音频服务。

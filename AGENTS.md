@@ -1,6 +1,7 @@
 # NixOS 仓库工作指南
 
-本仓库管理 `x86_64-linux` 主机 `maxwells-nixos` 和 `bcachefs-installer` 安装镜像。Home Manager 用户配置随系统部署。
+本仓库管理 `x86_64-linux` 主机 `maxwells-nixos` 和 `bcachefs-installer`
+安装镜像。Home Manager 用户配置随系统部署。
 
 ## 仓库入口
 
@@ -15,10 +16,15 @@
 
 ## 工作流程
 
-1. 从仓库根目录检查 `git status --short` 和已有 diff。根据仓库入口表定位配置，涉及运行行为时先读对应的系统或维护文档。
-2. 按 [Nix 配置规范](docs/nix-style.md) 修改。选项、包和上游模块以 `flake.lock` 的版本为准。需要查选项时可用 MCP-NixOS，需要核对上游迁移说明时可用 Parallel。用本地锁定源码确认最终写法。
-3. 对照另一套系统仓库中同名的公共模块。共享规则同步检查，平台专有的硬件、用户、服务和启动配置按本仓库维护。
-4. 修改应用时，用主机的实际配置核对[应用清单](docs/apps.md)。交付前检查配置入口、源文件和文档链接。文档变更用 `update-docs` 核对。不要把凭据、完整私有配置或未脱敏的日志发给外部工具。
+1. 从仓库根目录检查 `git status --short` 和已有
+   diff。根据仓库入口表定位配置，涉及运行行为时先读对应的系统或维护文档。
+2. 按 [Nix 配置规范](docs/nix-style.md) 修改。选项、包和上游模块以 `flake.lock`
+   的版本为准。需要查选项时可用 MCP-NixOS，需要核对上游迁移说明时可用
+   Parallel。用本地锁定源码确认最终写法。
+3. 公共规范或模块改动后，按[维护手册](docs/maintenance.md#检查公共配置)对照另一套系统仓库。平台专有配置按各自仓库维护。
+4. 修改应用时，用主机配置核对[应用清单](docs/apps.md)。缺少适用包或无法正常编译、安装的工具，
+   按规范停用并在[软件取舍](docs/apps.md#软件取舍)记录具体原因。交付前检查配置入口、源文件和文档链接。文档变更用
+   `update-docs` 核对。不要把凭据、完整私有配置或未脱敏的日志发给外部工具。
 
 ## 验证与交付
 
@@ -31,7 +37,11 @@ git ls-files -z '*.nix' | xargs -0 nixfmt --check
 nix eval --raw .#nixosConfigurations.maxwells-nixos.config.system.build.toplevel.drvPath
 ```
 
-- 私有 Airport 文件返回 `404` 时，采用[固定哈希文件的导入流程](docs/maintenance.md#私有配置下载失败)。验收其他模块时可以单独求值，并把私有输入阻塞记为整机检查未通过。
-- 在 `x86_64-linux` 上按 [维护手册](docs/maintenance.md#后续构建) 构建并运行 `nix flake check`。桌面变更优先验证关联的 `umbriel-config` 或 `noctalia-config`。存储与启动变更同时检查桌面和安装镜像。
-- `disko-layout` 的产物是磁盘操作脚本。验证只构建产物。运行磁盘脚本、重置状态或切换系统需任务明确授权。
+- 私有 Airport 文件返回 `404`
+  时，采用[固定哈希文件的导入流程](docs/maintenance.md#私有配置下载失败)。验收其他模块时可以单独求值，并把私有输入阻塞记为整机检查未通过。
+- 在 `x86_64-linux` 上按 [维护手册](docs/maintenance.md#后续构建) 构建并运行
+  `nix flake check`。桌面变更优先验证关联的 `umbriel-config` 或
+  `noctalia-config`。存储与启动变更同时检查桌面和安装镜像。
+- `disko-layout`
+  的产物是磁盘操作脚本。验证只构建产物。运行磁盘脚本、重置状态或切换系统需任务明确授权。
 - 交付时区分求值、构建、激活和实机运行的结果。未执行的检查说明平台、权限或依赖限制。

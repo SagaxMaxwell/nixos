@@ -4,12 +4,10 @@
 
 ## 待验证与限制
 
-  | 问题                  | 当前状态与复核                                                                                                                                                                                                                                         |
-  | ---                   | ---                                                                                                                                                                                                                                                    |
-  | Steam · 艾尔登法环    | 中文候选窗和大屏模式姓名框分别复测。                                                                                                                                                                                                                   |
-  | sing-box 私有配置     | 匿名构建读取私有配置可能返回 HTTP 404。需要时按[维护步骤](maintenance.md#私有配置下载失败)导入固定哈希的文件。                                                                                                                                         |
-  | NetBird · iPhone 出口 | iPhone 选 NixOS 为出口时，Safari 曾出现 DNS 查询失败。用当前 NetBird 和 sing-box 配置复测 DNS 与转发。                                                                                                                                                 |
-  | OpenGrep              | 复核上游源码 Flake，`opam-nix` 仍有 Git 依赖缺少固定提交，纯求值失败，当前安装固定哈希的官方 Linux 二进制。源码通过纯求值、构建和运行验证后再切换。[打包配置](../overlays.nix) · [OpenGrep v2.1.0](https://github.com/opengrep/opengrep/releases/tag/v2.1.0) |
+  | 问题               | 当前状态与复核                                                                                                 |
+  | ---                | ---                                                                                                            |
+  | Steam · 艾尔登法环 | 中文候选窗和大屏模式姓名框分别复测。                                                                           |
+  | sing-box 私有配置  | 匿名构建读取私有配置可能返回 HTTP 404。需要时按[维护步骤](maintenance.md#私有配置下载失败)导入固定哈希的文件。 |
 
 ## 图形会话启动
 
@@ -24,3 +22,17 @@
 移动根卷文件，实机复核挂载和状态保留。两次故障的因果关系仍未确认。[Bcachefs
 #1041](https://github.com/koverstreet/bcachefs-tools/issues/1041) · [PR
 #724](https://github.com/koverstreet/bcachefs-tools/pull/724)
+
+## Bcachefs 与 CachyOS 内核
+
+锁定的 CachyOS `latest` 为 7.4.0，当前 Nixpkgs 的 Bcachefs 1.39.7 外部模块 将
+7.4 及以上标记为 `broken`。桌面主机使用 Bcachefs
+根卷，求值时必须有受支持的内核模块。 单独停用 sing-box
+做诊断时，桌面整机求值停在此处。保留 CachyOS 7.4.0， 等待 Nixpkgs 中的 Bcachefs
+模块支持后再复测整机和 initrd。 安装镜像使用 6.18.68，求值已通过。
+
+## 上游维护状态
+
+- vkBasalt 仍用于 Vulkan 画面后处理。截至 2026-12-27，GitHub 仓库未归档，
+  最新发行版仍是 2023 年 7 月的 v0.3.2.10。维护状态待上游确认。
+  [发行记录](https://github.com/DadSchoorse/vkBasalt/releases/tag/v0.3.2.10)
