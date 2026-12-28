@@ -112,7 +112,7 @@ Term SC。
   | Nushell                      | 使用结构化数据和管道的 Shell                            |
   | Bash                         | 执行 Shell 脚本与交互命令                               |
   | Starship                     | 渲染跨 Shell 提示符                                     |
-  | devenv                       | 声明并进入开发环境                                      |
+  | devenv                       | 声明开发环境，启用 Nushell 自动激活，见[兼容说明][dev] |
   | Atuin                        | 检索与管理 Shell 历史                                   |
   | bottom                       | 在终端查看系统资源与进程                                |
   | zoxide                       | 按访问历史快速切换目录                                  |
@@ -373,3 +373,5 @@ PipeWire 原生图承载日常处理，SotF 用于离线校准。 [Systemwide
   filter-chain](https://docs.pipewire.org/page_module_filter_chain.html)
 
 上述音频图为后续接入方案。仓库当前启用的是基础 PipeWire 音频服务。
+
+[dev]: issues.md#devenv-的-nix-git-api-构建回归

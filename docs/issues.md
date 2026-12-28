@@ -25,10 +25,24 @@
 
 ## Bcachefs 与 CachyOS 内核
 
-此前的 Bcachefs 1.39.7 外部模块会阻塞 CachyOS 7.4.0 求值。当前锁定的 Bcachefs
-1.40.2 已能与 CachyOS 7.4.0 一起求值。在临时停用 sing-box 的诊断中，桌面整机求值
-已通过。原配置的整机求值仍依赖[私有 Airport 文件](maintenance.md#私有配置下载失败)。
-安装镜像使用 Linux 6.18.71。Bcachefs 模块构建、initrd 和根卷启动仍需在目标平台验证。
+Claw 的 CachyOS 7.3.9 开启了 CFI，但缺少内核 Rust 支持。Bcachefs 1.40.2
+编译时找不到 `rustc`，内核也缺少 Rust 所需的 kCFI 类型哈希。
+[共用内核配置](../system/cachyos.nix)已启用 Rust。7.4 之前的内核仍需由
+Bcachefs 构建自带的 Rust 实现。
+
+桌面 CachyOS 7.4.0 和安装镜像 Linux 6.18.71 均已求值确认
+`CONFIG_RUST=y`。在目标机复核模块编译、initrd 加载和根卷启动后关闭此项。
+
+## devenv 的 Nix Git API 构建回归
+
+主 Nixpkgs 的 devenv 2.4.0 依赖 `nix-fetchers` 2.35。使用 libgit2 2.0.0
+编译时，`git-utils.cc` 找不到 `git_status_list`、`git_status_foreach_ext` 等接口。
+[overlay](../overlays.nix) 暂时仅从 `nixpkgs-compat` 取 devenv，固定 Nixpkgs
+提交 `1e69be93f90631933f1b6cb823bc985c152d2575`，沿用 devenv 2.4.0 和
+libgit2 1.9.7。
+
+更新主 Nixpkgs 后，先移除 devenv 覆盖并在 x86_64-linux 验证 Home Manager
+构建和 Nushell 自动激活。通过后删除兼容输入、刷新锁文件并移除此记录。
 
 ## 上游维护状态
 

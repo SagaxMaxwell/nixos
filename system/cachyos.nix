@@ -35,6 +35,8 @@ pkgs.cachyosKernels.linux-cachyos-latest.override {
     PM = yes;
     PCIEASPM = yes;
 
+    # Bcachefs needs Rust-compatible type hashes when kCFI is enabled.
+    RUST = yes;
     CFI = yes;
 
     LRU_GEN = yes;

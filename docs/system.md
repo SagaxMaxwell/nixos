@@ -117,7 +117,9 @@ Umbriel 会话按进程的生命周期选择入口。
 使用 `x86_64-v4`、Clang/LLD、`-O2` 和 Distributed ThinLTO。
 [内核模块](../system/kernel.nix) · [CachyOS 打包配置](../system/cachyos.nix)
 
-锁定内核与 Bcachefs 根卷的验证状态见[问题记录](issues.md#bcachefs-与-cachyos-内核)。
+CachyOS 启用内核 Rust 和 CFI，安装镜像沿用 Nixpkgs 内核的 Rust 支持。
+Bcachefs 外部模块和工具跟随主 Nixpkgs，不单独固定版本。
+根卷验证状态见[问题记录](issues.md#bcachefs-与-cachyos-内核)。
 
 内核保留 IA32 兼容并安装 32 位图形库。少数程序依赖 32 位组件或本身是 32
 位应用，例如 Steam 启动程序。x32 ABI 关闭。
@@ -175,6 +177,7 @@ Manager。外部模块也在 `flake.nix` 接入。
   | 输入或来源                                    | 用途                                                                                                   |
   | --------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
   | `nix-cachyos-kernel`、`umbriel`               | 使用上游 overlays                                                                                      |
+  | `nixpkgs-compat`                              | 仅提供 [devenv 兼容包](issues.md#devenv-的-nix-git-api-构建回归)                                      |
   | `tribuchet`                                   | 提供上游 NixOS 模块和命令行工具                                                                        |
   | Steamix、Decky Store Proxy                    | Steamix 提供 Gaming Mode 和 Decky Loader，Decky Store Proxy 提供本机代理模块                           |
   | `llm-agents`、`mcp-servers-nix`、`multiverse` | 提供 `pi`、`agent-browser`、`gascity`、`kitesurf`、`chrome-devtools-mcp`、`mvs`                        |

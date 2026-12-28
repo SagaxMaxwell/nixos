@@ -1,6 +1,8 @@
 { inputs, system }:
 
 _: _: {
+  inherit (inputs.nixpkgs-compat.legacyPackages.${system}) devenv;
+
   inherit (inputs.llm-agents.packages.${system})
     gascity
     kitesurf
