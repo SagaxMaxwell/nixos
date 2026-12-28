@@ -6,29 +6,25 @@
 }:
 
 let
-  authenticatedServers = {
-    nia = {
-      url = "https://apigcp.trynia.ai/mcp";
-      token = "NIA_API_KEY";
-    };
-    github = {
-      url = "https://api.githubcopilot.com/mcp/";
-      token = "GITHUB_MCP_TOKEN";
-    };
-  };
-
-  authenticatedCommands = lib.mapAttrs (name: { url, token }: {
+  # Expose authenticated HTTP servers as stdio for all clients.
+  tokenProxy = name: tokenEnv: url: {
+    inherit tokenEnv;
     command = lib.getExe (
       pkgs.writeShellApplication {
         name = "mcp-${name}";
         runtimeInputs = [ pkgs.mcp-proxy ];
         text = ''
-          export API_ACCESS_TOKEN="''${${token}:?Set ${token} before launching the MCP client}"
+          export API_ACCESS_TOKEN="''${${tokenEnv}:?Set ${tokenEnv} before launching the MCP client}"
           exec mcp-proxy --transport streamablehttp ${lib.escapeShellArg url}
         '';
       }
     );
-  }) authenticatedServers;
+  };
+
+  authenticatedServers = {
+    nia = tokenProxy "nia" "NIA_API_KEY" "https://apigcp.trynia.ai/mcp";
+    github = tokenProxy "github" "GITHUB_MCP_TOKEN" "https://api.githubcopilot.com/mcp/";
+  };
 in
 {
   programs = {
@@ -38,13 +34,13 @@ in
         mcp-nixos.command = lib.getExe pkgs.mcp-nixos;
         parallel.url = "https://mcp.parallel.ai/mcp";
       }
-      // authenticatedCommands;
+      // lib.mapAttrs (_: server: { inherit (server) command; }) authenticatedServers;
     };
 
     codex.settings.mcp_servers = lib.mkIf config.programs.codex.enable (
-      lib.mapAttrs (name: { token, ... }: {
-        inherit (authenticatedCommands.${name}) command;
-        env_vars = [ token ];
+      lib.mapAttrs (_: server: {
+        inherit (server) command;
+        env_vars = [ server.tokenEnv ];
       }) authenticatedServers
     );
   };

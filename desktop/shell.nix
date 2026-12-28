@@ -1,26 +1,4 @@
-{ pkgs, ... }:
-
 {
-  environment.systemPackages = [
-    (pkgs.writeShellApplication {
-      name = "unlock-screen";
-      runtimeInputs = [
-        pkgs.coreutils
-        pkgs.systemd
-      ];
-      text = ''
-        session=$(loginctl show-user "$(id -u)" --property=Display --value)
-
-        if [[ -z "$session" ]] || [[ $(loginctl show-session "$session" --property=Type --value) != wayland ]]; then
-          printf '%s\n' 'No Wayland session found for the current user.' >&2
-          exit 1
-        fi
-
-        exec loginctl unlock-session "$session"
-      '';
-    })
-  ];
-
   programs.noctalia = {
     enable = true;
     recommendedServices.enable = true;

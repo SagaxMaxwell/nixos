@@ -7,9 +7,9 @@
 安装使用本仓库构建的 [Determinate Nix 安装镜像](#安装镜像)。使用 Disko、Bcachefs
 和 EYD，从 Live 直接安装完整系统。安装镜像关闭 NixOS 的 Btrfs 文件系统支持。
 
-开始分区前先确认目标系统能够求值。当前锁定组合的桌面配置受 [Bcachefs
-内核兼容性](issues.md#bcachefs-与-cachyos-内核)限制。安装镜像使用的内核
-以及镜像本身的求值结果见同一记录。
+开始分区前先确认目标系统能够求值。私有 Airport 文件下载受阻时，按
+[固定哈希的导入流程](#私有配置下载失败)准备文件。桌面内核和安装镜像的 Bcachefs
+验证状态见[问题记录](issues.md#bcachefs-与-cachyos-内核)。
 
 - **Live 控制台｜开启 SSH**。已经连上时跳过。
 
@@ -164,10 +164,25 @@
 修改公共配置时，与 Darwin 仓库中对应的文件逐项比较，并同步适用于两套系统的变更。
 两个仓库可以分别检出和求值。
 
-- 规范：`docs/nix-style.md`
+- 规范：`docs/nix-style.md` 的「编写配置」及共有工作规则
 - Agent
   与会话：`apps/agent-mcp.nix`、`apps/agent-skills.nix`、`apps/herdr.nix`、`apps/pi.nix`
 - 编辑器：`editor/fresh.nix`、`editor/mitos.nix`
+
+## Python 项目模板
+
+两个模板分别接入上游 uv2nix 与 pyproject.nix。进入准备初始化的 Python 项目目录，
+按项目的依赖来源选用一条命令。
+
+- 使用 `uv.lock` 锁定工作区依赖时，运行
+  `nix flake init -t "$HOME/Documents/nixos#python-uv"`。
+- 使用 `pyproject.toml` 描述依赖，并从 Nixpkgs 选取 Python 包时，运行
+  `nix flake init -t "$HOME/Documents/nixos#python-pyproject"`。
+
+这两条命令复制上游的示例文件，适合在空目录初始化。在已有项目里按需合并示例，
+保留项目原有依赖声明。项目用自己的 `flake.lock` 锁定依赖。
+[uv2nix 文档](https://pyproject-nix.github.io/uv2nix/) ·
+[pyproject.nix 文档](https://pyproject-nix.github.io/pyproject.nix/)
 
 ## 更新官方 Flatpak bundle
 
@@ -209,7 +224,26 @@ run0 install -m 0600 /persist/tribuchet/ca/local-worker.key /persist/tribuchet/w
 worker 通过 NetBird 连接 `https://maxwells-nixos:7437`，在 worker
 上将主机名解析到本机的 NetBird 地址。为每台 worker 单独签发证书，分发 CA
 证书及该 worker 自己的证书和私钥。常规 `nixos-rebuild` 沿用默认 Nix
-构建路径。[上游接入文档](https://github.com/Mic92/tribuchet/tree/bec60936beecddf39bb9a77894e0a23a3abd8eaf#workers)
+构建路径。[上游接入文档](https://github.com/Mic92/tribuchet#workers)
+
+保留 worker 的自动并发。省略 `agents` 和 `settings.max-jobs` 后，启动时按可用
+CPU 创建 agent，worker 按可用并行度接单。主机若预建 agent 账号，调整 CPU
+数量后同步核对账号覆盖范围。Nix 的 `max-jobs = auto` 按 CPU 决定本地并发，
+`cores = 0` 允许单个构建使用全部可用核心。不要把 `max-jobs` 设为 0，
+这会停用本地构建。`max-substitution-jobs` 只控制缓存下载并发。
+
+Nix daemon、hub、worker 和 agent 的 `TasksMax` 均为 `infinity`。
+不额外设置服务内存上限或 worker 单次构建内存上限。切换后可用
+`systemctl show nix-daemon tribuchet-hub tribuchet-worker tribuchet-agent@1 -p Id -p TasksMax -p MemoryMax -p MemoryHigh`
+核对。并发编译仍可能耗尽物理内存。
+
+构建停滞时，对照提交端 hub 的 `dispatching build` 和执行端 worker 的
+`build assigned` 任务 ID。若 worker 报 socket 拒绝连接，在执行端运行
+`journalctl -b -u tribuchet-agent@1.service -u tribuchet-agent@1.socket`，
+按日志中的编号替换 `1`。agent 启动前的 `install -d` 需要按名称设置目录属主和组。
+出现 `invalid user` 时用 `getent passwd tribuchet-agent-1` 和
+`getent group tribuchet-agent-1` 检查账号。若动态账号在此时无法解析，
+在主机模块预建同名系统用户和组。连续启动失败会触发 socket 限流，修复账号后再恢复 socket。
 
 ## 安装镜像
 
@@ -219,21 +253,6 @@ worker 通过 NetBird 连接 `https://maxwells-nixos:7437`，在 worker
 ```sh
 nix build path:.#installer
 ```
-
-## SSH 解锁桌面
-
-在连接端使用 OpenSSH 或 OxSSH，以已经登录桌面的同一账号连接 NixOS。将示例中的
-`<NixOS-IP>` 换成目标主机的地址，任选一个客户端。
-
-```sh
-ssh 'maxwell@<NixOS-IP>' /run/current-system/sw/bin/unlock-screen
-oxssh 'maxwell@<NixOS-IP>' /run/current-system/sw/bin/unlock-screen
-```
-
-[Noctalia 模块](../desktop/shell.nix)提供 `unlock-screen`。命令通过 logind
-选择该账号的 Wayland 图形会话，请求 Noctalia 解锁。 使用 SSH 和 logind
-的原有认证与权限。主机挂起时需先唤醒，图形会话需已登录。
-[loginctl](https://www.freedesktop.org/software/systemd/man/latest/loginctl.html)
 
 ## 排查
 

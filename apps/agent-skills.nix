@@ -2,26 +2,26 @@
 { config, lib, ... }:
 
 let
-  select =
+  selectSkills =
     root: paths:
-    lib.listToAttrs (
+    builtins.listToAttrs (
       map (
         path:
         let
           source = root + "/${path}";
         in
         assert lib.assertMsg (builtins.pathExists (source + "/SKILL.md")) "Missing SKILL.md at ${source}";
-        lib.nameValuePair (baseNameOf path) source
+        lib.nameValuePair (builtins.baseNameOf path) source
       ) paths
     );
 
-  compound = inputs.compound-engineering-skills + "/skills";
-  compoundPaths = lib.filter (name: builtins.pathExists (compound + "/${name}/SKILL.md")) (
-    builtins.attrNames (builtins.readDir compound)
+  compoundRoot = inputs.compound-engineering-skills + "/skills";
+  compoundSkills = builtins.filter (name: builtins.pathExists (compoundRoot + "/${name}/SKILL.md")) (
+    builtins.attrNames (builtins.readDir compoundRoot)
   );
 
   skills = lib.mergeAttrsList [
-    (select (inputs.kusold-skills + "/skills") [
+    (selectSkills (inputs.kusold-skills + "/skills") [
       "defuddle"
       "simplified-technical"
       "skill-writing"
@@ -35,9 +35,9 @@ let
       "software-development/architectural-decision-records"
       "software-development/jujutsu"
     ])
-    (select (inputs.agent-browser-skills + "/skills") [ "agent-browser" ])
-    (select compound compoundPaths)
-    (select (inputs.iuliandita-skills + "/skills") [
+    (selectSkills (inputs.agent-browser-skills + "/skills") [ "agent-browser" ])
+    (selectSkills compoundRoot compoundSkills)
+    (selectSkills (inputs.iuliandita-skills + "/skills") [
       "nixos"
       "shell-scripting"
       "code-review"
@@ -45,28 +45,17 @@ let
       "testing"
       "update-docs"
     ])
-    (select (inputs.anthropic-plugin-dev + "/plugins/plugin-dev/skills") [
-      "agent-development"
-      "plugin-structure"
-      "plugin-settings"
-      "skill-development"
-      "command-development"
-      "hook-development"
-      "mcp-integration"
-    ])
   ];
+
+  piSkillsDir = "${config.programs.pi-coding-agent.configDir}/skills";
 in
 {
   programs = {
     codex.skills = skills;
-    claude-code.skills = skills;
     antigravity-cli.skills = skills;
   };
 
   home.file = lib.mapAttrs' (
-    name: source:
-    lib.nameValuePair "${config.programs.pi-coding-agent.configDir}/skills/${name}" {
-      inherit source;
-    }
+    name: source: lib.nameValuePair "${piSkillsDir}/${name}" { inherit source; }
   ) skills;
 }

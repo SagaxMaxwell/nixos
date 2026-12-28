@@ -25,11 +25,10 @@
 
 ## Bcachefs 与 CachyOS 内核
 
-锁定的 CachyOS `latest` 为 7.4.0，当前 Nixpkgs 的 Bcachefs 1.39.7 外部模块 将
-7.4 及以上标记为 `broken`。桌面主机使用 Bcachefs
-根卷，求值时必须有受支持的内核模块。 单独停用 sing-box
-做诊断时，桌面整机求值停在此处。保留 CachyOS 7.4.0， 等待 Nixpkgs 中的 Bcachefs
-模块支持后再复测整机和 initrd。 安装镜像使用 6.18.68，求值已通过。
+此前的 Bcachefs 1.39.7 外部模块会阻塞 CachyOS 7.4.0 求值。当前锁定的 Bcachefs
+1.40.2 已能与 CachyOS 7.4.0 一起求值。在临时停用 sing-box 的诊断中，桌面整机求值
+已通过。原配置的整机求值仍依赖[私有 Airport 文件](maintenance.md#私有配置下载失败)。
+安装镜像使用 Linux 6.18.71。Bcachefs 模块构建、initrd 和根卷启动仍需在目标平台验证。
 
 ## 上游维护状态
 

@@ -117,8 +117,7 @@ Umbriel 会话按进程的生命周期选择入口。
 使用 `x86_64-v4`、Clang/LLD、`-O2` 和 Distributed ThinLTO。
 [内核模块](../system/kernel.nix) · [CachyOS 打包配置](../system/cachyos.nix)
 
-锁定内核与 Bcachefs
-根卷的构建限制见[问题记录](issues.md#bcachefs-与-cachyos-内核)。
+锁定内核与 Bcachefs 根卷的验证状态见[问题记录](issues.md#bcachefs-与-cachyos-内核)。
 
 内核保留 IA32 兼容并安装 32 位图形库。少数程序依赖 32 位组件或本身是 32
 位应用，例如 Steam 启动程序。x32 ABI 关闭。
@@ -167,14 +166,9 @@ NetBird 开启 DNS、IPv6、客户端和服务端路由，按需连接关闭。�
 Zen 打开。NixOS 模块生成只读的 `50-nixos.json`，服务启动前将它合并到 NetBird
 的可写运行配置中。
 
-### 远程解锁
-
-OpenSSH 登录后可用 Noctalia 的 logind 接口解锁同一账号已打开的 Wayland
-会话。操作见 [SSH 解锁桌面](maintenance.md#ssh-解锁桌面)。
-
 ## 软件来源
 
-软件包优先使用 nixpkgs 或上游 Flake。社区输入在 [`flake.nix`](../flake.nix)
+软件包来源按[NixOS 配置规范](nix-style.md#通用包来源)选择。外部 Flake 在 [`flake.nix`](../flake.nix)
 声明，由 [`flake.lock`](../flake.lock) 锁定，通过 overlay 提供给 NixOS 和 Home
 Manager。外部模块也在 `flake.nix` 接入。
 

@@ -22,6 +22,8 @@
       connect-timeout = 60;
       stalled-download-timeout = 300;
       keep-going = true;
+      max-jobs = "auto";
+      cores = 0;
       max-substitution-jobs = 32;
       substituters = lib.mkAfter [
         "https://cache.lantian.pub/lantian"
@@ -48,6 +50,8 @@
       dates = [ "weekly" ];
     };
   };
+
+  systemd.services.nix-daemon.serviceConfig.TasksMax = "infinity";
 
   nixpkgs.config = {
     allowUnfree = true;

@@ -24,11 +24,6 @@ in
       args = [ "--wsEndpoint=wss://kitesurf.dev/devtools/browser" ];
     };
 
-    claude-code = {
-      enable = true;
-      enableMcpIntegration = true;
-    };
-
     antigravity-cli = {
       enable = true;
       enableMcpIntegration = true;

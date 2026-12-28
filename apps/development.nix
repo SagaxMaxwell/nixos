@@ -4,6 +4,7 @@
   home.packages = [
     pkgs.tix
     pkgs.nixfmt
+    pkgs.nix-init
     pkgs.oxfmt
     pkgs.ruff
     pkgs.ty

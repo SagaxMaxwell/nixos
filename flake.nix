@@ -16,6 +16,15 @@
     };
     tribuchet.url = "git+https://github.com/Mic92/tribuchet";
     nix-flatpak.url = "github:gmodena/nix-flatpak";
+    uv2nix = {
+      url = "github:pyproject-nix/uv2nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.pyproject-nix.follows = "pyproject-nix";
+    };
+    pyproject-nix = {
+      url = "github:pyproject-nix/pyproject.nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     steamix = {
       url = "github:arunoruto/steamix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -102,10 +111,6 @@
     };
     iuliandita-skills = {
       url = "github:iuliandita/skills/1c2e6bb364a364fa2390aa9595a3677af197454c";
-      flake = false;
-    };
-    anthropic-plugin-dev = {
-      url = "github:anthropics/claude-plugins-official/c9308d8f85c0dd11919e9c9620743e5246980241";
       flake = false;
     };
     mpv-jumpskip-src = {
@@ -195,6 +200,11 @@
     in
     {
       formatter.${system} = nixpkgs.legacyPackages.${system}.nixfmt;
+
+      templates = {
+        python-uv = inputs.uv2nix.templates.hello-world;
+        python-pyproject = inputs.pyproject-nix.templates.pyproject;
+      };
 
       devShells.${system}.default =
         let

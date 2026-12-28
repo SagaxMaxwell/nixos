@@ -37,6 +37,10 @@ in
   };
 
   systemd.services = {
+    tribuchet-hub.serviceConfig.TasksMax = "infinity";
+    tribuchet-worker.serviceConfig.TasksMax = "infinity";
+    "tribuchet-agent@".serviceConfig.TasksMax = "infinity";
+
     tribuchet-hub.unitConfig.ConditionPathExists = [
       "${tlsDir}/ca.crt"
       "${tlsDir}/hub.crt"

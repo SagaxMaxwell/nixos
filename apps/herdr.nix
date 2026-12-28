@@ -10,15 +10,13 @@ let
   integrations = "${config.programs.herdr.package}/share/herdr/integrations";
   codexHook = "${integrations}/codex/herdr-agent-state.sh";
 
-  mkHerdrHook =
-    agent:
-    pkgs.writeShellApplication {
-      name = "herdr-${agent}-session";
-      runtimeInputs = [ pkgs.python3 ];
-      text = ''
-        exec ${lib.getExe pkgs.bash} "${integrations}/${agent}/herdr-agent-state.sh" session
-      '';
-    };
+  antigravityHook = pkgs.writeShellApplication {
+    name = "herdr-antigravity_cli-session";
+    runtimeInputs = [ pkgs.python3 ];
+    text = ''
+      exec ${lib.getExe pkgs.bash} "${integrations}/antigravity_cli/herdr-agent-state.sh" session
+    '';
+  };
 in
 {
   home.packages = [
@@ -41,7 +39,7 @@ in
         herdr.PreInvocation = [
           {
             type = "command";
-            command = lib.getExe (mkHerdrHook "antigravity_cli");
+            command = lib.getExe antigravityHook;
             timeout = 10;
           }
         ];
@@ -80,19 +78,6 @@ in
         experimental.pane_history = true;
       };
     };
-
-    claude-code.settings.hooks.SessionStart = [
-      {
-        matcher = "^(startup|resume|clear|compact|fork)$";
-        hooks = [
-          {
-            type = "command";
-            command = lib.getExe (mkHerdrHook "claude");
-            timeout = 10;
-          }
-        ];
-      }
-    ];
 
     codex = {
       settings.features.hooks = true;

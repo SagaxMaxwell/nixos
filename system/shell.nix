@@ -1,10 +1,7 @@
-{
-  pkgs,
-  ...
-}:
+{ config, ... }:
 
 {
   programs.nushell.enable = true;
-  users.defaultUserShell = pkgs.nushell;
-  environment.shells = [ pkgs.nushell ];
+  users.defaultUserShell = config.programs.nushell.package;
+  environment.shells = [ config.programs.nushell.package ];
 }
