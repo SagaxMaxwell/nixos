@@ -1,20 +1,13 @@
 {
   config,
   lib,
+  osConfig,
   pkgs,
   ...
 }:
 
 let
-  fontFallbacks = [
-    "Monaspace Neon Var"
-    "Cascadia Code NF"
-    "Maple Mono NF"
-    "Maple Mono NF CN"
-    "Recursive"
-    "Sarasa Mono SC"
-    "Sarasa Term SC"
-  ];
+  inherit (osConfig.fonts.fontconfig.defaultFonts) monospace;
 in
 {
   programs.zed-editor = {
@@ -35,54 +28,32 @@ in
 
       terminal = {
         shell.program = lib.getExe config.programs.nushell.package;
-        font_family = builtins.head fontFallbacks;
-        font_fallbacks = builtins.tail fontFallbacks;
+        font_family = builtins.head monospace;
+        font_fallbacks = builtins.tail monospace;
       };
 
-      # Apply alpha to outer surfaces.
+      # CC is 80% opacity in RGBA.
       theme_overrides =
         let
-          opacityToHex =
-            opacity:
-            builtins.floor (opacity * 255 + 0.5)
-            |> lib.toHexString
-            |> lib.toLower
-            |> lib.fixedWidthString 2 "0";
-
-          lightBackground = "#212830${opacityToHex 0.8}";
-          darkBackground = "#000000${opacityToHex 0.8}";
+          surfaces = background: {
+            inherit background;
+            "title_bar.background" = background;
+            "title_bar.inactive_background" = background;
+            "status_bar.background" = background;
+            "background.appearance" = "blurred";
+            "editor.background" = "#00000000";
+            "editor.gutter.background" = "#00000000";
+            "panel.background" = "#00000000";
+            "terminal.background" = "#00000000";
+            "toolbar.background" = "#00000000";
+            "tab_bar.background" = "#00000000";
+            "tab.active_background" = "#00000000";
+            "tab.inactive_background" = "#00000000";
+          };
         in
         {
-          "GitHub Dark Dimmed" = {
-            background = lightBackground;
-            "title_bar.background" = lightBackground;
-            "title_bar.inactive_background" = lightBackground;
-            "status_bar.background" = lightBackground;
-            "background.appearance" = "blurred";
-            "editor.background" = "#00000000";
-            "editor.gutter.background" = "#00000000";
-            "panel.background" = "#00000000";
-            "terminal.background" = "#00000000";
-            "toolbar.background" = "#00000000";
-            "tab_bar.background" = "#00000000";
-            "tab.active_background" = "#00000000";
-            "tab.inactive_background" = "#00000000";
-          };
-          "IR Black" = {
-            background = darkBackground;
-            "title_bar.background" = darkBackground;
-            "title_bar.inactive_background" = darkBackground;
-            "status_bar.background" = darkBackground;
-            "background.appearance" = "blurred";
-            "editor.background" = "#00000000";
-            "editor.gutter.background" = "#00000000";
-            "panel.background" = "#00000000";
-            "terminal.background" = "#00000000";
-            "toolbar.background" = "#00000000";
-            "tab_bar.background" = "#00000000";
-            "tab.active_background" = "#00000000";
-            "tab.inactive_background" = "#00000000";
-          };
+          "GitHub Dark Dimmed" = surfaces "#212830cc";
+          "IR Black" = surfaces "#000000cc";
         };
 
       auto_install_extensions = {

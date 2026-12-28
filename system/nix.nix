@@ -12,7 +12,6 @@
         "pipe-operators"
         "auto-allocate-uids"
         "cgroups"
-        "external-builders"
       ];
       use-xdg-base-directories = true;
       http3 = true;

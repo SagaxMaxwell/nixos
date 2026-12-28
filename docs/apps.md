@@ -102,8 +102,8 @@ Ghostty 和 Zed 的内置终端默认使用 Nushell。Ghostty 与 Zed 使用浅�
 Dimmed、深色 IR Black，背景不透明度为 0.8，开启背景模糊。Fresh 的 `terminal`
 主题跟随终端前景、背景和 ANSI 色板。
 
-Ghostty 和 Zed 各自声明终端字体回退顺序，当前均为 Monaspace Neon Var → Cascadia
-Code NF → Maple Mono NF → Maple Mono NF CN → Recursive → Sarasa Mono SC → Sarasa
+Ghostty 和 Zed 的终端共用[系统等宽字体列表](../system/fonts.nix)。当前顺序为
+Monaspace Neon Var → Cascadia Code NF → Maple Mono NF → Maple Mono NF CN → Recursive → Sarasa Mono SC → Sarasa
 Term SC。
 
   | 工具                         | 用途                                                    |
@@ -158,7 +158,7 @@ Term SC。
   | rustfmt                      | 格式化 Rust 代码                                        |
   | Tombi                        | 校验、补全和格式化 TOML                                 |
   | Impression                   | 将系统映像写入可移动磁盘                                |
-  | Ventoy                       | 制作可启动多个系统映像的 U 盘                           |
+  | Ventoy | 制作多映像启动盘。`1.1.18` 使用[单版本安装例外](../system/nix.nix)，升级时复核。 |
   | Python                       | 运行 Python 脚本                                        |
   | socat                        | 连接和转发套接字或其他数据流                            |
   | nvtop                        | 在终端查看 GPU 负载                                     |
@@ -214,6 +214,7 @@ Git，选择跳过。Wayland 会话通过 `wl-clipboard-rs` 的 `wl-copy`
   | Codex               | 编程 Agent。Home Manager 生成配置并启用 Herdr 会话钩子。                                                                                                  |
   | Antigravity CLI     | Google 的终端编程 Agent。首次运行 `agy` 按提示登录，`Ctrl+G` 调出 Mitos。 [CLI 设置](https://antigravity.google/docs/cli/using/)                          |
   | Pi                  | 可扩展的终端编程 Agent。使用 `system` 主题，默认为 OpenRouter 的 `openrouter/free`，通过 Bun 安装声明的 npm 扩展。账号凭据由用户管理。                    |
+  | Agent Browser | 由 `llm-agents` 提供命令行工具，供 Pi 的独立浏览器扩展调用。 |
   | Chrome DevTools MCP | 将浏览器调试接口提供给 Agent。当前用作 Kitesurf 桥接器。                                                                                                  |
   | Kitesurf            | 为 Agent 提供浏览器自动化。Codex、Antigravity CLI 和 Pi 共用 Home Manager 声明的 MCP 服务，Pi 由 MCP Adapter 读取 `~/.config/mcp/mcp.json`。 |
   | Vibex               | 上游 Flake 提供的 Agent 工作台。                                                                                                                          |
@@ -297,6 +298,7 @@ Codex 的配置显式将这两个环境变量分别传给对应代理。Parallel
   | Home Manager                 | 声明和管理用户应用与配置                                                                         |
   | Disko                        | 声明磁盘布局                                                                                     |
   | EYD                          | 开机按清单保留根卷文件，将其余内容移到 `/oldroot`。见 [根目录与持久化](system.md#根目录与持久化) |
+  | Tribuchet | 通过 Determinate Nix 的外部构建器分发 Linux 构建任务。见[部署与排查](maintenance.md#tribuchet) |
   | Determinate Nix、nix-ld      | 分别管理 Nix 软件环境和运行需要通用动态链接器的程序                                              |
 
 ### 功耗管理
@@ -325,7 +327,7 @@ RX 9070 XT 启用 AMD OverDrive，LACT 可读取和调整显卡功耗设置。Co
   | LAPSE                             | 上游未提供 Flake，锁定的 Nixpkgs 未收录，暂不安装。[上游](https://github.com/Schwponaco-org/lapse)                                                                                                                                                                                       |
   | OpenGrep                          | 锁定的 Nixpkgs 未收录。官方 `v2.2.0` Flake 在 Apple Silicon 上求值失败。OPAM 引用了未固定提交的 Git 依赖，且锁定的 OPAM 源缺少所需的 `ocaml-base-compiler.5.5.1`，使用 `--impure` 仍无法完成依赖解算。暂不安装。[官方 Flake](https://github.com/opengrep/opengrep/blob/v2.2.0/flake.nix) |
   | Sidelight                         | 目前没有可用的 Flake，暂不安装。                                                                                                                                                                                                                                                         |
-  | nix-grpc-store / Tribuchet        | nix-grpc-store 是对现有 Nix 架构的现代化升级。Tribuchet 探索下一代构建架构，当前选用。见 [部署步骤](maintenance.md#tribuchet)。                                                                                                                                                          |
+  | nix-grpc-store                    | 当前采用 Tribuchet 分发构建任务，未部署额外的 store 服务。                                                                                                                                                          |
   | Snix / Determinate Nix            | 使用 Determinate Nix 管理 Nix CLI 和 daemon。Snix 仍在开发，暂不能接管 Flake 构建、系统切换和 daemon。 [Snix 项目状态](https://snix.dev/about/)                                                                                                                                          |
   | Watt / system76-power             | 当前用 system76-power。Watt 提供 Noctalia 所需 D-Bus 接口的 PR 仍待合入。 [Watt PR #138](https://github.com/NotAShelf/watt/pull/138)                                                                                                                                                     |
   | EYD、Preservation                 | 采用 EYD 的原生 initrd 模块自动清理 Bcachefs 根目录。Preservation 管理指定路径的持久化，自动清理根卷需要另配重置机制                                                                                                                                                                     |
@@ -353,8 +355,9 @@ RX 9070 XT 启用 AMD OverDrive，LACT 可读取和调整显卡功耗设置。Co
 SotF Systemwide v0.7.23 已发布 Linux x86_64 和 ARM64 版本。x86_64 归档包含
 `10-sotf-virtual-sink.conf`、`sotf-daemon` 和 systemd 用户服务。选择 **SotF
 Virtual** 作为输出后，daemon 通过 PipeWire 读取该 sink 的 monitor，应用 SotF
-插件图，再送到物理设备。目标主机上的延迟、设备切换和恢复行为仍待验证。 目前选用
-PipeWire 原生图承载日常处理，SotF 用于离线校准。 [Systemwide
+插件图，再送到物理设备。目标主机上的延迟、设备切换和恢复行为仍待验证。
+[当前音频模块](../system/audio.nix)仅启用基础 PipeWire 服务、ALSA、PulseAudio 兼容层和 rtkit。
+以下为待验证的校准与处理方案。 [Systemwide
 发布](https://github.com/pierreaubert/sotf-systemwide/releases/tag/v0.7.23) ·
 [Linux
 后端说明](https://github.com/pierreaubert/sotf-systemwide/tree/v0.7.23#platform-support)
@@ -372,7 +375,5 @@ PipeWire 原生图承载日常处理，SotF 用于离线校准。 [Systemwide
   CLI](https://github.com/pierreaubert/sotf/blob/v0.7.23/site/src/content/docs/guides/roomeq-cli.md#export-formats)
   · [PipeWire
   filter-chain](https://docs.pipewire.org/page_module_filter_chain.html)
-
-上述音频图为后续接入方案。仓库当前启用的是基础 PipeWire 音频服务。
 
 [dev]: issues.md#devenv-的-nix-git-api-构建回归

@@ -23,15 +23,21 @@
 #1041](https://github.com/koverstreet/bcachefs-tools/issues/1041) · [PR
 #724](https://github.com/koverstreet/bcachefs-tools/pull/724)
 
-## Bcachefs 与 CachyOS 内核
+## pahole 1.32 与 Rust 模块的 BTF 生成
 
-Claw 的 CachyOS 7.3.9 开启了 CFI，但缺少内核 Rust 支持。Bcachefs 1.40.2
-编译时找不到 `rustc`，内核也缺少 Rust 所需的 kCFI 类型哈希。
-[共用内核配置](../system/cachyos.nix)已启用 Rust。7.4 之前的内核仍需由
-Bcachefs 构建自带的 Rust 实现。
+Claw 的 CachyOS 7.3.9 先后在 `rnull_mod.ko` 和 `rcpufreq_dt.ko` 上报错，
+`resolve_btfids` 找不到 `.BTF.1`。Clang LTO 合并编译单元时，原版 pahole 1.32
+可能因首个单元是 Rust 而过滤整组调试信息，连同应保留的 C 类型一起丢弃。
+参见 [nix-cachyos-kernel #115](https://github.com/xddxdd/nix-cachyos-kernel/issues/115)。
 
-桌面 CachyOS 7.4.0 和安装镜像 Linux 6.18.71 均已求值确认
-`CONFIG_RUST=y`。在目标机复核模块编译、initrd 加载和根卷启动后关闭此项。
+[内核配置](../system/cachyos.nix)仅对 CachyOS 工具链中的 pahole 1.32 应用
+[CachyOS 的 0002、0003 补丁](https://github.com/CachyOS/CachyOS-PKGBUILDS/tree/59206964dfd738385e689716ac7da1f0ee75a336/pahole)，
+修复合并单元的语言选择和跨单元类型引用。保留 Rust、Distributed ThinLTO、
+CFI 和模块 BTF，两个驱动均按模块启用。
+
+Claw 的混合语言最小样本和两项补丁回归测试已通过，完整内核仍待构建。
+升级 pahole 后不会自动沿用这两份补丁。待锁定版本包含等效修复，移除临时覆盖，
+确认两个模块都能生成 BTF、Bcachefs 能加载且根卷正常启动后关闭此项。
 
 ## Nixpkgs 兼容包
 

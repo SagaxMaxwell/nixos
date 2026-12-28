@@ -158,7 +158,6 @@
           inputs.decky-store-proxy.nixosModules.default
           {
             nixpkgs.overlays = [
-              inputs.nix-cachyos-kernel.overlays.pinned
               inputs.umbriel.overlays.default
               inputs.steamix.overlays.default
               (import ./overlays.nix { inherit inputs system; })

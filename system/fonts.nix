@@ -1,7 +1,6 @@
 { lib, pkgs, ... }:
 
 let
-
   # Use the standard font installer.
   mkFont =
     {
@@ -266,8 +265,8 @@ in
         math.prefer = [ "STIX Two Math" ];
 
         # Preserve CJK fallback for explicit application fonts.
-        "Roboto Flex".accept = builtins.tail sans;
-        "Amstelvar Roman".accept = builtins.tail serif;
+        ${builtins.head sans}.accept = builtins.tail sans;
+        ${builtins.head serif}.accept = builtins.tail serif;
         ${builtins.head mono}.accept = builtins.tail mono;
       };
 

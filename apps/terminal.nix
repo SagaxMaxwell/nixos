@@ -1,21 +1,11 @@
 {
   config,
   lib,
+  osConfig,
   pkgs,
   ...
 }:
 
-let
-  fontFallbacks = [
-    "Monaspace Neon Var"
-    "Cascadia Code NF"
-    "Maple Mono NF"
-    "Maple Mono NF CN"
-    "Recursive"
-    "Sarasa Mono SC"
-    "Sarasa Term SC"
-  ];
-in
 {
   home.packages = [
     pkgs.cleansys
@@ -73,7 +63,7 @@ in
       enable = true;
       settings = {
         command = lib.getExe config.programs.nushell.package;
-        font-family = fontFallbacks;
+        font-family = osConfig.fonts.fontconfig.defaultFonts.monospace;
         theme = "light:GitHub Dark Dimmed,dark:IR Black";
         background-opacity = 0.8;
         background-opacity-cells = true;

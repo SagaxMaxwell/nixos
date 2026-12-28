@@ -8,8 +8,7 @@
 和 EYD，从 Live 直接安装完整系统。安装镜像关闭 NixOS 的 Btrfs 文件系统支持。
 
 开始分区前先确认目标系统能够求值。私有 Airport 文件下载受阻时，按
-[固定哈希的导入流程](#私有配置下载失败)准备文件。桌面内核和安装镜像的 Bcachefs
-验证状态见[问题记录](issues.md#bcachefs-与-cachyos-内核)。
+[固定哈希的导入流程](#私有配置下载失败)准备文件。
 
 - **Live 控制台｜开启 SSH**。已经连上时跳过。
 
@@ -149,7 +148,7 @@
 
 - **Flake 文件范围**。日常从 Git 工作区使用 `.#`，新增模块先用
   `git add --intent-to-add <文件>` 让 Flake 识别。使用 `path:.#…`
-  时会读取整个目录， 先确认目录内没有明文凭据或私有配置。
+  时会读取整个目录，先确认目录内没有明文凭据或私有配置。
 
 - **配置检查**。用 `nix flake check --no-build` 求值。在 `x86_64-linux` 上运行
   `nix flake check` 构建检查产物，包括 Disko 布局和 Umbriel、Noctalia 配置。
@@ -158,6 +157,28 @@
 - **首次切换备份**。首次切换时，Home Manager 把冲突的本地文件备份为
   `*.hm-backup`。仅存在于备份里的设置需要按需补入 Nix。此仓库启用了
   `overwriteBackup`，同名旧备份会被覆盖。
+
+## 内核更新
+
+在本仓库根目录，更新前后各执行一次以下求值。只更新 CachyOS 时运行
+`nix flake update nix-cachyos-kernel`，再用 `git diff -- flake.lock` 核对变更。
+Bcachefs 跟随主 `nixpkgs`，更新它时也要检查安装镜像。
+
+```sh
+nix eval --json .#nixosConfigurations.maxwells-nixos.config.boot.kernelPackages.kernel \
+  --apply 'k: {
+    inherit (k) version drvPath;
+    inherit (k.config) CONFIG_RUST;
+    pahole = map (p: p.drvPath) (builtins.filter (p: (p.pname or "") == "pahole") k.moduleBuildDependencies);
+  }'
+nix eval --raw .#nixosConfigurations.maxwells-nixos.config.system.build.toplevel.drvPath
+nix eval --raw .#nixosConfigurations.bcachefs-installer.config.system.build.isoImage.drvPath
+```
+
+内核 `drvPath` 变化时，即使版本号相同，也要重新核对工具链和缓存。
+核对 [pahole 临时修复](issues.md#pahole-132-与-rust-模块的-btf-生成)时看内核依赖，
+系统 PATH 中的 `pahole` 可能来自其他包集。求值通过只能确认依赖可解析，
+模块 BTF 生成和 Bcachefs 启动仍需分别构建和实机验证。
 
 ## 检查公共配置
 
@@ -189,21 +210,21 @@
 Kitab Reader、ibisOffice 和 Flectar Mail 的官方 x86_64 bundle 文件名含版本号。
 在 `flake.nix` 手工换成新附件地址并保留 `file+` 前缀，再运行
 `nix flake update <输入名>`，刷新 `kitab-bundle`、`ibis-office-bundle` 或
-`flectar-mail-bundle`。 Nix 将内容哈希写入 `flake.lock`。
+`flectar-mail-bundle`。Nix 将内容哈希写入 `flake.lock`。
 
 ## 更新 sing-box 配置
 
 [sing-box 模块](../system/sing-box.nix) 同时固定 `airport-linux.json`
 的提交和文件哈希。更新时选定已验收的仓库提交，把实际文件的哈希一并填入模块。下载和计算哈希见
 [私有配置下载失败](#私有配置下载失败)。切换前用目标主机实际的 sing-box
-核心校验， 即使 JSON 通过了其 `$schema` 对应版本的检查。
+核心校验，即使 JSON 通过了其 `$schema` 对应版本的检查。
 
 配置版本与 sing-box 内核分别更新。构建后在目标主机复核 TUN、DNS 和
 HTTPS，再确认实际需要的代理或 API 监听。
 
 ## Tribuchet
 
-首次部署时，在上述系统构建完成后、切换前生成 mTLS 凭据。CA
+首次部署时，在[系统构建](#后续构建)完成后、切换前用 Bash 生成 mTLS 凭据。CA
 私钥和工作节点私钥只保存在 `/persist/tribuchet`，已有凭据时跳过初始化。
 
 ```sh
@@ -225,6 +246,15 @@ worker 通过 NetBird 连接 `https://maxwells-nixos:7437`，在 worker
 上将主机名解析到本机的 NetBird 地址。为每台 worker 单独签发证书，分发 CA
 证书及该 worker 自己的证书和私钥。常规 `nixos-rebuild` 沿用默认 Nix
 构建路径。[上游接入文档](https://github.com/Mic92/tribuchet#workers)
+
+首次部署时若当前系统尚未配置外部构建器，直接按[后续构建](#后续构建)操作。
+若当前系统已经接入 Tribuchet，但 hub 或 worker 故障阻塞修复，可以临时在本机构建。
+
+```sh
+run0 nixos-rebuild build --flake .#maxwells-nixos --option external-builders '[]'
+```
+
+该选项只对本次命令生效，仍可使用二进制缓存。切换前按下文核对服务日志。
 
 保留 worker 的自动并发。省略 `agents` 和 `settings.max-jobs` 后，启动时按可用
 CPU 创建 agent，worker 按可用并行度接单。主机若预建 agent 账号，调整 CPU
@@ -291,7 +321,7 @@ nix build path:.#installer
 ### 私有配置下载失败
 
 Nix 求值会读取锁定的私有 JSON。登录 `gh` 后可用它单独下载文件。Nix
-自己的下载请求 仍可能返回 `404`。下列步骤将匹配哈希的文件导入当前主机的 Nix
+自己的下载请求仍可能返回 `404`。下列步骤将匹配哈希的文件导入当前主机的 Nix
 store。
 
 - 在报错的机器上用 Bash 下载锁定的 `airport-linux.json`。缺少 `gh` 时运行

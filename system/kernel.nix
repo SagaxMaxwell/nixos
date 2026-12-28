@@ -1,15 +1,25 @@
-{ lib, pkgs, ... }:
+{
+  inputs,
+  lib,
+  pkgs,
+  ...
+}:
 
 let
   inherit (lib.kernel) yes;
 
-  kernel = (import ./cachyos.nix { inherit lib pkgs; }).override (previous: {
-    processorOpt = "x86_64-v4";
-    structuredExtraConfig = previous.structuredExtraConfig // {
-      X86_AMD_PSTATE = yes;
-      AMD_3D_VCACHE = yes;
-    };
-  });
+  kernel =
+    (import ./cachyos.nix {
+      inherit lib pkgs;
+      cachyos = inputs.nix-cachyos-kernel;
+    }).override
+      (previous: {
+        processorOpt = "x86_64-v4";
+        structuredExtraConfig = previous.structuredExtraConfig // {
+          X86_AMD_PSTATE = yes;
+          AMD_3D_VCACHE = yes;
+        };
+      });
 in
 {
   boot = {

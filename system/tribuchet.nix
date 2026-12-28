@@ -9,7 +9,6 @@ let
   hub = config.services.tribuchet-hub;
   worker = config.services.tribuchet-worker;
   tlsDir = "${hub.configDir}/ca";
-  workerKey = "${hub.configDir}/worker.key";
 in
 {
   environment.systemPackages = [ pkgs.tribuchet ];
@@ -27,7 +26,7 @@ in
 
     tribuchet-worker = {
       enable = true;
-      keyFile = workerKey;
+      keyFile = "${hub.configDir}/worker.key";
       settings = {
         hub = lib.mkDefault "https://${config.networking.hostName}:${toString hub.port}";
         ca-cert = lib.mkDefault "${hub.configDir}/ca.crt";
@@ -48,8 +47,8 @@ in
     ];
     tribuchet-worker.unitConfig.ConditionPathExists = [
       worker.settings.ca-cert
-      "${hub.configDir}/worker.crt"
-      workerKey
+      worker.settings.cert
+      worker.keyFile
     ];
   };
 }

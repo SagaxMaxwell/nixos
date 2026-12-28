@@ -21,15 +21,19 @@ Antigravity CLI 通过 Home Manager 将 Mitos 和共享 MCP 设置合并到可�
   | 范围         | 当前配置                                                                                                                                                                                                        |
   | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
   | 主机名称     | 显示名称为 `Maxwell's NixOS`，网络主机名为 `maxwells-nixos`                                                                                                                                                     |
-  | Nix          | 桌面和安装镜像使用 Determinate Nix。桌面启用管道运算符、自动分配构建 UID、cgroups、nix-ld、XDG 基础目录和 HTTP/2、HTTP/3。下载与并发参数见 [Nix 模块](../system/nix.nix)                                        |
-  | Store 与缓存 | 每周清理超过 30 天的旧内容，随机延迟最多 1 小时，每周优化 store。Nix daemon 通过 `system/nix.nix` 配置 Lantian、nix-community 和 Numtide 缓存并校验签名                                                         |
+  | Nix          | 桌面和安装镜像使用 Determinate Nix。桌面启用管道运算符、nix-ld、XDG 基础目录和 HTTP/2、HTTP/3。下载与并发参数见 [Nix 模块](../system/nix.nix)                                        |
+  | Store 与缓存 | 每周删除超过 30 天的旧代际并回收无引用的路径，随机延迟最多 1 小时，每周优化 store。Nix daemon 通过 `system/nix.nix` 配置 Lantian、nix-community 和 Numtide 缓存并校验签名                                                         |
   | 启动         | [CachyOS 内核](#内核)，`systemd-boot` 保留最多 10 代，开机清理临时目录                                                                                                                                          |
   | 磁盘         | 本机数据分区统一使用 Bcachefs，四个系统挂载点使用子卷，采用 `zstd:1`，每月 scrub。桌面与安装镜像均关闭 Btrfs 文件系统支持。UEFI 启动分区为 FAT32                                                                |
   | 内存         | [内存模块](../system/memory.nix)启用 zram 和 systemd-oomd，沿用 nixpkgs 的 50% 内存和 `zstd` 默认值                                                                                                             |
   | 启动压缩     | 系统和安装镜像的 initrd 使用 nixpkgs 默认 Zstd，安装镜像的 SquashFS 使用默认 Zstd 19 级                                                                                                                         |
   | 系统服务     | PipeWire、GVFS、GNOME Keyring、fwupd、rtkit、nftables 和 run0。fwupd 随原生定时器刷新固件数据库。journald 持久化，最多 1 GiB，保留 30 天                                                                        |
-  | 输入法与字体 | Fcitx5 + Rime Ice。词库更新后若未生效，在 Fcitx5 中选择「重新部署」。[`system/fonts.nix`](../system/fonts.nix) 管理字体、回退和 Fontconfig。Google Sans Flex 来自 nixpkgs，自建字体按提交或发行版取源并校验哈希 |
+  | 输入法与字体 | Fcitx5 + Rime Ice。词库更新后若未生效，在 Fcitx5 中选择「重新部署」。[`system/fonts.nix`](../system/fonts.nix) 管理字体、回退和 Fontconfig。Google Sans Flex 来自 nixpkgs，额外字体按文件或发行归档取源并校验哈希 |
   | 硬件与虚拟化 | 使用 AMDGPU initrd/OpenCL 和 `ddcutil`，启用 HyperColor、libva-utils、Mesa demos、nvtop、pciutils 和 Vulkan 工具。Podman、containerd、buildkit、cloud-hypervisor 和 gVisor                                      |
+
+桌面的 `sudo` 命令由 [run0 的兼容入口](../system/users.nix)提供。
+`auto-allocate-uids` 和 `cgroups` 仅列入 Nix 实验特性，本仓库未显式开启
+`auto-allocate-uids` 和 `use-cgroups` 两项运行设置。
 
 CPU 功耗策略由 system76-power 管理，GPU 功耗由 LACT 管理，机箱和 CPU 散热风扇由
 CoolerControl 管理。工具适用范围见 [应用清单](apps.md#功耗管理)。
@@ -53,12 +57,8 @@ CoolerControl 管理。工具适用范围见 [应用清单](apps.md#功耗管理
 
 ### Umbriel 与 Noctalia
 
-Umbriel 使用 Wayland，并统一管理会话自启动。桌面应用和托盘写进
-`general.autostart`，由 Umbriel 发布显示变量并上报就绪后拉起，XDG
-自启动生成器已关闭。需要重启策略或就绪通知的会话服务（Noctalia、Ringboard
-监听器、HyperColor）写成用户服务，绑定 `umbriel-session.target`。Ringboard
-服务端随 systemd 用户的 `default.target`
-启动。分类规则见[会话启动](#会话启动)，故障与复核方法见[图形会话启动](issues.md#图形会话启动)。
+Umbriel 提供 Wayland 会话，Noctalia 提供桌面面板和锁屏。
+启动顺序见[会话启动](#会话启动)，故障与复核方法见[图形会话启动](issues.md#图形会话启动)。
 
   | 项目         | 设置                                                                                                                                                                                          |
   | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -86,7 +86,9 @@ Wallpaper 支持 MOV、MP4、MKV、WebM 和 GIF。
 
 ### 会话启动
 
-Umbriel 会话按进程的生命周期选择入口。
+Umbriel 会话按进程的生命周期选择入口。Ghostty、Zen、Fcitx5、Steam 和 NetBird
+托盘随桌面启动。Noctalia、Ringboard 监听器和 HyperColor 随会话目标启动，
+Ringboard 服务端随用户的 `default.target` 启动。
 
   | 类别           | 入口                                                   |
   | ---            | ---                                                    |
@@ -117,9 +119,10 @@ Umbriel 会话按进程的生命周期选择入口。
 使用 `x86_64-v4`、Clang/LLD、`-O2` 和 Distributed ThinLTO。
 [内核模块](../system/kernel.nix) · [CachyOS 打包配置](../system/cachyos.nix)
 
-CachyOS 启用内核 Rust 和 CFI，安装镜像沿用 Nixpkgs 内核的 Rust 支持。
+桌面使用 `nix-cachyos-kernel` 的 `linux-cachyos-latest`，启用 Rust 和 CFI。
+`latest` 取自 `flake.lock` 锁定的上游提交，更新方法见[内核更新](maintenance.md#内核更新)。
+安装镜像沿用 Nixpkgs 内核的 Rust 支持。
 Bcachefs 外部模块和工具跟随主 Nixpkgs，不单独固定版本。
-根卷验证状态见[问题记录](issues.md#bcachefs-与-cachyos-内核)。
 
 内核保留 IA32 兼容并安装 32 位图形库。少数程序依赖 32 位组件或本身是 32
 位应用，例如 Steam 启动程序。x32 ABI 关闭。
@@ -132,15 +135,16 @@ Bcachefs 外部模块和工具跟随主 Nixpkgs，不单独固定版本。
   | I/O 与网络 | NVMe 整盘采用 `none`，Btrfs 在桌面内核中禁用。网络启用 BBRv3、FQ 和 MPTCP                                                                               |
   | 安全       | 启用 KCFI，初始化 Lockdown、Landlock 和 BPF LSM。FineIBT 与 Shadow Stack 取决于 CPU 能力，Secure Boot 仍需签名和密钥注册                                |
 
-锁定工具链的 pahole 1.32 缺少 Rust 与 LTO 共用所需的 BTF 支持，因此当前关闭 Rust
-for Linux。Propeller 暂无 Flake 原生入口，AutoFDO 需要匹配的采样文件。
+内核与模块均启用 BTF。CachyOS 内核使用独立的工具链覆盖，见
+[pahole 临时修复](issues.md#pahole-132-与-rust-模块的-btf-生成)。
+Propeller 暂无 Flake 原生入口，AutoFDO 需要匹配的采样文件。
 
 ### CPU 与设备电源
 
 - 启用 AMD 微码和 AMD P-State Active（CPPC、EPP、Preferred Core）。编译支持
   CPUFreq、CPUIdle、ACPI Idle 和 AMD 3D V-Cache Optimizer。X3D 驱动依赖固件，CCD
   调度由 `scx_lavd` 决定。CPU 能耗由支持 AMD 的 `intel_rapl_msr` 提供。 [RAPL
-  驱动源码](https://github.com/CachyOS/linux/blob/cachyos-7.3.8-1/drivers/powercap/intel_rapl_msr.c)
+  驱动源码](https://github.com/torvalds/linux/blob/master/drivers/powercap/intel_rapl_msr.c)
 - PCIe ASPM 使用 `powersupersave`，NVMe APST 延迟上限为 100 ms，USB
   自动挂起延时为 2 秒。AMDGPU DPM 已声明启用，Runtime PM 和 D3
   由各设备驱动管理。
@@ -176,7 +180,8 @@ Manager。外部模块也在 `flake.nix` 接入。
 
   | 输入或来源                                    | 用途                                                                                                   |
   | --------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-  | `nix-cachyos-kernel`、`umbriel`               | 使用上游 overlays                                                                                      |
+  | `nix-cachyos-kernel` | [内核专用包集](../system/cachyos.nix)使用该输入自己的 Nixpkgs 和上游 overlay |
+  | `umbriel`、`steamix` | 主系统使用上游 overlay |
   | `nixpkgs-compat`                              | 提供 [devenv 和 MCP-NixOS 兼容包](issues.md#nixpkgs-兼容包)                                            |
   | `tribuchet`                                   | 提供上游 NixOS 模块和命令行工具                                                                        |
   | Steamix、Decky Store Proxy                    | Steamix 提供 Gaming Mode 和 Decky Loader，Decky Store Proxy 提供本机代理模块                           |
@@ -187,7 +192,5 @@ Manager。外部模块也在 `flake.nix` 接入。
   | Flake 锁定的上游源码                          | JumpSkip 和 ArtCNN                                                                                     |
   | nix-flatpak                                   | 安装 Kitab Reader、ibisOffice 和 Flectar Mail 的官方 x86_64 bundle                                     |
 
-Flatpak 配置了 Flathub Stable、Flathub Beta 和 GNOME
-Nightly，每周自动更新并清理闲置运行时。
-
-更新官方 Flatpak bundle 见[维护手册](maintenance.md#更新官方-flatpak-bundle)。
+Flatpak 配置了 Flathub Stable、Flathub Beta 和 GNOME Nightly，启用每周自动更新和
+闲置运行时清理。三个官方 bundle 的版本由 Flake 输入固定，按[维护手册](maintenance.md#更新官方-flatpak-bundle)手动更新。
