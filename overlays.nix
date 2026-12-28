@@ -1,7 +1,7 @@
 { inputs, system }:
 
 _: _: {
-  inherit (inputs.nixpkgs-compat.legacyPackages.${system}) devenv;
+  inherit (inputs.nixpkgs-compat.legacyPackages.${system}) devenv mcp-nixos;
 
   inherit (inputs.llm-agents.packages.${system})
     gascity

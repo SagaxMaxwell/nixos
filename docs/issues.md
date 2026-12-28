@@ -33,16 +33,24 @@ Bcachefs 构建自带的 Rust 实现。
 桌面 CachyOS 7.4.0 和安装镜像 Linux 6.18.71 均已求值确认
 `CONFIG_RUST=y`。在目标机复核模块编译、initrd 加载和根卷启动后关闭此项。
 
-## devenv 的 Nix Git API 构建回归
+## Nixpkgs 兼容包
+
+[overlay](../overlays.nix) 从 `nixpkgs-compat` 取 devenv 和 MCP-NixOS，
+共用提交 `1e69be93f90631933f1b6cb823bc985c152d2575`。更新主 Nixpkgs 后，
+逐项移除覆盖并在 x86_64-linux 验证。最后一项通过后删除兼容输入并刷新锁文件。
+
+### devenv 的 Nix Git API 构建回归
 
 主 Nixpkgs 的 devenv 2.4.0 依赖 `nix-fetchers` 2.35。使用 libgit2 2.0.0
 编译时，`git-utils.cc` 找不到 `git_status_list`、`git_status_foreach_ext` 等接口。
-[overlay](../overlays.nix) 暂时仅从 `nixpkgs-compat` 取 devenv，固定 Nixpkgs
-提交 `1e69be93f90631933f1b6cb823bc985c152d2575`，沿用 devenv 2.4.0 和
-libgit2 1.9.7。
+兼容包沿用 devenv 2.4.0 和 libgit2 1.9.7。复核 Home Manager 构建和 Nushell 自动激活。
 
-更新主 Nixpkgs 后，先移除 devenv 覆盖并在 x86_64-linux 验证 Home Manager
-构建和 Nushell 自动激活。通过后删除兼容输入、刷新锁文件并移除此记录。
+### MCP-NixOS 的 FastMCP 测试失败
+
+MCP Python SDK 1.30.0 的 OAuth 客户端数据新增 `issuer` 字段。FastMCP 3.4.7
+的 `test_storage_data_structure` 快照缺少 `issuer: None`，导致 MCP-NixOS
+及引用它的客户端配置构建失败。兼容包保留 MCP-NixOS 3.0.2 和 FastMCP 3.4.7，
+使用 SDK 1.29.0。复核主源的 FastMCP 测试、MCP-NixOS 构建和客户端工具发现。
 
 ## 上游维护状态
 

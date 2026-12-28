@@ -243,7 +243,8 @@ kusold、Agent Browser、Compound Engineering 和 iuliandita。
 Compound Engineering 的目录按 `SKILL.md` 发现，其余来源显式选择。
 
 [MCP 模块](../apps/agent-mcp.nix) 通过 `programs.mcp.servers` 声明
-Nia、MCP-NixOS、Parallel 和 GitHub MCP Server。Nia 和 GitHub 使用 stdio 代理，
+Nia、[MCP-NixOS](issues.md#mcp-nixos-的-fastmcp-测试失败)、Parallel 和 GitHub MCP Server。
+Nia 和 GitHub 使用 stdio 代理，
 从客户端启动环境分别读取 `NIA_API_KEY` 和 `GITHUB_MCP_TOKEN`。
 Codex 的配置显式将这两个环境变量分别传给对应代理。Parallel 可以匿名连接。
 

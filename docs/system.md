@@ -177,7 +177,7 @@ Manager。外部模块也在 `flake.nix` 接入。
   | 输入或来源                                    | 用途                                                                                                   |
   | --------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
   | `nix-cachyos-kernel`、`umbriel`               | 使用上游 overlays                                                                                      |
-  | `nixpkgs-compat`                              | 仅提供 [devenv 兼容包](issues.md#devenv-的-nix-git-api-构建回归)                                      |
+  | `nixpkgs-compat`                              | 提供 [devenv 和 MCP-NixOS 兼容包](issues.md#nixpkgs-兼容包)                                            |
   | `tribuchet`                                   | 提供上游 NixOS 模块和命令行工具                                                                        |
   | Steamix、Decky Store Proxy                    | Steamix 提供 Gaming Mode 和 Decky Loader，Decky Store Proxy 提供本机代理模块                           |
   | `llm-agents`、`mcp-servers-nix`、`multiverse` | 提供 `pi`、`agent-browser`、`gascity`、`kitesurf`、`chrome-devtools-mcp`、`mvs`                        |
