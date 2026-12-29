@@ -32,6 +32,16 @@ in
       enable = true;
       servers = {
         mcp-nixos.command = lib.getExe pkgs.mcp-nixos;
+        kitesurf = {
+          command = lib.getExe pkgs.chrome-devtools-mcp;
+          args = [
+            "--wsEndpoint=wss://kitesurf.dev/devtools/browser"
+            "--no-usage-statistics"
+            "--no-performance-crux"
+          ];
+          env.CHROME_DEVTOOLS_MCP_NO_UPDATE_CHECKS = "1";
+        };
+
         parallel.url = "https://mcp.parallel.ai/mcp";
       }
       // lib.mapAttrs (_: server: { inherit (server) command; }) authenticatedServers;

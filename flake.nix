@@ -57,6 +57,7 @@
     multiverse.url = "github:fzakaria/nixpkgs-multiverse";
     llm-agents.url = "github:numtide/llm-agents.nix";
     mitos.url = "github:mitos-editor/mitos";
+    shuck.url = "github:ewhauser/shuck";
     oxssh = {
       url = "github:sirati/oxssh";
       inputs.nixpkgs.follows = "nixpkgs";

@@ -35,7 +35,9 @@ Claw 的 CachyOS 7.3.9 先后在 `rnull_mod.ko` 和 `rcpufreq_dt.ko` 上报错�
 修复合并单元的语言选择和跨单元类型引用。保留 Rust、Distributed ThinLTO、
 CFI 和模块 BTF，两个驱动均按模块启用。
 
-Claw 的混合语言最小样本和两项补丁回归测试已通过，完整内核仍待构建。
+Claw 的混合语言最小样本和两项补丁回归测试已通过。2026-12-29 确认 Claw 已启动
+`7.4.0-cachyos-lto`，根卷使用 Bcachefs 1.40.2。`rnull_mod` 和 `rcpufreq_dt`
+两个模块都包含 `.BTF` 节，未测试加载这两个驱动。
 升级 pahole 后不会自动沿用这两份补丁。待锁定版本包含等效修复，移除临时覆盖，
 确认两个模块都能生成 BTF、Bcachefs 能加载且根卷正常启动后关闭此项。
 

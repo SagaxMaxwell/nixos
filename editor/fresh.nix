@@ -51,6 +51,13 @@ in
       languages =
         let
           oxfmt = lib.getExe pkgs.oxfmt;
+          oxfmtFor = extension: {
+            format_on_save = true;
+            formatter = {
+              command = oxfmt;
+              args = [ "--stdin-filepath=fresh.${extension}" ];
+            };
+          };
         in
         {
           nix = {
@@ -104,55 +111,13 @@ in
               ];
             };
           };
-          javascript = {
-            format_on_save = true;
-            formatter = {
-              command = oxfmt;
-              args = [ "--stdin-filepath=fresh.jsx" ];
-            };
-          };
-          json = {
-            format_on_save = true;
-            formatter = {
-              command = oxfmt;
-              args = [ "--stdin-filepath=fresh.json" ];
-            };
-          };
-          jsonc = {
-            format_on_save = true;
-            formatter = {
-              command = oxfmt;
-              args = [ "--stdin-filepath=fresh.jsonc" ];
-            };
-          };
-          html = {
-            format_on_save = true;
-            formatter = {
-              command = oxfmt;
-              args = [ "--stdin-filepath=fresh.html" ];
-            };
-          };
-          css = {
-            format_on_save = true;
-            formatter = {
-              command = oxfmt;
-              args = [ "--stdin-filepath=fresh.css" ];
-            };
-          };
-          scss = {
-            format_on_save = true;
-            formatter = {
-              command = oxfmt;
-              args = [ "--stdin-filepath=fresh.scss" ];
-            };
-          };
-          yaml = {
-            format_on_save = true;
-            formatter = {
-              command = oxfmt;
-              args = [ "--stdin-filepath=fresh.yaml" ];
-            };
-          };
+          javascript = oxfmtFor "jsx";
+          json = oxfmtFor "json";
+          jsonc = oxfmtFor "jsonc";
+          html = oxfmtFor "html";
+          css = oxfmtFor "css";
+          scss = oxfmtFor "scss";
+          yaml = oxfmtFor "yaml";
           markdown = {
             format_on_save = true;
             formatter = {

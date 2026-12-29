@@ -11,6 +11,7 @@ _: _: {
     ;
   inherit (inputs.mcp-servers-nix.packages.${system}) chrome-devtools-mcp;
   inherit (inputs.mitos.packages.${system}) mitos;
+  inherit (inputs.shuck.packages.${system}) shuck;
   inherit (inputs.oxssh.packages.${system}) oxssh;
   inherit (inputs.dnsglobe.packages.${system}) dnsglobe;
   inherit (inputs.multiverse.packages.${system}) mvs;

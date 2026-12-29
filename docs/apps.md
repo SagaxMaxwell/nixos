@@ -143,6 +143,9 @@ Term SC。
   | Rustup                       | 安装和切换 Rust 工具链                                  |
   | Bun                          | 运行 JavaScript 和管理 npm 依赖                         |
   | uv                           | 管理 Python 项目、虚拟环境和包                          |
+  | Shuck | 通过[官方 Flake](https://github.com/ewhauser/shuck)安装，为 Bash、Zsh 提供语言服务、检查和格式化。 |
+  | nu-lint、nufmt | 来自 Nixpkgs，分别检查和格式化 Nushell 脚本。 |
+  | BugStalker | 来自 Nixpkgs，命令为 `bs`。为 Mitos 和 Zed 提供 Rust 调试适配器。 |
   | Oxlint                       | 检查 JavaScript 和 TypeScript 代码                      |
   | Oxfmt                        | 格式化 JavaScript、TypeScript 和受支持的配置文件        |
   | Ruff                         | 检查并格式化 Python                                     |
@@ -184,6 +187,9 @@ Codex 的终端外部编辑功能使用。Git 和 Pi 直接调用 Mitos。Mitos
 启用输入补全、系统剪贴板、相对行号、软换行、行内诊断和内联提示，状态栏分隔符设为
 `""`。
 
+Mitos 高亮当前行，按嵌套层级为括号着色，打开多个缓冲区时显示标签栏。
+自动补全延迟为 150 毫秒。持久撤销会在本机保留已保存文件的编辑历史。
+
   | 语言                  | 语言服务                                                                    | 保存时格式化                                                         |
   | ---                   | ---                                                                         | ---                                                                  |
   | Nix                   | `tix lsp`，Zed 通过 `nil` 入口调用并禁用 `nixd`                             | `nixfmt`                                                             |
@@ -191,9 +197,29 @@ Codex 的终端外部编辑功能使用。Git 和 Pi 直接调用 Mitos。Mitos
   | Python                | ty、Ruff                                                                    | Ruff                                                                 |
   | Rust                  | rust-analyzer                                                               | Mitos 和 Zed 通过 rust-analyzer 调用 rustfmt，Fresh 直接调用 rustfmt |
   | TOML                  | Tombi                                                                       | Tombi                                                                |
-  | JS、JSX、TS、TSX      | vtsls 和 Oxlint。Mitos 手动保存时应用 Oxlint 安全修复，Zed 保存时也整理导入 | Oxfmt                                                                |
+  | JS、JSX、TS、TSX | Mitos 和 Zed 用 vtsls 提供类型、补全与跳转，Oxlint 检查并应用安全修复。Zed 同时整理导入 | Oxfmt |
+  | Bash、Zsh | Mitos 的 `bash` 和 Zed 的 `Shell Script` 均由 `shuck server` 提供服务 | Shuck |
+  | Nushell | Mitos 和 Zed 使用 `nu --lsp` 和 `nu-lint --lsp` | `nufmt --stdin` |
   | Markdown              | Fresh、Zed 和 Mitos 使用 `panache lsp`                                      | Panache                                                              |
   | HTML、CSS、SCSS、YAML | 沿用对应编辑器的语言支持                                                    | Mitos 使用 Prettier，Fresh 使用 Oxfmt                                |
+
+Zed 通过内置的 `bash-language-server` 入口启动 Shuck。ast-grep 保留为独立的
+结构化搜索和重写工具。Nushell 使用 Zed 的 `nu` 和 `nu-lint` 扩展。
+
+Rust 调试使用 [BugStalker DAP](https://github.com/godzie44/BugStalker/blob/v0.4.7/doc/DAP.md)。
+先用 `cargo build` 生成含调试信息的程序。Mitos 的 `binary` 模板选择该文件。
+Zed 启用 `bugstalker-dap` 扩展，在项目的 `.zed/debug.json` 中按实际程序名配置启动目标。
+
+```json
+[
+  {
+    "label": "Debug Rust",
+    "adapter": "bugstalker-dap",
+    "request": "launch",
+    "program": "$ZED_WORKTREE_ROOT/target/debug/my-app"
+  }
+]
+```
 
 各编辑器的语言覆盖见 [Mitos](../editor/mitos.nix)、[Fresh](../editor/fresh.nix)
 和 [Zed](../editor/zed.nix)。
@@ -215,7 +241,7 @@ Git，选择跳过。Wayland 会话通过 `wl-clipboard-rs` 的 `wl-copy`
   | Antigravity CLI     | Google 的终端编程 Agent。首次运行 `agy` 按提示登录，`Ctrl+G` 调出 Mitos。 [CLI 设置](https://antigravity.google/docs/cli/using/)                          |
   | Pi                  | 可扩展的终端编程 Agent。使用 `system` 主题，默认为 OpenRouter 的 `openrouter/free`，通过 Bun 安装声明的 npm 扩展。账号凭据由用户管理。                    |
   | Agent Browser | 由 `llm-agents` 提供命令行工具，供 Pi 的独立浏览器扩展调用。 |
-  | Chrome DevTools MCP | 将浏览器调试接口提供给 Agent。当前用作 Kitesurf 桥接器。                                                                                                  |
+  | Chrome DevTools MCP | 将浏览器调试接口提供给 Agent。用于 Kitesurf 桥接，关闭使用统计、CrUX 查询和更新检查。                                                                                                  |
   | Kitesurf            | 为 Agent 提供浏览器自动化。Codex、Antigravity CLI 和 Pi 共用 Home Manager 声明的 MCP 服务，Pi 由 MCP Adapter 读取 `~/.config/mcp/mcp.json`。 |
   | Vibex               | 上游 Flake 提供的 Agent 工作台。                                                                                                                          |
   | Gas City            | 编排和管理多个 Agent。安装 `pkgs.gascity`，命令为 `gc`。                                                                                                  |
@@ -244,7 +270,7 @@ kusold、Agent Browser、Compound Engineering 和 iuliandita。
 Compound Engineering 的目录按 `SKILL.md` 发现，其余来源显式选择。
 
 [MCP 模块](../apps/agent-mcp.nix) 通过 `programs.mcp.servers` 声明
-Nia、[MCP-NixOS](issues.md#mcp-nixos-的-fastmcp-测试失败)、Parallel 和 GitHub MCP Server。
+Nia、[MCP-NixOS](issues.md#mcp-nixos-的-fastmcp-测试失败)、Parallel、GitHub MCP Server 和 Kitesurf。
 Nia 和 GitHub 使用 stdio 代理，
 从客户端启动环境分别读取 `NIA_API_KEY` 和 `GITHUB_MCP_TOKEN`。
 Codex 的配置显式将这两个环境变量分别传给对应代理。Parallel 可以匿名连接。

@@ -188,7 +188,7 @@ Manager。外部模块也在 `flake.nix` 接入。
   | `llm-agents`、`mcp-servers-nix`、`multiverse` | 提供 `pi`、`agent-browser`、`gascity`、`kitesurf`、`chrome-devtools-mcp`、`mvs`                        |
   | `luciole`、`omnidiff`、`vibex`                | overlay 提供同名包                                                                                     |
   | `delta`、`zen-browser`                        | 提供 `zed-delta` 和 Zen Beta 的 Home Manager 模块                                                      |
-  | 官方 Flake                                    | CleanSys、Material OSC、Mitos、Open PDF Studio、OxSSH、DNSGlobe                                        |
+  | 官方 Flake                                    | CleanSys、Material OSC、Mitos、Open PDF Studio、OxSSH、DNSGlobe、Shuck                                        |
   | Flake 锁定的上游源码                          | JumpSkip 和 ArtCNN                                                                                     |
   | nix-flatpak                                   | 安装 Kitab Reader、ibisOffice 和 Flectar Mail 的官方 x86_64 bundle                                     |
 

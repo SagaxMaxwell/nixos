@@ -190,6 +190,13 @@ nix eval --raw .#nixosConfigurations.bcachefs-installer.config.system.build.isoI
   与会话：`apps/agent-mcp.nix`、`apps/agent-skills.nix`、`apps/herdr.nix`、`apps/pi.nix`
 - 编辑器：`editor/fresh.nix`、`editor/mitos.nix`
 
+### 编辑器验证
+
+切换系统后，分别运行 `ms --health bash`、`ms --health nu` 和 `ms --health rust`，
+检查 Mitos 能否找到语言服务器和格式化工具。用 `rustup show active-toolchain`
+确认项目使用的 Rust 工具链。再在 Zed 中打开对应文件，检查语言服务器日志和保存时的格式化结果。
+Zsh 文件应由 Shuck 处理，ast-grep 仅作独立工具使用。
+
 ## Python 项目模板
 
 两个模板分别接入上游 uv2nix 与 pyproject.nix。进入准备初始化的 Python 项目目录，
@@ -300,6 +307,13 @@ nix build path:.#installer
 - **Bcachefs 启动失败**。在 systemd-boot
   选上一代可启动的系统，核对失败代际的内核和 initrd
   日志。故障发生在挂载根卷前时，日志可能未保存。
+
+### 切换系统后 Umbriel 报配置警告
+
+先运行 `umbriel config validate -c ~/.config/umbriel/config.toml`。
+若验证通过但会话仍报警，用 `systemctl --user show umbriel -p MainPID --value`
+取得进程号，比较 `/proc/<进程号>/exe --version` 和 `umbriel --version`。
+若会话仍在运行旧版，保存工作后注销并重新登录，再复查警告。
 
 ### 安装期间找不到 derivation
 

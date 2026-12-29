@@ -9,7 +9,11 @@
     pkgs.ruff
     pkgs.ty
     pkgs.uv
+    pkgs.shuck
+    pkgs.nu-lint
+    pkgs.nufmt
     pkgs.rustup
+    pkgs.bugstalker
     pkgs.omnidiff
     pkgs.rgx
     pkgs.zed-delta
