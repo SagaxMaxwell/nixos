@@ -56,6 +56,14 @@ CoolerControl 管理。工具适用范围见 [应用清单](apps.md#功耗管理
 保留清单](../system/persistence.nix)。密码哈希位于
 `/persist/secrets/maxwell-password`。`retain = 0` 保留 `/oldroot` 中的全部旧档。
 
+启用 Decky Loader 时，EYD 按 Steamix 的 `stateDir` 保留插件、设置和数据。
+Tribuchet 只跨重启复用 Hub 与 Worker 的分块缓存，分别位于
+`/var/cache/tribuchet/chunks` 和 `/var/lib/private/tribuchet/worker/chunks`。
+Worker 使用 `DynamicUser`，因此保留实际目录。临时构建和 Agent 工作目录仍随旧根归档。
+
+EYD 负责重启后保留状态。需要取回误删文件时，查看
+[Vykar 本地备份](maintenance.md#vykar-本地备份)的覆盖范围和恢复步骤。
+
 ### Umbriel 与 Noctalia
 
 Umbriel 提供 Wayland 会话，Noctalia 提供桌面面板和锁屏。
@@ -181,7 +189,7 @@ NetworkManager 使用 iwd，DNS 由 systemd-resolved 管理。系统启用 BBR/F
   | OxSSH             | 模块放行 `22/tcp`（SSHv2）和 `22/udp`（QUIC）。EYD 保留 `/etc/ssh` 和 `/var/lib/oxssh`。见[切换检查](maintenance.md#oxssh-远程登录) |
   | sing-box          | systemd 开机启动。按提交和哈希读取私有 airport 仓库的 Linux 配置，内核由 Nixpkgs 提供。见[更新配置](maintenance.md#更新-sing-box-配置) |
   | NetBird           | 后台由 systemd 开机启动，托盘由 Umbriel 会话自启动                                                                                     |
-  | Tribuchet         | 本机运行 hub 和 worker，`7437/tcp` 仅在 NetBird 接口放行。worker 使用 mTLS。指标仅监听 `127.0.0.1:7438`。见[部署步骤](maintenance.md#tribuchet)                     |
+  | Tribuchet         | 基线仅在 NetBird 接口放行 `7437/tcp`。Hub 根据已连接的 Worker 动态配置构建器和提交并发。Worker 使用 mTLS。指标仅监听 `127.0.0.1:7438`。见[部署步骤](maintenance.md#tribuchet) |
 
 NetBird 开启 DNS、IPv6、客户端和服务端路由，按需连接关闭。内置 SSH 开启 JWT
 验证、root、SFTP

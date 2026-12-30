@@ -205,26 +205,33 @@ OxSSH 默认关闭密码登录，要求混合后量子密钥交换。保留本�
 
 ## Vykar 本地备份
 
-[备份模块](../apps/backup.nix)每日 19:30 以当前用户身份备份 `~/Documents`，
-跳过 `target`、`node_modules`、`.venv`、`.direnv` 和 `__pycache__`。
-保留 7 个日、4 个周、3 个月恢复点，每次检查 10%，每 30 天完整检查。
+[备份模块](../apps/backup.nix)通过 systemd 用户定时器每日 19:30 备份
+`~/Documents`。错过计划时间时，持久化定时器在下次启动时补跑。
+目录内的 Git 历史和未提交文件都在范围内，跳过 `target`、`node_modules`、
+`.venv`、`.direnv` 和 `__pycache__`。其余用户目录、`/persist` 和系统服务数据不在范围内。
+
+每轮依次备份、按保留策略清理、压缩整理并校验。保留 7 个日、4 个周、3 个月恢复点。
+首次及此后每 30 天检查全部快照和数据包是否存在，其余轮次随机抽查 10%。
+要逐块读取并验证数据内容，手动运行下方的 `check --verify-data`。
 首次执行 `backup-documents` 会在 `~/.local/share/vykar/documents` 初始化加密库，
 将随机口令保存至 `~/.config/vykar/passphrase`。已有仓库缺少口令时不会重置。
 定时任务和 `backup-documents` 要求口令文件非空、归当前用户所有、权限为 `0600`，且不能是符号链接。
 请另存口令和仓库密钥，单盘损坏时本地副本也可能丢失。
 
+用 `systemctl --user list-timers vykar.timer` 检查调度，用
+`journalctl --user -u vykar.service` 查执行记录。定时器已注册不代表已有快照。
+需要立即创建首份备份时运行 `backup-documents`。在 Bash 中核对快照并恢复到新的空目录：
+
 ```sh
-backup-documents
-vykar list
-vykar check
-vykar restore latest ~/vykar-restore-test
+config="${XDG_CONFIG_HOME:-$HOME/.config}/vykar/config.yaml"
+vykar -c "$config" list
+vykar -c "$config" check --verify-data
+restore_dir=$(mktemp -d "$HOME/vykar-restore.XXXXXXXX")
+vykar -c "$config" restore latest "$restore_dir"
 ```
 
-在新的空目录试恢复，核对内容后再取回文件。手动操作时确认当前目录没有覆盖用户设置的
-`vykar.yaml`。升级时先核对上游稳定标签，更新 `flake.nix` 后运行 `nix flake update vykar`。
-
-用 `systemctl --user list-timers vykar.timer` 检查定时器，用
-`journalctl --user -u vykar` 查日志。源和备份库都在 EYD 保留的 `/home` 中。
+核对 `$restore_dir` 中的内容后再取回所需文件。升级时先核对上游稳定标签，更新
+`flake.nix` 后运行 `nix flake update vykar`。源和备份库都在 EYD 保留的 `/home` 中。
 Bcachefs 快照可以共存。当前未启用额外快照，避免把同一备份库重复保留在旧快照中。
 
 ## Nix Store 维护
@@ -351,8 +358,15 @@ run0 install -m 0600 /persist/tribuchet/ca/local-worker.key /persist/tribuchet/w
 切换后用 `journalctl -b -u tribuchet-hub -u tribuchet-worker` 检查注册。其他
 worker 通过 NetBird 连接 `https://maxwells-nixos:7437`，在 worker
 上将主机名解析到本机的 NetBird 地址。为每台 worker 单独签发证书，分发 CA
-证书及该 worker 自己的证书和私钥。常规 `nixos-rebuild` 沿用默认 Nix
-构建路径。[上游接入文档](https://github.com/Mic92/tribuchet#workers)
+证书及该 worker 自己的证书和私钥。常规 `nixos-rebuild` 无需额外参数。
+[上游接入文档](https://github.com/Mic92/tribuchet#workers)
+
+启用 `externalBuilders.dynamic` 后，hub 根据已注册 worker 的系统类型和容量生成
+`/run/tribuchet/nix.conf`。上游默认将提交端 `max-jobs` 设为总容量的两倍，最高 256。
+worker 全部注销后，生成的配置不再指定 `max-jobs`，本机回到 `auto`。
+片段变化时，`tribuchet-nix-reload.path` 触发 Nix daemon 重启。
+切换后用 `nix config show external-builders` 和 `nix config show max-jobs`
+核对生效值。提交并发包含等待输入和回传的任务，实际执行并发由 worker 决定。
 
 首次部署时若当前系统尚未配置外部构建器，直接按[后续构建](#后续构建)操作。
 若当前系统已经接入 Tribuchet，但 hub 或 worker 故障阻塞修复，可以临时在本机构建。

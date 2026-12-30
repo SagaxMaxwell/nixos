@@ -22,7 +22,7 @@ in
 
       externalBuilders = {
         enable = true;
-        systems = [ "x86_64-linux" ];
+        dynamic = true;
       };
     };
 

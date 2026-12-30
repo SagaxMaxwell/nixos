@@ -51,7 +51,8 @@ Steamix 提供可在登录界面选择的 Steam Gaming Mode，并通过
 Proxy](https://github.com/paulmiro/decky-store-proxy)
 
 [MAKO](https://github.com/eugeniosegala/MAKO) 等可选插件在 Decky
-中安装，仓库管理加载器和商店代理。
+中安装，仓库管理加载器和商店代理。插件、设置和数据默认位于
+`/var/lib/decky-loader`，由 [EYD 保留](system.md#根目录与持久化)。
 
 ### AMD 图像锐化
 
