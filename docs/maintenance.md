@@ -192,19 +192,14 @@ OxSSH 默认关闭密码登录，要求混合后量子密钥交换。保留本�
 
 切换后用 `systemctl status oxsshd` 检查服务。
 
-`ssh` 默认调用 OxSSH，`ssh2` 保留原生 OpenSSH 客户端。Nushell 别名仅影响当前
-Shell 中的 `scp` 和 `sftp`，脚本可显式使用 `scp -S oxssh` 或 `sftp -S oxssh`。
-
-`ssh claw` 和 `ssh rog` 使用用户 `maxwell`，分别连接 `192.168.101.126` 和
-`192.168.101.127`。仅对这两个别名和地址启用五分钟连接复用与保活。
-用 `ssh -G claw` 检查解析结果，用 `ssh -O check claw` 查询已有连接。
-旧的 `~/.ssh/config` 如有自定义主机，切换前先合并条目。
+`ssh` 默认调用 OxSSH，`ssh2` 保留原生 OpenSSH 客户端。用户自行维护 `~/.ssh/config`。
 
 ## MCP 凭据
 
 `NIA_API_KEY`、`GITHUB_MCP_TOKEN` 分别优先于
 `~/.config/mcp/nia.token`、`~/.config/mcp/github.token`。
-两个客户端令牌分别存入单行纯文本文件。文件须归当前用户所有、权限为 `0600`，
+令牌必须非空，不能包含空白字符。环境变量为空时回退到对应文件。
+每个文件只写一行令牌，允许末尾换行。文件须归当前用户所有、权限为 `0600`，
 不要使用符号链接、键值对或引号。通过本地编辑器填写，避免把令牌写进命令历史。
 更新后重启对应 MCP 客户端。凭据文件由用户保管，禁止提交到仓库或复制进 Nix Store。
 
@@ -248,7 +243,8 @@ Bcachefs 快照可以共存。当前未启用额外快照，避免把同一备�
 - 规范：`docs/nix-style.md` 的「编写配置」及共有工作规则
 - Agent
   与会话：`apps/agent-mcp.nix`、`apps/agent-skills.nix`、`apps/herdr.nix`、`apps/pi.nix`
-- 编辑器：`editor/fresh.nix`、`editor/mitos.nix`
+- 核对 `apps/zen.nix` 的浏览器策略和 `apps/mpv.nix` 的播放设置，保留签名应用、文件关联和平台插件差异。
+- 逐项比较 `editor/fresh.nix`、`editor/mitos.nix`。对 `editor/zed.nix` 核对语言服务、格式化与任务，保留平台包、字体和调试器差异。
 
 ### 编辑器验证
 
@@ -257,8 +253,13 @@ Bcachefs 快照可以共存。当前未启用额外快照，避免把同一备�
 `rustfmt --version` 和 `rust-analyzer --version` 验证 rust-overlay 工具链。
 项目需要特定版本时通过开发环境选择，系统工具链不会自动按 `rust-toolchain.toml` 下载其他版本。
 如果 `~/.cargo/bin` 仍有旧代理，用 `which -a cargo` 核对路径顺序。
-在 Zed 中打开对应文件，检查语言服务器日志和保存时的格式化结果。
-Zsh 文件应由 Shuck 处理，ast-grep 仅作独立工具使用。
+按[编辑器工具表](apps.md#mitosfresh-与-zed)核对，同一份样例分别在三个编辑器中保存两次，
+第二次保存应无额外差异。重点检查 Zsh、TSX、JSONC 和 SCSS。
+
+- Fresh 用 `fresh --cmd config show` 查看合并后的 `languages` 和 `lsp`，确认格式化与自动启动。
+- Mitos 用 `ms --health javascript` 检查调试器，用 `ms --health rust` 检查 DAP 初始化。
+- Zed 确认扩展已安装，查看语言服务日志。在单一二进制 Cargo 项目中设置断点，运行
+  `debugger: start` 并选择 `Rust · Build and debug`。
 
 ## Python 项目模板
 
@@ -299,10 +300,17 @@ HTTPS，再确认实际需要的代理或 API 监听。
 新建项目使用独立网络和命名卷。containerd 的 runsc 用于需要隔离的 CRI 工作负载，
 Cloud Hypervisor 运行独立虚拟机。生产服务另行声明生命周期，不借用个人开发容器。
 
-若已运行名为 `buildkit` 的 BuildKit 容器，用 `buildctl-podman debug workers` 检查连接。
-`podman-clean` 交互式清理超过 30 天的悬空镜像，不清理独立构建缓存。
-先看 `podman system df`。BuildKit 缓存另用
-`buildctl-podman du` 查看，按需运行 `buildctl-podman prune`。
+用 `podman system df` 查看空间占用。`podman image prune --filter until=720h`
+会在确认后清理创建超过 30 天的悬空镜像。BuildKit 缓存单独管理。
+
+若 BuildKit 在名为 `buildkit` 的 Podman 容器中运行，用以下命令检查连接和缓存。
+
+```sh
+buildctl --addr podman-container://buildkit debug workers
+buildctl --addr podman-container://buildkit du
+```
+
+需要清理缓存时再运行 `buildctl --addr podman-container://buildkit prune`。
 
 ## 重启与桌面验收
 
@@ -430,6 +438,9 @@ nix build path:.#installer
 Nix 求值会读取锁定的私有 JSON。登录 `gh` 后可用它单独下载文件。Nix
 自己的下载请求仍可能返回 `404`。下列步骤将匹配哈希的文件导入当前主机的 Nix
 store。
+
+私有仓库只限制源文件的下载。导入后，能读取这台主机 Nix Store 的用户也能读取
+JSON。不要把 GitHub 令牌写进 URL、仓库或构建参数。
 
 - 在报错的机器上用 Bash 下载锁定的 `airport-linux.json`。缺少 `gh` 时运行
   `nix shell nixpkgs#gh --command bash`，未登录时运行 `gh auth login`。从

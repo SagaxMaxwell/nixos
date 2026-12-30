@@ -6,26 +6,41 @@
 }:
 
 let
+  server = command: args: {
+    inherit command args;
+    auto_start = true;
+  };
   webServers = [
-    {
-      auto_start = true;
-      command = lib.getExe pkgs.vtsls;
-      args = [ "--stdio" ];
-    }
-    {
-      auto_start = true;
-      command = lib.getExe pkgs.oxlint;
-      args = [ "--lsp" ];
-    }
+    (server (lib.getExe pkgs.vtsls) [ "--stdio" ])
+    (server (lib.getExe pkgs.oxlint) [ "--lsp" ])
   ];
-  jsonLanguageServer = [
-    {
-      command = lib.getExe pkgs.vscode-json-languageserver;
-      args = [ "--stdio" ];
-      auto_start = true;
-      initialization_options.json.validate.enable = true;
-    }
+  jsonServer = [
+    (
+      (server (lib.getExe pkgs.vscode-json-languageserver) [ "--stdio" ])
+      // {
+        initialization_options.json.validate.enable = true;
+      }
+    )
   ];
+  cssServer = [
+    (server (lib.getExe' pkgs.vscode-langservers-extracted "vscode-css-language-server") [ "--stdio" ])
+  ];
+  shuck = server (lib.getExe pkgs.shuck) [ "server" ];
+
+  format = command: args: {
+    format_on_save = true;
+    formatter = { inherit command args; };
+  };
+  # Fresh interpolates $FILE into a shell command. Use fixed stdin names.
+  oxfmt = extension: format (lib.getExe pkgs.oxfmt) [ "--stdin-filepath=fresh.${extension}" ];
+  shell =
+    dialect:
+    format (lib.getExe pkgs.shuck) [
+      "format"
+      "--dialect"
+      dialect
+      "-"
+    ];
 in
 {
   programs.fresh-editor = {
@@ -65,134 +80,102 @@ in
       file_browser.show_hidden = true;
       file_explorer.show_hidden = true;
 
-      languages =
-        let
-          oxfmt = lib.getExe pkgs.oxfmt;
-          oxfmtFor = extension: {
-            format_on_save = true;
-            formatter = {
-              command = oxfmt;
-              args = [ "--stdin-filepath=fresh.${extension}" ];
-            };
-          };
-        in
-        {
-          bash = {
-            extensions = [
-              "sh"
-              "bash"
-              "zsh"
-            ];
-            formatter = {
-              command = lib.getExe pkgs.shuck;
-              args = [
-                "format"
-                "-"
-              ];
-            };
-          };
-          nushell = {
-            format_on_save = true;
-            formatter = {
-              command = lib.getExe pkgs.nufmt;
-              args = [ "--stdin" ];
-            };
-          };
-          nix = {
-            format_on_save = true;
-            formatter.command = lib.getExe pkgs.nixfmt;
-          };
-          python = {
-            format_on_save = true;
-            formatter = {
-              command = lib.getExe pkgs.ruff;
-              args = [
-                "format"
-                "--stdin-filename"
-                "fresh.py"
-                "-"
-              ];
-            };
-          };
-          rust = {
-            format_on_save = true;
-            formatter = {
-              command = lib.getExe' pkgs.rustToolchain "rustfmt";
-              args = [
-                "--edition"
-                "2024"
-                "--emit"
-                "stdout"
-              ];
-            };
-          };
-          toml = {
-            format_on_save = true;
-            formatter = {
-              command = lib.getExe pkgs.tombi;
-              args = [
-                "format"
-                "--offline"
-                "--stdin-filename"
-                "fresh.toml"
-                "-"
-              ];
-            };
-          };
-          typescript = {
-            format_on_save = true;
-            formatter = {
-              command = oxfmt;
-              args = [
-                "--stdin-filepath"
-                ''"$FILE"''
-              ];
-            };
-          };
-          javascript = oxfmtFor "jsx";
-          json = oxfmtFor "json";
-          jsonc = oxfmtFor "jsonc";
-          html = oxfmtFor "html";
-          css = oxfmtFor "css";
-          scss = oxfmtFor "scss";
-          yaml = oxfmtFor "yaml";
-          markdown = {
-            format_on_save = true;
-            formatter = {
-              command = lib.getExe pkgs.panache;
-              args = [
-                "format"
-                "--stdin-filename"
-                ''"$FILE"''
-              ];
-            };
-          };
+      languages = {
+        bash = shell "auto" // {
+          filenames = [
+            ".bash_aliases"
+            ".bash_logout"
+            ".bash_profile"
+            ".bashrc"
+            ".profile"
+            "PKGBUILD"
+            "APKBUILD"
+          ];
         };
+        zsh = shell "zsh" // {
+          extensions = [ "zsh" ];
+          filenames = [
+            ".zlogin"
+            ".zlogout"
+            ".zprofile"
+            ".zshenv"
+            ".zshrc"
+          ];
+          grammar = "bash";
+          comment_prefix = "#";
+        };
+        nushell = format (lib.getExe pkgs.nufmt) [ "--stdin" ];
+        nix = format (lib.getExe pkgs.nixfmt) [ "-" ];
+        python = format (lib.getExe pkgs.ruff) [
+          "format"
+          "--stdin-filename"
+          "fresh.py"
+          "-"
+        ];
+        rust = format (lib.getExe' pkgs.rustToolchain "rustfmt") [
+          "--edition"
+          "2024"
+          "--emit"
+          "stdout"
+        ];
+        toml = format (lib.getExe pkgs.tombi) [
+          "format"
+          "--offline"
+          "--stdin-filename"
+          "fresh.toml"
+          "-"
+        ];
+        markdown = format (lib.getExe pkgs.panache) [
+          "format"
+          "--stdin-filename"
+          "fresh.md"
+        ];
+        javascript = oxfmt "jsx" // {
+          extensions = [
+            "js"
+            "jsx"
+            "mjs"
+            "cjs"
+          ];
+        };
+        typescript = oxfmt "ts" // {
+          extensions = [
+            "ts"
+            "mts"
+            "cts"
+          ];
+        };
+        tsx = oxfmt "tsx" // {
+          extensions = [ "tsx" ];
+          grammar = "typescript";
+          comment_prefix = "//";
+        };
+        json = oxfmt "json";
+        jsonc = oxfmt "jsonc";
+        html = oxfmt "html";
+        css = oxfmt "css";
+        scss = oxfmt "scss";
+        yaml = oxfmt "yaml";
+      };
 
       lsp = {
-        bash = [
-          {
-            command = lib.getExe pkgs.shuck;
-            args = [ "server" ];
-            auto_start = true;
-          }
-        ];
+        bash = [ shuck ];
+        zsh = [ (shuck // { language_id_overrides.zsh = "shellscript"; }) ];
         nushell = [
-          {
-            command = lib.getExe config.programs.nushell.package;
-            args = [ "--lsp" ];
-            auto_start = true;
-          }
-          {
-            command = lib.getExe pkgs.nu-lint;
-            args = [ "--lsp" ];
-            auto_start = true;
-          }
+          (server (lib.getExe config.programs.nushell.package) [ "--lsp" ])
+          (server (lib.getExe pkgs.nu-lint) [ "--lsp" ])
         ];
-        javascript = webServers;
+        javascript = map (s: s // { language_id_overrides.jsx = "javascriptreact"; }) webServers;
         typescript = webServers;
-        json = jsonLanguageServer;
-        jsonc = jsonLanguageServer;
+        tsx = map (s: s // { language_id_overrides.tsx = "typescriptreact"; }) webServers;
+        json = jsonServer;
+        jsonc = jsonServer;
+        html = [
+          (server (lib.getExe' pkgs.vscode-langservers-extracted "vscode-html-language-server") [ "--stdio" ])
+        ];
+        css = cssServer;
+        scss = cssServer;
+        yaml = [ (server (lib.getExe pkgs.yaml-language-server) [ "--stdio" ]) ];
         markdown = [
           {
             command = lib.getExe pkgs.panache;
@@ -209,6 +192,7 @@ in
           {
             command = lib.getExe pkgs.tix;
             args = [ "lsp" ];
+            auto_start = true;
             root_markers = [
               "flake.nix"
               ".git"
@@ -216,30 +200,19 @@ in
           }
         ];
         python = [
-          {
-            name = "ty";
-            command = lib.getExe pkgs.ty;
-            args = [ "server" ];
-          }
-          {
-            name = "ruff";
-            command = lib.getExe pkgs.ruff;
-            args = [ "server" ];
-          }
+          (server (lib.getExe pkgs.ty) [ "server" ])
+          (server (lib.getExe pkgs.ruff) [ "server" ])
         ];
         rust = [
           {
             command = lib.getExe' pkgs.rustToolchain "rust-analyzer";
             args = [ ];
+            auto_start = true;
             root_markers = [ "Cargo.toml" ];
+            initialization_options.check.command = "clippy";
           }
         ];
-        toml = [
-          {
-            command = lib.getExe pkgs.tombi;
-            args = [ "lsp" ];
-          }
-        ];
+        toml = [ (server (lib.getExe pkgs.tombi) [ "lsp" ]) ];
       };
     };
   };

@@ -3,8 +3,8 @@
     enable = true;
     settings =
       builtins.fetchurl {
-        url = "https://raw.githubusercontent.com/SagaxMaxwell/airport/5a99bcc4751c316f7e9bca5a2added2e153875ea/airport-linux.json";
-        sha256 = "sha256-v84QnGYWGNpqplivYlHYHILs8Soni9QuwzdaTAK1LCE=";
+        url = "https://raw.githubusercontent.com/SagaxMaxwell/airport/f86d24aae5f3d50373e17bbdb58d01e009eb3238/airport-linux.json";
+        sha256 = "sha256-npNbfxzsyxo4zcR1b/foanKIj5a3orFvGQEwRs9m0zw=";
       }
       |> builtins.readFile
       |> builtins.fromJSON;

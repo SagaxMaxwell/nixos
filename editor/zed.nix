@@ -14,6 +14,19 @@ let
     arguments = [ argument ];
   };
 
+  cssBinary = {
+    path = lib.getExe' pkgs.vscode-langservers-extracted "vscode-css-language-server";
+    arguments = [ "--stdio" ];
+  };
+
+  oxfmtLanguage = languageServer: {
+    language_servers = [
+      languageServer
+      "oxfmt"
+    ];
+    formatter.language_server.name = "oxfmt";
+  };
+
   webLanguage = {
     language_servers = [
       "vtsls"
@@ -31,9 +44,21 @@ in
   programs.zed-editor = {
     enable = true;
     mutableUserSettings = false;
-    mutableUserKeymaps = false;
     mutableUserTasks = false;
     mutableUserDebug = false;
+
+    userDebug = [
+      {
+        label = "Rust · Build and debug";
+        adapter = "bugstalker-dap";
+        request = "launch";
+
+        build = {
+          command = "cargo";
+          args = [ "build" ];
+        };
+      }
+    ];
 
     userTasks = [
       {
@@ -110,6 +135,8 @@ in
       auto_install_extensions = {
         bugstalker-dap = true;
         github-theme = true;
+        html = true;
+        scss = true;
         ir-black = true;
         nix = true;
         nu = true;
@@ -119,7 +146,11 @@ in
         tombi = true;
       };
 
-      dap.bugstalker-dap.binary = lib.getExe pkgs.bugstalker;
+      # The extension defaults to --dap, but BugStalker 0.4.7 uses --dap-local for stdio.
+      dap.bugstalker-dap = {
+        binary = lib.getExe pkgs.bugstalker;
+        args = [ "--dap-local" ];
+      };
       diagnostics.inline.enabled = true;
       inlay_hints.enabled = true;
       autosave = "on_window_change";
@@ -131,6 +162,13 @@ in
         nu.binary = lspBinary config.programs.nushell.package "--lsp";
         nu-lint.binary = lspBinary pkgs.nu-lint "--lsp";
         vtsls.binary = lspBinary pkgs.vtsls "--stdio";
+        vscode-html-language-server.binary = {
+          path = lib.getExe' pkgs.vscode-langservers-extracted "vscode-html-language-server";
+          arguments = [ "--stdio" ];
+        };
+        vscode-css-language-server.binary = cssBinary;
+        scss-lsp.binary = cssBinary;
+        yaml-language-server.binary = lspBinary pkgs.yaml-language-server "--stdio";
         json-language-server.binary = lspBinary pkgs.vscode-json-languageserver "--stdio";
 
         # Use the Nix extension's nil entry to launch Tix.
@@ -151,6 +189,16 @@ in
       };
 
       languages = {
+        Rust = {
+          language_servers = [ "rust-analyzer" ];
+          formatter.language_server.name = "rust-analyzer";
+        };
+        JSON = oxfmtLanguage "json-language-server";
+        JSONC = oxfmtLanguage "json-language-server";
+        HTML = oxfmtLanguage "vscode-html-language-server";
+        CSS = oxfmtLanguage "vscode-css-language-server";
+        SCSS = oxfmtLanguage "scss-lsp";
+        YAML = oxfmtLanguage "yaml-language-server";
         JavaScript = webLanguage;
         JSX = webLanguage;
         TypeScript = webLanguage;
@@ -191,23 +239,26 @@ in
             "ty"
             "ruff"
           ];
-          code_actions_on_format."source.fixAll.ruff" = true;
+          formatter.language_server.name = "ruff";
+          code_actions_on_format = {
+            "source.organizeImports.ruff" = true;
+            "source.fixAll.ruff" = true;
+          };
         };
       };
     };
   };
 
-  xdg.mimeApps = {
-    associations.added = {
-      "text/x-nix" = [ "dev.zed.Zed.desktop" ];
-      "text/plain" = [ "dev.zed.Zed.desktop" ];
-      "text/markdown" = [ "dev.zed.Zed.desktop" ];
+  xdg.mimeApps =
+    let
+      associations = lib.genAttrs [
+        "text/x-nix"
+        "text/plain"
+        "text/markdown"
+      ] (_: [ "dev.zed.Zed.desktop" ]);
+    in
+    {
+      associations.added = associations;
+      defaultApplications = associations;
     };
-
-    defaultApplications = {
-      "text/x-nix" = [ "dev.zed.Zed.desktop" ];
-      "text/plain" = [ "dev.zed.Zed.desktop" ];
-      "text/markdown" = [ "dev.zed.Zed.desktop" ];
-    };
-  };
 }

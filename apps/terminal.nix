@@ -26,28 +26,6 @@
   ];
 
   programs = {
-    ssh = {
-      enable = true;
-      enableDefaultConfig = false;
-      settings = {
-        claw = {
-          HostName = "192.168.101.126";
-          User = "maxwell";
-        };
-        rog = {
-          HostName = "192.168.101.127";
-          User = "maxwell";
-        };
-        "claw rog 192.168.101.126 192.168.101.127" = {
-          ControlMaster = "auto";
-          ControlPath = "~/.ssh/cm-%C";
-          ControlPersist = "5m";
-          ServerAliveInterval = 30;
-          ServerAliveCountMax = 3;
-        };
-      };
-    };
-
     bash.enable = true;
     nushell = {
       enable = true;
@@ -57,12 +35,6 @@
         show_banner = false;
         completions.algorithm = "fuzzy";
         history.file_format = "sqlite";
-      };
-      shellAliases = {
-        buildctl-podman = "^buildctl --addr podman-container://buildkit";
-        podman-clean = "^podman image prune --filter until=720h";
-        scp = "^scp -S oxssh";
-        sftp = "^sftp -S oxssh";
       };
     };
 
@@ -103,9 +75,6 @@
       enable = true;
       settings = {
         command = lib.getExe config.programs.nushell.package;
-        clipboard-paste-protection = true;
-        clipboard-read = "ask";
-        clipboard-write = "allow";
         font-family = osConfig.fonts.fontconfig.defaultFonts.monospace;
         theme = "light:GitHub Dark Dimmed,dark:IR Black";
         background-opacity = 0.8;

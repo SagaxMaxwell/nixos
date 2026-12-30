@@ -19,9 +19,6 @@
     };
 
     profiles.zen-nix = {
-      id = 0;
-      isDefault = true;
-      path = "zen-nix";
       settings = {
         "browser.startup.page" = 3;
         "zen.theme.content-element-separation" = 0;

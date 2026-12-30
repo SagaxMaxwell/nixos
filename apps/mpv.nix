@@ -7,9 +7,8 @@
     enable = true;
     config = {
       hwdec = "auto";
-      osc = false;
       vo = "gpu-next";
-      gpu-api = "auto";
+      osc = false;
 
       # 80% opacity in mpv's #AARRGGBB format.
       background-color = "#cc000000";
@@ -48,16 +47,16 @@
 
   home.packages = [ pkgs.syncplay ];
 
-  xdg.mimeApps.defaultApplications = {
-    "video/mp4" = [ "mpv.desktop" ];
-    "video/x-matroska" = [ "mpv.desktop" ];
-    "video/webm" = [ "mpv.desktop" ];
-    "video/quicktime" = [ "mpv.desktop" ];
-    "video/x-msvideo" = [ "mpv.desktop" ];
-    "video/mpeg" = [ "mpv.desktop" ];
-    "video/ogg" = [ "mpv.desktop" ];
-    "video/mp2t" = [ "mpv.desktop" ];
-    "video/x-flv" = [ "mpv.desktop" ];
-    "video/x-ms-wmv" = [ "mpv.desktop" ];
-  };
+  xdg.mimeApps.defaultApplications = lib.genAttrs [
+    "video/mp4"
+    "video/x-matroska"
+    "video/webm"
+    "video/quicktime"
+    "video/x-msvideo"
+    "video/mpeg"
+    "video/ogg"
+    "video/mp2t"
+    "video/x-flv"
+    "video/x-ms-wmv"
+  ] (_: [ "mpv.desktop" ]);
 }

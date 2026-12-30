@@ -95,6 +95,7 @@ in
         let
           webLanguage = name: {
             inherit name;
+            auto-format = true;
             language-servers = [
               {
                 name = "oxfmt-language-server";
@@ -109,10 +110,11 @@ in
             code-actions-on-save = [ "source.fixAll.oxc" ];
           };
 
-          prettierLanguage = name: {
+          oxfmtLanguage = name: {
             inherit name;
+            auto-format = true;
             formatter = {
-              command = lib.getExe pkgs.prettier;
+              command = lib.getExe pkgs.oxfmt;
               args = [
                 "--stdin-filepath"
                 "%{buffer_name}"
@@ -123,6 +125,7 @@ in
         [
           {
             name = "bash";
+            auto-format = true;
             language-servers = [ "shuck" ];
           }
           {
@@ -135,6 +138,7 @@ in
           }
           {
             name = "nix";
+            auto-format = true;
             language-servers = [ "tix" ];
             formatter = {
               command = lib.getExe pkgs.nixfmt;
@@ -143,6 +147,7 @@ in
           }
           {
             name = "python";
+            auto-format = true;
             language-servers = [
               {
                 name = "ruff";
@@ -157,25 +162,38 @@ in
           }
           {
             name = "toml";
+            auto-format = true;
             language-servers = [ "tombi" ];
           }
           {
             name = "markdown";
+            auto-format = true;
             language-servers = [ "panache" ];
           }
-          (webLanguage "javascript")
+          (
+            (webLanguage "javascript")
+            // {
+              debugger.command = lib.getExe pkgs.vscode-js-debug;
+            }
+          )
           (webLanguage "jsx")
           (webLanguage "typescript")
           (webLanguage "tsx")
-          (prettierLanguage "json")
-          (prettierLanguage "jsonc")
-          (prettierLanguage "html")
-          (prettierLanguage "css")
-          (prettierLanguage "scss")
-          (prettierLanguage "yaml")
+          (oxfmtLanguage "json")
+          (oxfmtLanguage "jsonc")
+          (
+            (oxfmtLanguage "html")
+            // {
+              language-servers = [ "vscode-html-language-server" ];
+            }
+          )
+          (oxfmtLanguage "css")
+          (oxfmtLanguage "scss")
+          (oxfmtLanguage "yaml")
         ]
         ++ lib.optional pkgs.stdenv.hostPlatform.isDarwin {
           name = "rust";
+          language-servers = [ "rust-analyzer" ];
           debugger = {
             name = "lldb-dap";
             command = "/usr/bin/xcrun";
@@ -184,6 +202,7 @@ in
         }
         ++ lib.optional pkgs.stdenv.hostPlatform.isLinux {
           name = "rust";
+          language-servers = [ "rust-analyzer" ];
           debugger = {
             name = "bugstalker";
             command = lib.getExe pkgs.bugstalker;

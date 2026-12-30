@@ -64,7 +64,7 @@ Proxy](https://github.com/paulmiro/decky-store-proxy)
 
 通过上游 Home Manager 模块安装 Zen Beta，并设为系统默认浏览器。
 
-策略禁用应用内更新和默认浏览器检查，将 Google 设为默认搜索引擎，通过 Mozilla
+策略禁用应用内更新、默认浏览器检查、遥测和实验。默认搜索引擎为 Google，通过 Mozilla
 Add-ons 自动安装 AdGuard AdBlocker，并阻止安装 uBlock Origin。
 
 Home Manager 管理 `profiles.ini`，默认档和目录均为 `zen-nix`。页面间距由只读的
@@ -74,9 +74,8 @@ Home Manager 管理 `profiles.ini`，默认档和目录均为 `zen-nix`。页面
 
 ## mpv 与媒体播放
 
-mpv 是已声明视频格式的默认应用。使用
-`hwdec = "auto"`、`vo = "gpu-next"`、`gpu-api = "auto"`，视频外背景不透明度为
-0.8。关闭内置 OSC，由 Material OSC 提供播放界面。
+mpv 是已声明视频格式的默认应用。启用自动硬件解码和 `gpu-next`，由 mpv 自动选择图形 API。
+视频外背景不透明度为 80%。关闭内置 OSC，由 Material OSC 提供播放界面。
 
   | 功能             | 软件包                                                    |
   | ---              | ---                                                       |
@@ -98,8 +97,7 @@ JumpSkip 通过 mpv 的运行时依赖调用 curl 查询时间戳。
 
 ## 终端与开发工具
 
-Ghostty 和 Zed 的内置终端默认使用 Nushell。Ghostty 允许应用写入剪贴板，
-读取前询问，启用粘贴保护。Nushell 采用内置 Vi 键位和模糊补全。Ghostty 与 Zed 使用浅色 GitHub Dark
+Ghostty 和 Zed 的内置终端默认使用 Nushell。Nushell 采用内置 Vi 键位和模糊补全。Ghostty 与 Zed 使用浅色 GitHub Dark
 Dimmed、深色 IR Black，背景不透明度为 0.8，开启背景模糊。Fresh 的 `terminal`
 主题跟随终端前景、背景和 ANSI 色板。
 
@@ -123,7 +121,7 @@ Term SC。
   | Hunk                         | 在终端或浏览器中审查改动，保留独立的 Git Diff 审查入口  |
   | Gitlogue                     | 在终端动画回放 Git 提交                                 |
   | rgx                          | 在终端交互测试正则表达式                                |
-  | OxSSH                        | 默认 SSH 客户端。Nushell 的 `scp` 和 `sftp` 通过 `-S oxssh` 建立连接                     |
+  | OxSSH                        | 默认 SSH 客户端。                     |
   | DNSGlobe                     | 在终端观察 DNS 记录在各地解析器的传播                   |
   | tealdeer                     | 在终端查看命令用法示例                                  |
   | broot                        | 浏览和检索目录树                                        |
@@ -193,37 +191,35 @@ Codex 的终端外部编辑功能使用。Git 和 Pi 直接调用 Mitos。Mitos
 Mitos 高亮当前行，按嵌套层级为括号着色，打开多个缓冲区时显示标签栏。
 自动补全延迟为 150 毫秒。持久撤销会在本机保留已保存文件的编辑历史。
 
-  | 语言                  | 语言服务                                                                    | 保存时格式化                                                         |
-  | ---                   | ---                                                                         | ---                                                                  |
-  | Nix                   | `tix lsp`，Zed 通过 `nil` 入口调用并禁用 `nixd`                             | `nixfmt`                                                             |
-  | JSON、JSONC           | VS Code JSON Language Server                                                | Mitos 和 Zed 使用 Prettier，Fresh 使用 Oxfmt                         |
-  | Python                | ty、Ruff                                                                    | Ruff                                                                 |
-  | Rust                  | rust-analyzer                                                               | Mitos 和 Zed 通过 rust-analyzer 调用 rustfmt，Fresh 直接调用 rustfmt |
-  | TOML                  | Tombi                                                                       | Tombi                                                                |
-  | JS、JSX、TS、TSX | 三个编辑器使用 vtsls 和 Oxlint。Mitos 和 Zed 应用安全修复，Zed 同时整理导入 | Oxfmt |
-  | Bash、Zsh | Mitos 和 Fresh 的 `bash` 以及 Zed 的 `Shell Script` 由 `shuck server` 提供服务 | Shuck |
-  | Nushell | 三个编辑器使用 `nu --lsp` 和 `nu-lint --lsp` | `nufmt --stdin` |
-  | Markdown              | Fresh、Zed 和 Mitos 使用 `panache lsp`                                      | Panache                                                              |
-  | HTML、CSS、SCSS、YAML | 沿用对应编辑器的语言支持                                                    | Mitos 使用 Prettier，Fresh 使用 Oxfmt                                |
+  | 语言 | 语言服务与检查 | 保存时格式化 |
+  | --- | --- | --- |
+  | Nix | Tix，Zed 通过 `nil` 入口启动 | nixfmt |
+  | Rust | rust-analyzer、Clippy | rustfmt |
+  | Python | ty、Ruff | Ruff |
+  | Bash、Zsh | Shuck | Shuck |
+  | Nushell | `nu --lsp`、`nu-lint --lsp` | nufmt |
+  | JS、JSX、TS、TSX | vtsls、Oxlint | Oxfmt |
+  | JSON、JSONC | VS Code JSON Language Server | Oxfmt |
+  | HTML | VS Code HTML Language Server | Oxfmt |
+  | CSS、SCSS | VS Code CSS Language Server | Oxfmt |
+  | YAML | YAML Language Server | Oxfmt |
+  | TOML | Tombi | Tombi |
+  | Markdown | Panache | Panache |
 
-Mitos 和 Zed 使用 Clippy 检查 Rust。Zed 的任务面板提供工作区检查、测试和 Flake 求值。
-Zed 通过内置的 `bash-language-server` 入口启动 Shuck。ast-grep 保留为独立的
-结构化搜索和重写工具。Nushell 使用 Zed 的 `nu` 和 `nu-lint` 扩展。
+Mitos 和 Zed 通过语言服务执行 Rust 格式化，并对 JS、TS 启用 Oxlint 安全修复。
+Python 保存时由 Ruff 修复并整理导入。Fresh 使用外部格式化器，Rust 按 2024 edition
+处理。Fresh 0.5.13 通过 Shell 执行格式化命令，配置中使用固定的标准输入文件名，
+按真实文件路径匹配的项目规则可能不同。Fresh 单独识别 Zsh 和 TSX。
+Zed 通过 `bash-language-server` 调用 Shuck，通过 `scss-lsp` 调用 CSS 服务。
+ast-grep 保留为独立工具。
 
-Rust 调试使用 [BugStalker DAP](https://github.com/godzie44/BugStalker/blob/v0.4.7/doc/DAP.md)。
-先用 `cargo build` 生成含调试信息的程序。Mitos 的 `binary` 模板选择该文件。
-Zed 启用 `bugstalker-dap` 扩展，在项目的 `.zed/debug.json` 中按实际程序名配置启动目标。
+Mitos 和 Zed 使用 [BugStalker](https://github.com/godzie44/BugStalker/blob/v0.4.7/doc/DAP.md)
+的 `bs --dap-local`。Mitos 用 `binary` 模板选择编译产物，Zed 使用 `bugstalker-dap` 扩展。
+Fresh 当前没有原生 DAP 入口，可在终端运行 `bs ./target/debug/程序名`。
 
-```json
-[
-  {
-    "label": "Debug Rust",
-    "adapter": "bugstalker-dap",
-    "request": "launch",
-    "program": "$ZED_WORKTREE_ROOT/target/debug/my-app"
-  }
-]
-```
+Zed 的 `Rust · Build and debug` 使用 `cargo build` 定位调试目标。多二进制项目可在
+`.zed/debug.json` 指定 `program`。任务面板另提供工作区检查、测试和 Flake 求值。
+Mitos 的 JavaScript 调试模板通过 Nixpkgs 的 `vscode-js-debug` 调用 `js-debug`。
 
 各编辑器的语言覆盖见 [Mitos](../editor/mitos.nix)、[Fresh](../editor/fresh.nix)
 和 [Zed](../editor/zed.nix)。
@@ -233,8 +229,8 @@ Zed 启用 `bugstalker-dap` 扩展，在项目的 `.zed/debug.json` 中按实际
 Git 通过 OmniDiff 执行 `git difftool`。Git 启用
 `rerere`、`fetch.prune`、`zdiff3` 和 `push.autoSetupRemote`。
 
-Home Manager 安装 `gh`，由 `programs.gh.gitCredentialHelper` 为 GitHub 和 Gist
-的 HTTPS 连接配置凭据助手。首次登录运行 `gh auth login`。若提示是否由 `gh` 配置
+Home Manager 安装 `gh`，默认启用 GitHub 和 Gist 的 HTTPS 凭据助手。
+首次登录运行 `gh auth login`。若提示是否由 `gh` 配置
 Git，选择跳过。Wayland 会话通过 `wl-clipboard-rs` 的 `wl-copy`
 复制设备代码。[Git 模块](../apps/git.nix)
 
@@ -363,7 +359,7 @@ RX 9070 XT 启用 AMD OverDrive，LACT 可读取和调整显卡功耗设置。Co
   | nix-grpc-store                    | 当前采用 Tribuchet 分发构建任务，未部署额外的 store 服务。                                                                                                                                                          |
   | Snix / Determinate Nix            | 使用 Determinate Nix 管理 Nix CLI 和 daemon。Snix 仍在开发，暂不能接管 Flake 构建、系统切换和 daemon。 [Snix 项目状态](https://snix.dev/about/)                                                                                                                                          |
   | Watt / system76-power             | 当前用 system76-power。Watt 提供 Noctalia 所需 D-Bus 接口的 PR 仍待合入。 [Watt PR #138](https://github.com/NotAShelf/watt/pull/138)                                                                                                                                                     |
-  | EYD、Preservation                 | 采用 EYD 的原生 initrd 模块自动清理 Bcachefs 根目录。Preservation 管理指定路径的持久化，自动清理根卷需要另配重置机制                                                                                                                                                                     |
+  | Preservation                 | 采用 EYD 的原生 initrd 模块自动清理 Bcachefs 根目录。Preservation 管理指定路径的持久化，自动清理根卷需要另配重置机制                                                                                                                                                                     |
   | Open PDF Studio v3                | 目标是使用 v3。v3 仍在开发，当前用官方 Flake 提供的 Open PDF Studio。 [v3 上游仓库](https://github.com/OpenAEC-Foundation/open-pdf-studio-v3)                                                                                                                                            |
   | Hyperjump JSON Language Server    | 使用 VS Code JSON Language Server，等待锁定的 nixpkgs 提供 Hyperjump                                                                                                                                                                                                                     |
   | all-smi                           | 未找到可用的 Nixpkgs 包或 Flake，继续使用 nvtop。[all-smi](https://github.com/lablup/all-smi)                                                                                                                                                                                            |

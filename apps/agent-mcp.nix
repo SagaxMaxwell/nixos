@@ -26,7 +26,11 @@ let
             fi
             token=$(cat "$file")
           fi
-          export API_ACCESS_TOKEN="''${token:?Empty ${name} token}"
+          if [[ -z "$token" || "$token" == *[[:space:]]* ]]; then
+            echo "Expected one nonempty ${name} token without whitespace" >&2
+            exit 1
+          fi
+          export API_ACCESS_TOKEN="$token"
           unset ${tokenEnv}
           exec mcp-proxy --transport streamablehttp ${lib.escapeShellArg url}
         '';
