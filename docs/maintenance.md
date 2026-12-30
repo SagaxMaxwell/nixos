@@ -82,6 +82,10 @@
   sudo grep -q '^\$y\$' /mnt/persist/secrets/maxwell-password
   ```
 
+- **准备远程登录**。Live 镜像使用 OpenSSH。若重启后要直接远程登录，在目标系统的
+  `/mnt/home/maxwell/.ssh/authorized_keys` 中为 UID 1000 的用户准备登录公钥。
+  仅设置登录密码不能通过 OxSSH 认证。见 [OxSSH 远程登录](#oxssh-远程登录)。
+
 - **安装**。SSH 断开后，安装服务仍会继续。
 
   ```sh
@@ -129,7 +133,7 @@
 - 用 `maxwell` 登录，从仓库目录确认联网。
 
   ```sh
-  systemctl is-active NetworkManager sshd
+  systemctl is-active NetworkManager oxsshd
   ```
 
 - **构建完整系统**。
@@ -180,11 +184,67 @@ nix eval --raw .#nixosConfigurations.bcachefs-installer.config.system.build.isoI
 系统 PATH 中的 `pahole` 可能来自其他包集。求值通过只能确认依赖可解析，
 模块 BTF 生成和 Bcachefs 启动仍需分别构建和实机验证。
 
+## OxSSH 远程登录
+
+首次切换前确认目标账户的 `~/.ssh/authorized_keys` 包含客户端公钥。
+OxSSH 默认关闭密码登录，要求混合后量子密钥交换。保留本地控制台访问，
+切换后从另一台机器新建连接验证登录和文件传输。
+
+切换后用 `systemctl status oxsshd` 检查服务。
+
+`ssh` 默认调用 OxSSH，`ssh2` 保留原生 OpenSSH 客户端。Nushell 别名仅影响当前
+Shell 中的 `scp` 和 `sftp`，脚本可显式使用 `scp -S oxssh` 或 `sftp -S oxssh`。
+
+`ssh claw` 和 `ssh rog` 使用用户 `maxwell`，分别连接 `192.168.101.126` 和
+`192.168.101.127`。仅对这两个别名和地址启用五分钟连接复用与保活。
+用 `ssh -G claw` 检查解析结果，用 `ssh -O check claw` 查询已有连接。
+旧的 `~/.ssh/config` 如有自定义主机，切换前先合并条目。
+
+## MCP 凭据
+
+`NIA_API_KEY`、`GITHUB_MCP_TOKEN` 分别优先于
+`~/.config/mcp/nia.token`、`~/.config/mcp/github.token`。
+两个客户端令牌分别存入单行纯文本文件。文件须归当前用户所有、权限为 `0600`，
+不要使用符号链接、键值对或引号。通过本地编辑器填写，避免把令牌写进命令历史。
+更新后重启对应 MCP 客户端。凭据文件由用户保管，禁止提交到仓库或复制进 Nix Store。
+
+## Vykar 本地备份
+
+[备份模块](../apps/backup.nix)每日 19:30 以当前用户身份备份 `~/Documents`，
+跳过 `target`、`node_modules`、`.venv`、`.direnv` 和 `__pycache__`。
+保留 7 个日、4 个周、3 个月恢复点，每次检查 10%，每 30 天完整检查。
+首次执行 `backup-documents` 会在 `~/.local/share/vykar/documents` 初始化加密库，
+将随机口令保存至 `~/.config/vykar/passphrase`。已有仓库缺少口令时不会重置。
+定时任务和 `backup-documents` 要求口令文件非空、归当前用户所有、权限为 `0600`，且不能是符号链接。
+请另存口令和仓库密钥，单盘损坏时本地副本也可能丢失。
+
+```sh
+backup-documents
+vykar list
+vykar check
+vykar restore latest ~/vykar-restore-test
+```
+
+在新的空目录试恢复，核对内容后再取回文件。手动操作时确认当前目录没有覆盖用户设置的
+`vykar.yaml`。升级时先核对上游稳定标签，更新 `flake.nix` 后运行 `nix flake update vykar`。
+
+用 `systemctl --user list-timers vykar.timer` 检查定时器，用
+`journalctl --user -u vykar` 查日志。源和备份库都在 EYD 保留的 `/home` 中。
+Bcachefs 快照可以共存。当前未启用额外快照，避免把同一备份库重复保留在旧快照中。
+
+## Nix Store 维护
+
+空闲空间低于 8 GiB 时，Nix 尝试清理未引用的路径，目标为 20 GiB。
+自动回收只影响可回收对象。使用 `nix-store --gc --print-roots` 查根，
+分别检查系统和用户自己的 profile 历史。用户 profile、项目 `result` 链接和手工登记的根
+可能继续保留旧路径。确认用途和回滚需求后再清理。
+
 ## 检查公共配置
 
 修改公共配置时，与 Darwin 仓库中对应的文件逐项比较，并同步适用于两套系统的变更。
 两个仓库可以分别检出和求值。
 
+- 共用备份模块：`apps/backup.nix`
 - 规范：`docs/nix-style.md` 的「编写配置」及共有工作规则
 - Agent
   与会话：`apps/agent-mcp.nix`、`apps/agent-skills.nix`、`apps/herdr.nix`、`apps/pi.nix`
@@ -193,8 +253,11 @@ nix eval --raw .#nixosConfigurations.bcachefs-installer.config.system.build.isoI
 ### 编辑器验证
 
 切换系统后，分别运行 `ms --health bash`、`ms --health nu` 和 `ms --health rust`，
-检查 Mitos 能否找到语言服务器和格式化工具。用 `rustup show active-toolchain`
-确认项目使用的 Rust 工具链。再在 Zed 中打开对应文件，检查语言服务器日志和保存时的格式化结果。
+检查 Mitos 能否找到语言服务器和格式化工具。用 `rustc -Vv`、`cargo clippy -V`、
+`rustfmt --version` 和 `rust-analyzer --version` 验证 rust-overlay 工具链。
+项目需要特定版本时通过开发环境选择，系统工具链不会自动按 `rust-toolchain.toml` 下载其他版本。
+如果 `~/.cargo/bin` 仍有旧代理，用 `which -a cargo` 核对路径顺序。
+在 Zed 中打开对应文件，检查语言服务器日志和保存时的格式化结果。
 Zsh 文件应由 Shuck 处理，ast-grep 仅作独立工具使用。
 
 ## Python 项目模板
@@ -228,6 +291,35 @@ Kitab Reader、ibisOffice 和 Flectar Mail 的官方 x86_64 bundle 文件名含�
 
 配置版本与 sing-box 内核分别更新。构建后在目标主机复核 TUN、DNS 和
 HTTPS，再确认实际需要的代理或 API 监听。
+
+## 容器开发
+
+日常以普通用户运行 `podman info`，确认 rootless 和网络后端。
+`DOCKER_HOST` 指向当前用户的 Podman API，检查 `systemctl --user status podman.socket`。
+新建项目使用独立网络和命名卷。containerd 的 runsc 用于需要隔离的 CRI 工作负载，
+Cloud Hypervisor 运行独立虚拟机。生产服务另行声明生命周期，不借用个人开发容器。
+
+若已运行名为 `buildkit` 的 BuildKit 容器，用 `buildctl-podman debug workers` 检查连接。
+`podman-clean` 交互式清理超过 30 天的悬空镜像，不清理独立构建缓存。
+先看 `podman system df`。BuildKit 缓存另用
+`buildctl-podman du` 查看，按需运行 `buildctl-podman prune`。
+
+## 重启与桌面验收
+
+- 用 `systemctl is-active scrutiny influxdb2` 检查服务。重启前后对照 Scrutiny
+  的历史记录，确认 InfluxDB 和 Scrutiny 的数据仍在。旧根卷中的数据库不会自动合并。
+- 用 `zramctl`、`swapon --show` 和 `oomctl` 检查交换空间及内存压力策略。
+  休眠和唤醒需要实机测试。CPU 功耗档位和 UEFI 参数按硬件分别验证。
+- 用 `resolvectl status`、`ip -6 route` 检查实际接口和 DNS。
+  切换 NetBird、代理或外接显示器后，复测网络、Umbriel 布局和输入法。
+- 用 `flatpak info --show-permissions` 加应用 ID 检查隔离权限。单独验证文件选择器、
+  Steam 大屏幕模式、Decky 插件以及每款游戏的 Proton 兼容性。不要为所有游戏强制同一版本。
+
+## 音频验收
+
+用 `wpctl status` 检查[虚拟设备](system.md#音频处理)，用 `pw-top` 检查空闲和通话时的负载及错误。
+保持物理设备为默认，分别在应用内选择耳机和外放输入。外放时确保播放经过默认输出，
+关闭应用内重复降噪和回声消除。插件缺失时检查 `journalctl --user -u pipewire`。
 
 ## Tribuchet
 
@@ -274,6 +366,7 @@ Nix daemon、hub、worker 和 agent 的 `TasksMax` 均为 `infinity`。
 `systemctl show nix-daemon tribuchet-hub tribuchet-worker tribuchet-agent@1 -p Id -p TasksMax -p MemoryMax -p MemoryHigh`
 核对。并发编译仍可能耗尽物理内存。
 
+在 hub 上用 `curl -fsS http://127.0.0.1:7438/metrics` 查看调度指标。
 构建停滞时，对照提交端 hub 的 `dispatching build` 和执行端 worker 的
 `build assigned` 任务 ID。若 worker 报 socket 拒绝连接，在执行端运行
 `journalctl -b -u tribuchet-agent@1.service -u tribuchet-agent@1.socket`，

@@ -4,6 +4,7 @@
     ./editor/mitos.nix
     ./editor/zed.nix
     ./apps/terminal.nix
+    ./apps/backup.nix
     ./apps/installation.nix
     ./apps/development.nix
     ./apps/git.nix

@@ -6,6 +6,8 @@
     policies = {
       SearchEngines.Default = "Google";
       DontCheckDefaultBrowser = true;
+      DisableTelemetry = true;
+      DisableStudies = true;
 
       ExtensionSettings = {
         "uBlock0@raymondhill.net".installation_mode = "blocked";

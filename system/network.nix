@@ -9,8 +9,19 @@
     nftables.enable = true;
   };
 
+  programs.oxssh = {
+    enable = true;
+    replaceOpenSsh = true;
+  };
+
   services = {
-    openssh.enable = true;
+    openssh.enable = false;
+    oxsshd = {
+      enable = true;
+      ports = [ 22 ];
+      openFirewall = true;
+    };
+
     resolved.enable = true;
     chrony.enable = true;
 

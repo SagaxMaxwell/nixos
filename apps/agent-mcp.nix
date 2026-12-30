@@ -12,9 +12,22 @@ let
     command = lib.getExe (
       pkgs.writeShellApplication {
         name = "mcp-${name}";
-        runtimeInputs = [ pkgs.mcp-proxy ];
+        runtimeInputs = [
+          pkgs.coreutils
+          pkgs.mcp-proxy
+        ];
         text = ''
-          export API_ACCESS_TOKEN="''${${tokenEnv}:?Set ${tokenEnv} before launching the MCP client}"
+          token="''${${tokenEnv}:-}"
+          if [[ -z "$token" ]]; then
+            file=${lib.escapeShellArg config.xdg.configHome}/mcp/${name}.token
+            if [[ ! -f "$file" || -L "$file" || ! -O "$file" || $(stat -c %a "$file") != 600 ]]; then
+              echo "Set ${tokenEnv} or create a private file (chmod 600): $file" >&2
+              exit 1
+            fi
+            token=$(cat "$file")
+          fi
+          export API_ACCESS_TOKEN="''${token:?Empty ${name} token}"
+          unset ${tokenEnv}
           exec mcp-proxy --transport streamablehttp ${lib.escapeShellArg url}
         '';
       }

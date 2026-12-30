@@ -4,23 +4,21 @@
 let
   selectSkills =
     root: paths:
-    builtins.listToAttrs (
-      map (
-        path:
-        let
-          source = root + "/${path}";
-        in
-        assert lib.assertMsg (builtins.pathExists (source + "/SKILL.md")) "Missing SKILL.md at ${source}";
-        lib.nameValuePair (builtins.baseNameOf path) source
-      ) paths
-    );
+    map (
+      path:
+      let
+        source = root + "/${path}";
+      in
+      assert lib.assertMsg (builtins.pathExists (source + "/SKILL.md")) "Missing SKILL.md at ${source}";
+      lib.nameValuePair (builtins.baseNameOf path) source
+    ) paths;
 
   compoundRoot = inputs.compound-engineering-skills + "/skills";
   compoundSkills = builtins.filter (name: builtins.pathExists (compoundRoot + "/${name}/SKILL.md")) (
     builtins.attrNames (builtins.readDir compoundRoot)
   );
 
-  skills = lib.mergeAttrsList [
+  entries = lib.concatLists [
     (selectSkills (inputs.kusold-skills + "/skills") [
       "defuddle"
       "simplified-technical"
@@ -46,6 +44,11 @@ let
       "update-docs"
     ])
   ];
+
+  names = map (entry: entry.name) entries;
+  skills =
+    assert lib.assertMsg (lib.allUnique names) "Duplicate skill name";
+    builtins.listToAttrs entries;
 
   piSkillsDir = "${config.programs.pi-coding-agent.configDir}/skills";
 in

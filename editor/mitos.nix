@@ -74,7 +74,10 @@ in
 
         ty.command = lib.getExe pkgs.ty;
         ruff.command = lib.getExe pkgs.ruff;
-        rust-analyzer.command = lib.getExe pkgs.rust-analyzer;
+        rust-analyzer = {
+          command = lib.getExe' pkgs.rustToolchain "rust-analyzer";
+          config.check.command = "clippy";
+        };
         tombi.command = lib.getExe pkgs.tombi;
         vscode-json-language-server.command = lib.getExe pkgs.vscode-json-languageserver;
         vscode-css-language-server.command = lib.getExe' pkgs.vscode-langservers-extracted "vscode-css-language-server";
@@ -171,6 +174,14 @@ in
           (prettierLanguage "scss")
           (prettierLanguage "yaml")
         ]
+        ++ lib.optional pkgs.stdenv.hostPlatform.isDarwin {
+          name = "rust";
+          debugger = {
+            name = "lldb-dap";
+            command = "/usr/bin/xcrun";
+            args = [ "lldb-dap" ];
+          };
+        }
         ++ lib.optional pkgs.stdenv.hostPlatform.isLinux {
           name = "rust";
           debugger = {

@@ -57,6 +57,18 @@
     multiverse.url = "github:fzakaria/nixpkgs-multiverse";
     llm-agents.url = "github:numtide/llm-agents.nix";
     mitos.url = "github:mitos-editor/mitos";
+    rust-overlay = {
+      url = "github:oxalica/rust-overlay";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    vykar = {
+      url = "github:borgbase/vykar/v0.31.0";
+      inputs.rust-overlay.follows = "rust-overlay";
+    };
+    hushmic = {
+      url = "github:crowquillx/hushmic-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     shuck.url = "github:ewhauser/shuck";
     oxssh = {
       url = "github:sirati/oxssh";
@@ -136,6 +148,7 @@
         modules = [
           ./configuration.nix
           inputs.determinate.nixosModules.default
+          inputs.oxssh.nixosModules.default
           inputs.disko.nixosModules.disko
           inputs.eyd.nixosModules.default
           inputs.hypercolor.nixosModules.default
@@ -161,6 +174,7 @@
             nixpkgs.overlays = [
               inputs.umbriel.overlays.default
               inputs.steamix.overlays.default
+              inputs.rust-overlay.overlays.default
               (import ./overlays.nix { inherit inputs system; })
             ];
             home-manager = {

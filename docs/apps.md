@@ -98,7 +98,8 @@ JumpSkip 通过 mpv 的运行时依赖调用 curl 查询时间戳。
 
 ## 终端与开发工具
 
-Ghostty 和 Zed 的内置终端默认使用 Nushell。Ghostty 与 Zed 使用浅色 GitHub Dark
+Ghostty 和 Zed 的内置终端默认使用 Nushell。Ghostty 允许应用写入剪贴板，
+读取前询问，启用粘贴保护。Nushell 采用内置 Vi 键位和模糊补全。Ghostty 与 Zed 使用浅色 GitHub Dark
 Dimmed、深色 IR Black，背景不透明度为 0.8，开启背景模糊。Fresh 的 `terminal`
 主题跟随终端前景、背景和 ANSI 色板。
 
@@ -109,18 +110,20 @@ Term SC。
   | 工具                         | 用途                                                    |
   | ---                          | ---                                                     |
   | Ghostty                      | 终端模拟器                                              |
-  | Nushell                      | 使用结构化数据和管道的 Shell                            |
+  | Nushell                      | 使用 Vi 模式、模糊补全和 SQLite 历史，zoxide 管理目录跳转                            |
   | Bash                         | 执行 Shell 脚本与交互命令                               |
   | Starship                     | 渲染跨 Shell 提示符                                     |
   | devenv                       | 声明开发环境，启用 Nushell 自动激活，见[兼容说明][dev] |
-  | Atuin                        | 检索与管理 Shell 历史                                   |
+  | Carapace | 为 Nushell 提供外部命令补全 |
+  | Vykar | 每日加密备份 Documents，见[本地备份](maintenance.md#vykar-本地备份) |
+  | Atuin                        | 默认模糊检索当前目录历史，选中命令后先编辑再执行                                   |
   | bottom                       | 在终端查看系统资源与进程                                |
   | zoxide                       | 按访问历史快速切换目录                                  |
   | zmx                          | 分离、恢复和保留终端会话                                |
   | Hunk                         | 在终端或浏览器中审查改动，保留独立的 Git Diff 审查入口  |
   | Gitlogue                     | 在终端动画回放 Git 提交                                 |
   | rgx                          | 在终端交互测试正则表达式                                |
-  | OxSSH                        | SSH 客户端，可使用现有 OpenSSH 服务                     |
+  | OxSSH                        | 默认 SSH 客户端。Nushell 的 `scp` 和 `sftp` 通过 `-S oxssh` 建立连接                     |
   | DNSGlobe                     | 在终端观察 DNS 记录在各地解析器的传播                   |
   | tealdeer                     | 在终端查看命令用法示例                                  |
   | broot                        | 浏览和检索目录树                                        |
@@ -140,7 +143,7 @@ Term SC。
   | Git                          | 管理版本历史和代码变更                                  |
   | gh                           | 在终端操作 GitHub                                       |
   | OmniDiff                     | 通过官方 Flake 安装，按内容比较文件并提供 Git diff 视图 |
-  | Rustup                       | 安装和切换 Rust 工具链                                  |
+  | rust-overlay | 提供稳定版 Rust、Cargo、Clippy、rustfmt、rust-src 和 rust-analyzer |
   | Bun                          | 运行 JavaScript 和管理 npm 依赖                         |
   | uv                           | 管理 Python 项目、虚拟环境和包                          |
   | Shuck | 通过[官方 Flake](https://github.com/ewhauser/shuck)安装，为 Bash、Zsh 提供语言服务、检查和格式化。 |
@@ -174,7 +177,7 @@ Term SC。
   | HyperColor                   | 管理受支持设备的显示设置                                |
   | libinput                     | 检查和调试输入设备                                      |
 
-zmx、Hunk、Gitlogue 和 rgx 使用 Nixpkgs 的包。OxSSH 和 DNSGlobe 来自上游 Flake。
+zmx、Hunk、Gitlogue 和 rgx 使用 Nixpkgs 的包。OxSSH 由上游 Flake 的系统模块管理，DNSGlobe 使用上游 Flake 的包。
 
 Python 项目的 uv2nix 与 pyproject.nix 模板用法见[维护手册](maintenance.md#python-项目模板)。
 
@@ -197,12 +200,13 @@ Mitos 高亮当前行，按嵌套层级为括号着色，打开多个缓冲区�
   | Python                | ty、Ruff                                                                    | Ruff                                                                 |
   | Rust                  | rust-analyzer                                                               | Mitos 和 Zed 通过 rust-analyzer 调用 rustfmt，Fresh 直接调用 rustfmt |
   | TOML                  | Tombi                                                                       | Tombi                                                                |
-  | JS、JSX、TS、TSX | Mitos 和 Zed 用 vtsls 提供类型、补全与跳转，Oxlint 检查并应用安全修复。Zed 同时整理导入 | Oxfmt |
-  | Bash、Zsh | Mitos 的 `bash` 和 Zed 的 `Shell Script` 均由 `shuck server` 提供服务 | Shuck |
-  | Nushell | Mitos 和 Zed 使用 `nu --lsp` 和 `nu-lint --lsp` | `nufmt --stdin` |
+  | JS、JSX、TS、TSX | 三个编辑器使用 vtsls 和 Oxlint。Mitos 和 Zed 应用安全修复，Zed 同时整理导入 | Oxfmt |
+  | Bash、Zsh | Mitos 和 Fresh 的 `bash` 以及 Zed 的 `Shell Script` 由 `shuck server` 提供服务 | Shuck |
+  | Nushell | 三个编辑器使用 `nu --lsp` 和 `nu-lint --lsp` | `nufmt --stdin` |
   | Markdown              | Fresh、Zed 和 Mitos 使用 `panache lsp`                                      | Panache                                                              |
   | HTML、CSS、SCSS、YAML | 沿用对应编辑器的语言支持                                                    | Mitos 使用 Prettier，Fresh 使用 Oxfmt                                |
 
+Mitos 和 Zed 使用 Clippy 检查 Rust。Zed 的任务面板提供工作区检查、测试和 Flake 求值。
 Zed 通过内置的 `bash-language-server` 入口启动 Shuck。ast-grep 保留为独立的
 结构化搜索和重写工具。Nushell 使用 Zed 的 `nu` 和 `nu-lint` 扩展。
 
@@ -224,6 +228,8 @@ Zed 启用 `bugstalker-dap` 扩展，在项目的 `.zed/debug.json` 中按实际
 各编辑器的语言覆盖见 [Mitos](../editor/mitos.nix)、[Fresh](../editor/fresh.nix)
 和 [Zed](../editor/zed.nix)。
 
+新仓库使用 `main`，分支按最近提交排序。`git pull` 只允许快进，分叉时手动选择合并或变基。
+交互式变基启用 autosquash。Git 和 GitHub CLI 使用 Mitos，GitHub CLI 默认使用 HTTPS，已有的主机偏好和 Git 远程地址会保留。
 Git 通过 OmniDiff 执行 `git difftool`。Git 启用
 `rerere`、`fetch.prune`、`zdiff3` 和 `push.autoSetupRemote`。
 
@@ -267,12 +273,12 @@ MCP 服务。切换完成后，新会话即可读取配置。
 [Skills 模块](../apps/agent-skills.nix) 使用由 `flake.lock` 锁定的来源，
 为 Codex、Antigravity CLI 和 Pi 安装同一份清单。清单来自
 kusold、Agent Browser、Compound Engineering 和 iuliandita。
-Compound Engineering 的目录按 `SKILL.md` 发现，其余来源显式选择。
+不同来源的技能重名时，求值会报错。Compound Engineering 的目录按 `SKILL.md` 发现，其余来源显式选择。
 
 [MCP 模块](../apps/agent-mcp.nix) 通过 `programs.mcp.servers` 声明
 Nia、[MCP-NixOS](issues.md#mcp-nixos-的-fastmcp-测试失败)、Parallel、GitHub MCP Server 和 Kitesurf。
 Nia 和 GitHub 使用 stdio 代理，
-从客户端启动环境分别读取 `NIA_API_KEY` 和 `GITHUB_MCP_TOKEN`。
+优先读取 `NIA_API_KEY` 和 `GITHUB_MCP_TOKEN`，未设置时分别读取[用户凭据文件](maintenance.md#mcp-凭据)。
 Codex 的配置显式将这两个环境变量分别传给对应代理。Parallel 可以匿名连接。
 
 ### Pi 扩展
@@ -306,17 +312,18 @@ Codex 的配置显式将这两个环境变量分别传给对应代理。Parallel
   | ---                          | ---                                                                                              |
   | NetBird                      | 连接私有组网并管理路由，提供桌面托盘                                                             |
   | sing-box                     | 提供 TUN 代理、DNS 和分流，按流量类别选择对应分组                                                |
-  | OpenSSH                      | 提供 SSH 远程登录                                                                                |
+  | OxSSH | 由 `oxsshd` 提供远程登录，见[网络与端口](system.md#网络与端口) |
   | NetworkManager、iwd          | 分别管理网络连接和 Wi-Fi                                                                         |
   | systemd-resolved、Chrony     | 分别提供系统 DNS 解析和网络校时                                                                  |
   | nftables                     | 管理防火墙规则                                                                                   |
+  | HushMic、LSP Plugins | [原生音频图](system.md#音频处理)使用 DPDFNet LADSPA、压缩器和限幅器，按应用选择设备 |
   | PipeWire、WirePlumber、rtkit | 分别提供音视频服务、会话路由和实时调度权限                                                       |
   | GVFS、GNOME Keyring          | 分别接入文件系统后端和保存会话密钥                                                               |
   | fwupd                        | 管理设备固件更新                                                                                 |
   | run0                         | 以授权身份运行系统管理命令                                                                       |
   | Flatpak                      | 管理沙箱化桌面应用                                                                               |
   | Scrutiny、InfluxDB 2         | 分别监控磁盘 SMART 健康和存储时序数据。见[监听地址](system.md#网络与端口)                        |
-  | Podman、containerd           | Podman 提供本机容器工作流，containerd 配置了 gVisor 的 `runsc` 运行时                            |
+  | Podman、containerd           | Podman 使用普通用户的 API 套接字，见[容器开发](maintenance.md#容器开发)，containerd 配置了 gVisor 的 `runsc` 运行时                            |
   | BuildKit                     | 提供 `buildctl` 和 `buildkitd`，需要时启动构建守护进程                                           |
   | gVisor                       | 为容器提供隔离运行时                                                                             |
   | Cloud Hypervisor             | 运行轻量虚拟机                                                                                   |
@@ -344,8 +351,8 @@ RX 9070 XT 启用 AMD OverDrive，LACT 可读取和调整显卡功耗设置。Co
 
   | 项目                              | 取舍                                                                                                                                                                                                                                                                                     |
   | ---                               | ---                                                                                                                                                                                                                                                                                      |
-  | Ki / Helix 编辑范式               | 编辑上更偏好 Ki 的范式。由于支持 Ki 模式的应用很少，Zed 和 Nushell 统一使用各自内置的 Helix 模式。                                                                                                                                                                                       |
-  | OMG                               | 目前没有 nixpkgs 包，也没有可用的 Flake，暂时使用 rustup。                                                                                                                                                                                                                               |
+  | Ki / Helix 编辑范式               | 编辑上更偏好 Ki 的范式。由于支持 Ki 模式的应用很少，Zed 保留 Helix 模式，Nushell 使用内置 Vi 模式，不额外绑定按键。                                                                                                                                                                                       |
+  | OMG                               | 目前没有 nixpkgs 包，也没有可用的 Flake，Rust 工具链由 rust-overlay 提供。                                                                                                                                                                                                                               |
   | d4s                               | Docker 和 Compose 的终端管理器。当前未找到可用的 Nixpkgs 包或 Flake，暂不安装。[上游](https://github.com/jr-k/d4s)                                                                                                                                                                       |
   | fsend                             | 点对点文件传输。当前未找到可用的 Nixpkgs 包或 Flake，暂不安装。[上游](https://github.com/polius/fsend)                                                                                                                                                                                   |
   | Wakezilla                         | Wake-on-LAN 工具。当前未找到可用的 Nixpkgs 包或 Flake，暂不安装。包可用后只安装工具。[上游](https://github.com/guibeira/wakezilla)                                                                                                                                                       |
@@ -382,18 +389,11 @@ SotF Systemwide v0.7.23 已发布 Linux x86_64 和 ARM64 版本。x86_64 归档�
 `10-sotf-virtual-sink.conf`、`sotf-daemon` 和 systemd 用户服务。选择 **SotF
 Virtual** 作为输出后，daemon 通过 PipeWire 读取该 sink 的 monitor，应用 SotF
 插件图，再送到物理设备。目标主机上的延迟、设备切换和恢复行为仍待验证。
-[当前音频模块](../system/audio.nix)仅启用基础 PipeWire 服务、ALSA、PulseAudio 兼容层和 rtkit。
-以下为待验证的校准与处理方案。 [Systemwide
-发布](https://github.com/pierreaubert/sotf-systemwide/releases/tag/v0.7.23) ·
-[Linux
-后端说明](https://github.com/pierreaubert/sotf-systemwide/tree/v0.7.23#platform-support)
+当前锁定的 Nixpkgs、两个 SotF 上游仓库和 Flathub 未找到合适的声明式安装入口。
+暂不安装 Systemwide 守护进程。输入增强和输出限幅由[原生音频图](system.md#音频处理)提供。
+[Systemwide 发布](https://github.com/pierreaubert/sotf-systemwide/releases/tag/v0.7.23) ·
+[Linux 后端](https://github.com/pierreaubert/sotf-systemwide/tree/v0.7.23#platform-support)
 
-- **输入**。外放时用 PipeWire 的 WebRTC AEC3，并从实际出声的播放节点取回声参考。
-  耳机路径绕过 AEC。两条路径都可加载 HushMic 的 DPDFNet LADSPA 插件及模型，
-  后接可选的 LSP Compressor 和 Limiter（LV2）。HushMic 应用及其后台服务可省略。
-  [PipeWire 回声消除](https://docs.pipewire.org/page_module_echo_cancel.html) ·
-  [HushMic
-  插件](https://github.com/Fovty/HushMic/blob/v1.0.0/docs/usage.md#using-the-plugin-in-easyeffects)
 - **输出**。用 SotF RoomEQ 或 AutoEQ 离线生成校准结果。RoomEQ CLI 的
   `--export-format pipewire` 可生成 `filter-chain` 配置。FIR 卷积使用导出的
   脉冲响应 WAV，纳入声明时一并固定文件，并核对采样率和通道映射。日常图在校准后

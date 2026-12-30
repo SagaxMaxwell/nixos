@@ -1,6 +1,15 @@
 { inputs, system }:
 
-_: _: {
+_: prev: {
+  rustToolchain = prev.rust-bin.stable.latest.default.override {
+    extensions = [
+      "rust-src"
+      "rust-analyzer"
+    ];
+  };
+  inherit (inputs.vykar.packages.${system}) vykar;
+  inherit (inputs.hushmic.packages.${system}) hushmic;
+
   inherit (inputs.nixpkgs-compat.legacyPackages.${system}) devenv mcp-nixos;
 
   inherit (inputs.llm-agents.packages.${system})
@@ -12,7 +21,6 @@ _: _: {
   inherit (inputs.mcp-servers-nix.packages.${system}) chrome-devtools-mcp;
   inherit (inputs.mitos.packages.${system}) mitos;
   inherit (inputs.shuck.packages.${system}) shuck;
-  inherit (inputs.oxssh.packages.${system}) oxssh;
   inherit (inputs.dnsglobe.packages.${system}) dnsglobe;
   inherit (inputs.multiverse.packages.${system}) mvs;
   inherit (inputs) artcnn-src mpv-jumpskip-src;

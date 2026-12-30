@@ -14,6 +14,8 @@
         "cgroups"
       ];
       use-xdg-base-directories = true;
+      min-free = 8589934592;
+      max-free = 21474836480;
       http3 = true;
       http2 = true;
       http-connections = 50;
@@ -46,7 +48,7 @@
 
     optimise = {
       automatic = true;
-      dates = [ "weekly" ];
+      dates = [ "Wed *-*-* 03:15:00" ];
     };
   };
 

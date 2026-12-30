@@ -12,7 +12,7 @@
     pkgs.shuck
     pkgs.nu-lint
     pkgs.nufmt
-    pkgs.rustup
+    pkgs.rustToolchain
     pkgs.bugstalker
     pkgs.omnidiff
     pkgs.rgx

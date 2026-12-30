@@ -18,6 +18,8 @@ in
       enable = true;
       configDir = lib.mkDefault "/persist/tribuchet";
 
+      settings.metrics-listen = "127.0.0.1:7438";
+
       externalBuilders = {
         enable = true;
         systems = [ "x86_64-linux" ];

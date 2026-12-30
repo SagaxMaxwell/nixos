@@ -33,6 +33,9 @@
       "/var/lib/systemd/timers"
       "/var/log"
     ]
+    ++ lib.optional config.services.influxdb2.enable "/var/lib/influxdb2"
+    ++ lib.optional config.services.scrutiny.enable "/var/lib/private/scrutiny"
+    ++ lib.optional config.services.oxsshd.enable "/var/lib/oxssh"
     ++ lib.optional config.services.sing-box.enable "/var/lib/sing-box"
     ++ lib.optional config.services.netbird.enable config.services.netbird.clients.default.dir.state;
   };

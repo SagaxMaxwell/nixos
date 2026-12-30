@@ -35,6 +35,39 @@ in
     mutableUserTasks = false;
     mutableUserDebug = false;
 
+    userTasks = [
+      {
+        label = "Rust · Check workspace";
+        command = lib.getExe' pkgs.rustToolchain "cargo";
+        args = [
+          "check"
+          "--workspace"
+          "--all-targets"
+        ];
+        cwd = "$ZED_WORKTREE_ROOT";
+      }
+      {
+        label = "Rust · Test workspace";
+        command = lib.getExe' pkgs.rustToolchain "cargo";
+        args = [
+          "test"
+          "--workspace"
+        ];
+        cwd = "$ZED_WORKTREE_ROOT";
+      }
+      {
+        label = "Nix · Check flake";
+        command = "nix";
+        args = [
+          "flake"
+          "check"
+          "--no-build"
+          "--no-write-lock-file"
+        ];
+        cwd = "$ZED_WORKTREE_ROOT";
+      }
+    ];
+
     userSettings = {
       helix_mode = true;
 
@@ -102,7 +135,10 @@ in
 
         # Use the Nix extension's nil entry to launch Tix.
         nil.binary = lspBinary pkgs.tix "lsp";
-        rust-analyzer.binary.path = lib.getExe pkgs.rust-analyzer;
+        rust-analyzer = {
+          binary.path = lib.getExe' pkgs.rustToolchain "rust-analyzer";
+          initialization_options.check.command = "clippy";
+        };
         oxfmt.binary = lspBinary pkgs.oxfmt "--lsp";
         oxlint = {
           initialization_options.settings.fixKind = "safe_fix";

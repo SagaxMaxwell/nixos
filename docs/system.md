@@ -22,7 +22,7 @@ Antigravity CLI 通过 Home Manager 将 Mitos 和共享 MCP 设置合并到可�
   | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
   | 主机名称     | 显示名称为 `Maxwell's NixOS`，网络主机名为 `maxwells-nixos`                                                                                                                                                     |
   | Nix          | 桌面和安装镜像使用 Determinate Nix。桌面启用管道运算符、nix-ld、XDG 基础目录和 HTTP/2、HTTP/3。下载与并发参数见 [Nix 模块](../system/nix.nix)                                        |
-  | Store 与缓存 | 每周删除超过 30 天的旧代际并回收无引用的路径，随机延迟最多 1 小时，每周优化 store。Nix daemon 通过 `system/nix.nix` 配置 Lantian、nix-community 和 Numtide 缓存并校验签名                                                         |
+  | Store 与缓存 | 每周删除超过 30 天的旧代际并回收无引用的路径，随机延迟最多 1 小时，周三 03:15 优化 store。Nix daemon 通过 `system/nix.nix` 配置 Lantian、nix-community 和 Numtide 缓存并校验签名                                                         |
   | 启动         | [CachyOS 内核](#内核)，`systemd-boot` 保留最多 10 代，开机清理临时目录                                                                                                                                          |
   | 磁盘         | 本机数据分区统一使用 Bcachefs，四个系统挂载点使用子卷，采用 `zstd:1`，每月 scrub。桌面与安装镜像均关闭 Btrfs 文件系统支持。UEFI 启动分区为 FAT32                                                                |
   | 内存         | [内存模块](../system/memory.nix)启用 zram 和 systemd-oomd，沿用 nixpkgs 的 50% 内存和 `zstd` 默认值                                                                                                             |
@@ -51,7 +51,8 @@ CoolerControl 管理。工具适用范围见 [应用清单](apps.md#功耗管理
 安装后可用 `cat /sys/fs/bcachefs/*/options/compression` 查看 Bcachefs
 的写入压缩策略，用 `zramctl` 查看交换空间算法。
 
-网络设置、日志、容器状态和 `/etc/ssh` 见 [EYD
+网络设置、日志、容器状态、`/etc/ssh`、InfluxDB 的 `/var/lib/influxdb2` 和 Scrutiny 的真实状态目录
+`/var/lib/private/scrutiny` 见 [EYD
 保留清单](../system/persistence.nix)。密码哈希位于
 `/persist/secrets/maxwell-password`。`retain = 0` 保留 `/oldroot` 中的全部旧档。
 
@@ -151,9 +152,25 @@ Propeller 暂无 Flake 原生入口，AutoFDO 需要匹配的采样文件。
 - Precision Boost、C-State、PBO、Curve Optimizer 和功耗电流限制沿用 UEFI
   策略。桌面档位由 system76-power 管理。 [功耗管理](apps.md#功耗管理)
 
+## 音频处理
+
+[PipeWire 模块](../system/audio.nix)保留硬件默认设备。按应用选择虚拟设备，
+避免把处理过的信号再次送回同一条链。耳机和外放由用户切换。
+
+| 设备 | 处理顺序 |
+| --- | --- |
+| Voice · Headphones | 麦克风 → HushMic DPDFNet → LSP 单声道压缩器 → 限幅器 |
+| Voice · Speakers | 麦克风 → WebRTC 回声消除 → 同一套语音处理。参考信号取自默认输出的监听流 |
+| Stereo · Limiter | 立体声输出 → LSP 双声道限幅器 → 默认输出 |
+
+[HushMic 社区 Flake](https://github.com/crowquillx/hushmic-nix)提供 LADSPA 插件和模型，
+无需启动托盘或单独的降噪服务。输入链使用 48 kHz，未锁定系统时钟。
+回声消除关闭自带降噪，避免重复处理。压缩比 2:1，限制峰值约为 −1 dBFS。
+未提供设备校准曲线，保留[SotF 取舍](apps.md#sotf-校准与原生-pipewire-音频图)。
+
 ## 网络与端口
 
-NetworkManager 使用 iwd，DNS 由 systemd-resolved 管理。系统启用 BBR/FQ、OpenSSH
+NetworkManager 使用 iwd，DNS 由 systemd-resolved 管理。系统启用 BBR/FQ、OxSSH
 和 chrony。
 
   | 服务              | 监听或用途                                                                                                                             |
@@ -161,10 +178,10 @@ NetworkManager 使用 iwd，DNS 由 systemd-resolved 管理。系统启用 BBR/F
   | Scrutiny          | `127.0.0.1:8082`，使用 InfluxDB 2 保存 SMART 监测数据                                                                                  |
   | Decky Store Proxy | `127.0.0.1:8737/plugins`。Steam CEF 调试保留本机 `8080` 端口                                                                           |
   | InfluxDB 2        | `127.0.0.1:8086`                                                                                                                       |
-  | OpenSSH           | 默认 `22/tcp`，由模块配置防火墙                                                                                                        |
+  | OxSSH             | 模块放行 `22/tcp`（SSHv2）和 `22/udp`（QUIC）。EYD 保留 `/etc/ssh` 和 `/var/lib/oxssh`。见[切换检查](maintenance.md#oxssh-远程登录) |
   | sing-box          | systemd 开机启动。按提交和哈希读取私有 airport 仓库的 Linux 配置，内核由 Nixpkgs 提供。见[更新配置](maintenance.md#更新-sing-box-配置) |
   | NetBird           | 后台由 systemd 开机启动，托盘由 Umbriel 会话自启动                                                                                     |
-  | Tribuchet         | 本机运行 hub 和 worker，`7437/tcp` 仅在 NetBird 接口放行。worker 使用 mTLS。见[部署步骤](maintenance.md#tribuchet)                     |
+  | Tribuchet         | 本机运行 hub 和 worker，`7437/tcp` 仅在 NetBird 接口放行。worker 使用 mTLS。指标仅监听 `127.0.0.1:7438`。见[部署步骤](maintenance.md#tribuchet)                     |
 
 NetBird 开启 DNS、IPv6、客户端和服务端路由，按需连接关闭。内置 SSH 开启 JWT
 验证、root、SFTP
@@ -180,6 +197,7 @@ Manager。外部模块也在 `flake.nix` 接入。
 
   | 输入或来源                                    | 用途                                                                                                   |
   | --------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+  | 社区 Flake | rust-overlay 提供用户工具链，不改变内核编译器。hushmic-nix 提供音频插件及模型 |
   | `nix-cachyos-kernel` | [内核专用包集](../system/cachyos.nix)使用该输入自己的 Nixpkgs 和上游 overlay |
   | `umbriel`、`steamix` | 主系统使用上游 overlay |
   | `nixpkgs-compat`                              | 提供 [devenv 和 MCP-NixOS 兼容包](issues.md#nixpkgs-兼容包)                                            |
@@ -188,7 +206,7 @@ Manager。外部模块也在 `flake.nix` 接入。
   | `llm-agents`、`mcp-servers-nix`、`multiverse` | 提供 `pi`、`agent-browser`、`gascity`、`kitesurf`、`chrome-devtools-mcp`、`mvs`                        |
   | `luciole`、`omnidiff`、`vibex`                | overlay 提供同名包                                                                                     |
   | `delta`、`zen-browser`                        | 提供 `zed-delta` 和 Zen Beta 的 Home Manager 模块                                                      |
-  | 官方 Flake                                    | CleanSys、Material OSC、Mitos、Open PDF Studio、OxSSH、DNSGlobe、Shuck                                        |
+  | 官方 Flake                                    | CleanSys、Material OSC、Mitos、Open PDF Studio、OxSSH、DNSGlobe、Shuck、Vykar                                        |
   | Flake 锁定的上游源码                          | JumpSkip 和 ArtCNN                                                                                     |
   | nix-flatpak                                   | 安装 Kitab Reader、ibisOffice 和 Flectar Mail 的官方 x86_64 bundle                                     |
 
