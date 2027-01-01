@@ -258,8 +258,14 @@ Bcachefs 快照可以共存。当前未启用额外快照，避免把同一备�
 切换系统后，分别运行 `ms --health bash`、`ms --health nu` 和 `ms --health rust`，
 检查 Mitos 能否找到语言服务器和格式化工具。用 `rustc -Vv`、`cargo clippy -V`、
 `rustfmt --version` 和 `rust-analyzer --version` 验证 rust-overlay 工具链。
+确认 `rustc -Vv` 的 `release` 包含 `nightly`。终端和编辑器共用用户工具链，
+由 `flake.lock` 锁定的 rust-overlay 选择当前平台上所需组件齐全的最新 nightly。
 项目需要特定版本时通过开发环境选择，系统工具链不会自动按 `rust-toolchain.toml` 下载其他版本。
 如果 `~/.cargo/bin` 仍有旧代理，用 `which -a cargo` 核对路径顺序。
+在有单元测试的 Rust 项目中，用 `cargo expand` 检查宏展开，
+用 `cargo nextest run` 运行测试，用 `cargo llvm-cov --summary-only` 查看覆盖率。
+用 `cargo miri test` 检查测试路径中的未定义行为，首次运行可能需要联网准备标准库。
+
 按[编辑器工具表](apps.md#mitosfresh-与-zed)核对，同一份样例分别在三个编辑器中保存两次，
 第二次保存应无额外差异。重点检查 Zsh、TSX、JSONC 和 SCSS。
 

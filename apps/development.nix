@@ -13,6 +13,9 @@
     pkgs.nu-lint
     pkgs.nufmt
     pkgs.rustToolchain
+    pkgs.cargo-expand
+    pkgs.cargo-nextest
+    pkgs.cargo-llvm-cov
     pkgs.bugstalker
     pkgs.omnidiff
     pkgs.rgx

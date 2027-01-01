@@ -1,12 +1,17 @@
 { inputs, system }:
 
 _: prev: {
-  rustToolchain = prev.rust-bin.stable.latest.default.override {
-    extensions = [
-      "rust-src"
-      "rust-analyzer"
-    ];
-  };
+  rustToolchain = prev.rust-bin.selectLatestNightlyWith (
+    toolchain:
+    toolchain.default.override {
+      extensions = [
+        "rust-src"
+        "rust-analyzer"
+        "miri-preview"
+        "llvm-tools-preview"
+      ];
+    }
+  );
   inherit (inputs.vykar.packages.${system}) vykar;
   inherit (inputs.hushmic.packages.${system}) hushmic;
 

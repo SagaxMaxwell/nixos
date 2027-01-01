@@ -65,7 +65,7 @@ in
         label = "Rust · Check workspace";
         command = lib.getExe' pkgs.rustToolchain "cargo";
         args = [
-          "check"
+          "clippy"
           "--workspace"
           "--all-targets"
         ];
